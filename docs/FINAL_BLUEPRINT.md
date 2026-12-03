@@ -1,4 +1,4 @@
-# AX Web Inspector — 웹사이트 종합 진단 최종설계 초안 v1.0
+# AX Web Inspector — 웹사이트 종합 진단 최종설계 v1.1 — 상세 구현 기준안
 2026-12-04 KST · CAT-01 / WEB-01, WEB-03, WEB-04, WEB-05 · 사용자 승인 상품 방향, 신규 설계·구현 후보. 기존 REA_WEB/SITECRAFT 재구축 서비스와 분리: 본 상품은 고객이 직접 반복 사용하는 진단 프로그램이며 재구축·수정 용역이 아니다. REA_WEB 및 FFAX 코드는 권리·실제 호환성 확인 전 복사하지 않는다.
 
 ## 상품 구성 (원)
@@ -38,3 +38,58 @@ GUI/CLI → ScopePolicy → ScanPlan → BrowserRunner / LighthouseRunner → Be
 
 ## 검증·판매 게이트
 P1 각 SWU 실제 caller→callee 및 오류 경로, 최소 syntax/type/smoke와 권한/네트워크·원본 안전 검사 즉시. P2 구현 후보 100% 이후 전체 Windows/브라우저·회귀·보안·보고서 검증·독립 기술/UX 검수·최종 인수. 테스트 fixture: 깨진 링크, 404/500, 이미지 오류, JS throw, network error, 잘못된 meta, overflow, 접근성 결함, timeout, redirect/private IP 차단, 악성 HTML 보고서 escape, 부분 실패·취소·출력 충돌, 세 메뉴 격리/통합. 실제 지원 Windows 10/11 clean install·Defender/SmartScreen 안내·브라우저/Lighthouse 버전·사용자 PC 성능 검증. 외부 실사이트 접근은 허가 후. C1 무료 구현, C2 합법 배포, C3 고객 동일 실사용 각각 VERIFIED와 사용자 GO 이후만 판매. 기존 전체 P1/P2·독립검수 정책 우선. 12/04~12/05 등록 신청 목표는 일정 가설, 등록완료/판매 보장 아님.
+
+
+## 상세 설계 v1.1 — 실행·데이터·화면·수용 계약
+2026-12-04 KST. 기존 R01~R16, SWU-01~10, 패키지 기능과 가격을 그대로 유지하고 구현에 필요한 세부 사양을 확장한다. [판매가격 및 납품 정책](COMMERCIAL_PRICING.md). 새 수치·기술 선택은 구현 후보이며 안전/사용자 승인에 따라 확정한다.
+
+### 1. 실행 환경 및 공통 구성
+- 고객용 Windows 10/11 x64 목표; Python GUI는 Tkinter/ttk 우선 후보, CLI는 동일 코어 사용. Python 3.11 호환성, Playwright/Chromium·Node/Lighthouse 지원 버전은 P1 의존성 조사 및 P2 패키지 시험 뒤 lockfile에 고정. 사용자가 보유한 Windows 11/RAM 16GB/GTX1050Ti 환경에서 GPU 없이 실행하는 것이 목표. 최소 RAM·설치 크기·진단 소요시간은 실측 전 UNMEASURED. 인터넷 필요(웹 진단 자체), 유료 API/AI 모델/호스팅은 불필요하게 설계.
+- onedir ZIP/EXE 우선; 대형 브라우저 및 Node 번들 호환성/권리/용량 비교 후 지원 설치 경로 확정. 깨끗한 PC에서 실행, 결손 런타임·버전 불일치 시 명확한 안내와 중단. 자동 유료 결제·관리자 권한 변경·실시간 다운로드 강제 금지.
+- 논리 경로: src/ax_web_inspector/{scope,browser,orchestrator,report,gui}, checks/{behavior,seo,structure,ui,performance}; packaging/, scripts/, tests/fixtures/, docs/. 원천 REA_WEB/FFAX는 실제 경로·HEAD·라이선스·API 호환성 검토 후 재사용, 미확인 기술은 신규 독립 구현 후보. 별도 repo 생성·main 수정 없음.
+
+### 2. 사용자 동선 및 화면 설계 (R01,R03,R11,R13~R15)
+| 화면 | 구성 | 동작/오류 |
+|---|---|---|
+| 시작·사전 점검 | 버전, 런타임 상태, 지원 환경/안내 | 필수 의존성 누락 시 검사 시작 금지, 해결법 |
+| 진단 설정 | URL, 허가 확인, STANDARD/DELUXE/PREMIUM, 페이지 수·시간·저장폴더 | 비허가/잘못된 URL/한도 초과 거부; 구매 범위 외 메뉴 비활성 |
+| 실행 진행 | 현재 페이지/검사·경과·발견 건수, 취소 | UI 비차단 worker, 제한 초과/중단/오류 원인 표시 |
+| 결과 대시보드 | 메뉴별 발견 요약, 중요도·페이지·종류 필터, 근거 펼치기 | NOT_RUN/ERROR는 PASS 아님; 부분 완료 표시 |
+| 보고서 출력 | HTML/PDF 경로, 버전·검사범위·제약, 폴더 열기 | 쓰기 실패/기존 파일 충돌 시 원본 보존, 재시도 |
+| 도움말 | 설치·사용·측정 한계·권리 및 개인정보 | 고객지원/버전정보; 숨은 외부 전송 없음 |
+한글 UI, 키보드 탐색, 명확한 실행/취소 상태, 작은 화면 스크롤, 읽기 쉬운 보고서. 실제 시각·접근성 독립 검수 P2. 화면 시안/가짜 점수를 구현 완료로 간주하지 않는다.
+
+### 3. 안전 탐색과 상태 모델 (R01~R03)
+- ScanPlan: 승인된 scheme/host/port, 정규화된 시작 URL, 허용 페이지 집합/상한, request/time/byte budget, robots/약관 확인, package, 저장 경로. 기본 제안 10페이지, 동시성1, 페이지 30초, 전체 10분; redirect·subresource·Lighthouse에도 공통 예산/정책 적용. 총 요청·바이트 등 세부 상한은 실행 전 구현/실측으로 확정.
+- URL 사용자정보/비정상 IP 표현·DNS 변조·IPv4/IPv6 사설/예약/loopback/link-local·metadata·다른 호스트 이동 차단. 사전 URL 검사만으로 충분하지 않다. 연결 시 실제 목적지 강제(격리 egress/검증 프록시 등 설계 후보) 및 Chromium/Lighthouse/리디렉션/하위 자원에서 우회 불가능함을 검증. 불가능한 경우 해당 실행은 HOLD; 제한을 조용히 제거하지 않는다. 외부 CDN 등은 승인 정책 내 검토; 차단 자원은 정책상 미검사와 실제 사이트 결함을 구분.
+- GET/HEAD 읽기만 허용. 브라우저가 자동으로 보내는 상태변경 요청, websocket/service worker 등 우회 채널도 기본 차단 대상. 읽기 요청이라도 상태 변경 가능 URL은 제외; 허가되지 않은 클릭/폼 제출/로그인 금지. robots·대상 정책 거부 시 우회 없음. 임시 프로필, 인증정보 미수집, 실행 후 자원 해제.
+- 상태: CREATED→PRECHECK→APPROVED→RUNNING→COMPLETED/PARTIAL/CANCELLED/FAILED→REPORT_SAVED(별도 저장 결과). 개별 체크 PASS/FAIL/WARN/NOT_RUN/ERROR. 중단·예외에서도 subprocess/browser 종료, 정상 증거만 보존. 안전 경계가 깨지면 전체 해당 실행 실패, 재시도 전 재승인/원인 해결.
+
+### 4. 패키지별 실제 진단 알고리즘
+| ID | 기능/방법 | 출력 및 수용 예시 |
+|---|---|---|
+| R04 | 승인 URL 브라우저 navigation 상태, 내부 href 정규화·fragment 제외·중복 제거·허용 범위 내 GET/HEAD 확인 | URL/상태/redirect chain/발견 페이지; fixture 404/500 탐지, 403/429·timeout은 확인 불가/제한 구분, HEAD 불지원 단독으로 깨진 링크 판정 금지 |
+| R05 | 브라우저 pageerror/console/requestfailed/response events 및 DOM 이미지 complete/naturalWidth; lazy loading은 명시된 관찰 범위 | 유형/페이지/자원/증거, 의도적 차단·광고 추적과 실제 오류 구분; JS throw/깨진 이미지/요청 실패 fixture 탐지 |
+| R06 | DOM title/meta description/H1/canonical/robots, 링크·인덱싱 관련 관찰, 동일 범위 중복 메타 비교 | 항목별 실제 값/문제/개선 방향, missing/duplicate fixture; 검색 엔진 색인 여부·순위 추정 금지 |
+| R07 | desktop 1280×720, mobile 390×844 제안; viewport별 overflow·잘림·겹침 후보·터치 영역 등 DOM 측정 | viewport/selector/측정치·조건; 정상/overflow fixture 비교, 의도적 스크롤·동적 요소 오탐 표시 |
+| R08 | Lighthouse 자동 접근성 검사·DOM label/alt/contrast 등 지원 검사 | rule id·대상·근거·수정 제안; 수동 확인 필요 항목 및 자동 검사 한계 표시, 전체 WCAG 준수 보증 금지 |
+| R09 | 고정 버전 Lighthouse 로컬 lab run, 지정 viewport/환경·throttling 조건·측정 시각 기록 | 지원되는 LCP/CLS/TBT 등 실제 반환 지표, 오류·제한·편차; 현장 Core Web Vitals/CrUX와 구별, 측정 실패에 점수 부여 금지 |
+| R10 | 승인 범위 링크 관계/redirect·사이트맵(접근 허가 시) 탐색, 관찰 노드/엣지 생성 | 페이지 구조·연결·발견 경로·범위 한계; 전체 사이트 누락 없음/고아 페이지 확정 주장 금지 |
+| R11 | 공통 dispatcher에서 A=R04/05, B=R06~10, P=A+B+R12 | A 실행은 B 결과 미제공, B 실행은 A 결과 미제공, P 통합 증거; CLI/GUI 모두 범위 검사. 기본 탐색 공통 사용과 유료 메뉴 결과 구분 |
+| R12 | 유형/정규화 URL/selector/rule 기반 이슈 중복 정리 및 severity, 영향 페이지, 개선 순서 | 원래 체크별 근거 보존. 제안 severity Critical/High/Medium/Low, 객관적 오류 기준을 규칙표로 정의. 점수 산식·가중치 검토 전 판매 점수 확정 금지 |
+| R13 | 구조화 결과→안전 HTML/PDF 렌더, 텍스트 escape, URL/메시지 민감값 제거, 로컬 폰트 권리 확인 | 새 출력 폴더, 파일 검증, 페이지 잘림·한글 렌더·오프라인 열기; 악성 DOM/로그 삽입 fixture 무실행 |
+
+STANDARD의 "동작"은 공개 페이지 접속·리소스·오류 관측으로 한정하며 모든 업무 시나리오(예: 결제/회원가입)의 기능 성공을 의미하지 않는다. DELUXE의 디자인 평가는 객관적 규칙 기반. PREMIUM 통합 시 같은 페이지를 중복 탐색하지 않도록 가능한 근거를 공유하되 Lighthouse 측정 조건에 필요한 별도 실행은 표시.
+
+### 5. 데이터 및 보고서 계약 (R12,R13)
+- ScanResult = schema_version, run_id, package, target_redacted, scope, started_at, finished_at, status, engine_versions, limits, coverage, checks[], findings[], warnings[]. Check = check_id, req_id, page_id, outcome, severity, evidence_ids, rule_version, observed_at, limitations. Evidence = id, kind, redacted_value, source, timestamp; raw secret/쿠키/PII/응답 본문 전체 저장 금지. 개인정보가 섞일 수 있는 메시지/스크린샷은 기본 비저장 또는 안전 확인 후 제한; 원격 전송 금지.
+- 출력: index.html, report.pdf, 내부 구조화 result.json(동일 안전 필터, 고객 제공 여부 선택), manifest(버전/해시/결과 상태). 고유 새 디렉터리, 원자적 쓰기, 충돌 거부, 실패 시 부분 저장 명시. 보고서 HTML은 외부 스크립트/원격 자원 호출 없이 열 수 있어야 한다.
+- 보고서 목차: 개요/패키지·범위, 측정 환경/시각, 발견 요약, 페이지별 상세(관찰 근거·영향·개선안), 미측정/제한·오류, 재현 안내·면책. PREMIUM에 분야별 점수·전체 점수·우선순위 추가.
+- 점수 설계 후보: 적용되는 객관적 검사별 명시 가중치와 PASS/FAIL 기준을 rule catalog에 고정. 실행된 평가 가능 검사 가중치 합을 분모로 하고 PASS 가중치 합을 분자로 환산하되 NOT_RUN/ERROR/미측정 비율 별도 공개; 필수 체크가 빠지면 전체 점수 대신 INCOMPLETE. WARN은 규칙별 점수 반영 여부를 명시. 제품 공식 개발/검증률과 사이트 진단 점수는 전혀 별개. 실제 룰·가중치·최소 커버리지 검증/승인 전 점수 정책 미확정.
+
+### 6. 구현 웨이브 및 인수 테스트
+기존 SWU-01~10 및 REQ-ID 그대로. 1: 안전 scope→브라우저; 2: 동작·SEO/구조·UI/접근성·성능 독립 경로(각 의존성 충족 후 CPAA); 3: dispatcher/통합→보고서→GUI→패키징. 실제 난이도 S/C/I/D/U에 따라 SWU 분할 후보 검토, 기존 ID/수용조건 이력 보존. R16 출시 관문은 코드 단위로 허위 완료 처리하지 않는다.
+- P1: 실제 호출 연결 및 최소 문법/타입/smoke, SWU-01/02/06의 네트워크 경계 필수 즉시 검사. 미검증 상태 IMPLEMENTED_UNVERIFIED.
+- P2: 합성 허가 사이트 실제 브라우저에서 오류/정상 fixture 대비; 메뉴별 결과/미구매 접근·통합 parity, 안전 redirect/DNS/서브리소스 및 Lighthouse 경계, 취소/timeout/부분 실패/복구, 한글 HTML/PDF/인쇄/오프라인·악성 입력, clean Windows 10/11 설치·Defender·SmartScreen(우회 강제 금지), 대상 PC 성능, 라이선스 및 고객 안내 검증. 외부 실사이트는 허가 후. 독립 코드/보안 및 UI/UX 검수, High 최종 인수, 사용자 출시 GO. 테스트는 정확 SHA별 기록하고 수행하지 않은 모델/테스트 NOT_RUN.
+- C1: 필수 런타임 무료 설치와 로컬 실제 실행, 추가 유료 API/장비 없음 확인. C2: 자체/제3자 권리 체인, 전 의존성·브라우저/폰트 LICENSE/NOTICE·배포 조건/사이트 권리 확인. C3: 신규 고객 환경에서 구매 메뉴 설치→실제 실행→보고서 열기→오류 복구를 독립적으로 확인. 3대 게이트 최종 VERIFIED 전 판매 금지.
+- 가격 및 고객 계약/수정·환불 등은 [판매가격 문서](COMMERCIAL_PRICING.md). 기준 SHA 350315d6af4b5cf2c2aab900731f24e6f82d8e67; 중앙 정본 a767d36d7e603f3f6599e6bfd2b1a56288075634. 현재 설계 상세화만, 제품 기능 구현/검증 변화 없음.

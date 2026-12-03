@@ -16,3 +16,6 @@
 | SWU-10 | R15 | 패키지 실행→dependency preflight→설치/실행 오류 경로 | SWU-09 | packaging/; scripts/; tests/ |
 
 R16 및 전수 테스트/독립 검수는 P2/출시 게이트. SWU-01 READY 후보; 실제 코드 확인 전 확정 금지.
+
+## 상세 수용 기준
+각 SWU는 [최종설계 v1.1](FINAL_BLUEPRINT.md)의 해당 REQ별 동작/오류·안전 계약을 적용하며 [판매가격·메뉴 매트릭스](COMMERCIAL_PRICING.md)의 독립/통합 범위와 일치해야 한다. 기존 ID·수용조건·실패이력(0) 유지. 문서 상세화만으로 READY/PASS/완료 승격하지 않는다.
