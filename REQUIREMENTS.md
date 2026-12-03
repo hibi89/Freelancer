@@ -1,12 +1,22 @@
-# REQUIREMENTS — Freelancer 5대 상품의 최종설계 기준
-1. 총 **5개** 제품 전용 브랜치: AZENTFLOW AX(HAE+LA), CITEVAULT AX(RAG+SMAX/PREP), SITECRAFT AX(REA+Fable/Astra), PROOFQA AX, ONTOINSIGHT AX. 각 브랜치에 FINAL_BLUEPRINT/TECHNOLOGY_MAP/ACCEPTANCE_AND_ROADMAP/COMMERCIAL_AND_SECURITY와 STATUS/HANDOFF 저장.
-2. 공통: 개발 기능과 계획을 분리, 전체 100% 기준·50/70/85/95 단계, 고객 자료 권리/라이선스/개인정보/실 Windows 설치·검수, 원본 불변·장애/재시도/재현/데이터 정합성, 구독·API비 별도 표시.
-3. HAE: HAE 정책/승인 + LA 결정적 실행 + SQLite 분리 + DBVORA 자산/복구 + 선택 SOVIA; Google OAuth 고객형 미검증.
-4. RAG: RAG Studio 문서·SQL 근거 + PREP/SMAX 데이터 정형화 + 기업 권한/생성 답변 보류, 로컬 모델 선택형.
-5. REA: 고객 허가 사이트 Fable/Playwright 관찰→Astra 증거→고객 승인→Pro 독립 웹앱 생성→브라우저 비교; DATA2WEB와 별도.
-6. **PROOFQA AX**: AI Code Checker 정적 검사 + Graphify code/SQL graph + agent-browser 실 사이트 E2E + Cloudflare security-audit-skill의 독립 검증 방법론. 코드를 무단 실행하지 않고 확인/미검증/기각 결론에 정확 증거 연결.
-7. **ONTOINSIGHT AX**: AI AutoML Analyst + NVIDIA Auto Ontology **개념 참고**의 의미·관계/KPI 계약 + Excel/CSV 안전 ingest+SMAX/PREP 선택형, leakage-safe AutoML + 수치 재검증·근거형 보고서.
-8. 상품명 PROOFQA/ONTOINSIGHT는 상표 검토 전 내부명. 제3자 GitHub OSS는 정확한 버전/라이선스/NOTICE/상용 배포 조건 검토 전 내장·판매 금지. 외부 기업 제휴/보안 인증 주장 금지.
-9. 해총 기존 16종 진척과 신규 결합 상품 진척률은 독립. 신규 2개는 현재 `UNASSESSED`, 코딩/통합 미착수, `RELEASE HOLD`.
+# AX Web Inspector 요구사항
 
-10. 기존 세 기업형 판매 상품의 내부 브랜드는 `AZENTFLOW AX`, `CITEVAULT AX`, `SITECRAFT AX`이며, 고객 약속 기능과 기술이 보존되는 이름표다. 원본 HAE/RAG/REA 저장소/기술명 및 구 브랜치명을 강제 변경하지 않는다. `docs/BRAND_POSITIONING.md`와 각 branch `FINAL_BLUEPRINT.md`에서 명칭 확인.
+| ID | 기능 | 수용 조건 |
+|---|---|---|
+| R01 | URL·범위 승인 | HTTP(S) URL·고객 허가 확인, 실행 전 허용 host·페이지 수·속도 표시; 거부·취소 처리 |
+| R02 | 안전 탐색 경계 | 사설/loopback/link-local/metadata·비HTTP·비허가 리디렉션 차단; DNS 및 실제 연결 경계 검증; 읽기 전용, 인증/폼 제출 금지 |
+| R03 | 진단 실행기 | Playwright 실제 Chromium, 제한된 페이지 탐색, timeout/취소/실패 격리, 오프라인 합성 사이트 테스트 |
+| R04 | 접속·링크 검사 | HTTP 상태/리디렉션/깨진 내부 링크, 제한·실패 사유; 일시 오류와 확정 오류 구분 |
+| R05 | 리소스·JS 검사 | 이미지 로딩 실패, 콘솔/JS·네트워크 오류, 요청별 증거 및 민감정보 삭제 |
+| R06 | SEO 검사 | title/meta/heading/canonical/robots/링크 구조 등 관찰 가능한 항목, 검색 순위 보장 금지 |
+| R07 | 모바일·UI 검사 | 정해진 desktop/mobile viewport, overflow·가로 스크롤·터치 영역 등 객관적 UI 검사 |
+| R08 | 접근성 검사 | Lighthouse/DOM 기반 접근성 검사, 자동 탐지 한계와 수동 검사 필요 항목 표시 |
+| R09 | 성능 측정 | Lighthouse 로컬 lab 측정, 환경·버전·측정 조건·실패 표시, 실사용자 지표/순위 보장 금지 |
+| R10 | 사이트 구조 검사 | 허용 범위 sitemap/내부 링크 관계, 고아 페이지는 관측 범위에서만 추정 |
+| R11 | 독립 패키지 선택 | STANDARD=R04/R05, DELUXE=R06~R10, PREMIUM=양쪽 및 R12; 동일 코어·독립 메뉴, 각 범위 검증 |
+| R12 | 통합 점수·우선순위 | 측정 가능한 항목의 명시 가중치·분모, 미측정 제외 또는 불완전 표시, 중복 제거·개선 제안 |
+| R13 | 증거·보고서 | HTML/PDF 보고서, URL/시각/검사 버전/근거/재현 방법/제약; 악성 HTML escape·URL 마스킹; 원본 불변·새 폴더 출력 |
+| R14 | 한글 GUI·실행 제어 | URL/패키지/범위/실행·취소/진행/결과/보고서 저장; 실패와 부분 결과 구분 |
+| R15 | Windows 배포 | 단일 코드베이스 패키징, 필요 브라우저/런타임 설치·버전 고정/진단, Windows 10/11 대상 실제 깨끗한 환경 설치·실행 |
+| R16 | 무료·권리·고객 재현 | C1~C3 실제 확인, 배포 의존성 LICENSE/NOTICE, 계정/유료 API 없이 핵심 작동, 설명서·지원/환불 범위·GO |
+
+기준: [최종설계](docs/FINAL_BLUEPRINT.md). 기존 main 인덱스는 main에 보존. 실제 승인 가중치 없음, 공식 UNASSESSED.
