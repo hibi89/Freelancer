@@ -1,0 +1,134 @@
+"""Actual local synthetic inspection UI; live customer scanning remains locked."""
+import argparse
+import importlib.util
+import json
+import os
+from pathlib import Path
+import queue
+import shutil
+import threading
+
+from .browser import FixtureResource
+from .orchestrator import PACKAGES, inspect_fixture
+from .report import export_report
+from .scope import ScanPlan, ScopeError
+
+
+def preflight():
+    if importlib.util.find_spec('playwright') is None:
+        raise ScopeError('PLAYWRIGHT_MISSING')
+    executable = os.environ.get('AX_CHROMIUM') or shutil.which('chromium')
+    if executable and not Path(executable).is_file():
+        raise ScopeError('CHROMIUM_PATH_INVALID')
+    # No downloads or installations. Bundled Playwright Chromium may be used.
+    return executable
+
+
+def run_demo(package, output, cancelled=lambda:False):
+    if package not in PACKAGES:
+        raise ScopeError('PACKAGE_DENIED')
+    exe=preflight()
+    plan=ScanPlan('https://fixture.test/',True,True)
+    fixture=b'<html><head><title>AX synthetic fixture</title></head><body><h1>Fixture</h1><div style="width:700px">overflow</div><img src="data:image/png;base64,AAAA"><script>throw new Error("fixture")</script></body></html>'
+    result=inspect_fixture(package,plan,{plan.start:FixtureResource(fixture)},executable_path=exe,cancelled=cancelled)
+    if cancelled():
+        return {'status':'CANCELLED','result':None,'folder':None}
+    folder,manifest=export_report(result,output,executable_path=exe)
+    if cancelled():
+        return {'status':'CANCELLED_AFTER_EXPORT','result':None,'folder':str(folder)}
+    return {'status':manifest['status'],'result':result,'folder':str(folder)}
+
+
+class InspectorApp:
+    def __init__(self, root):
+        import tkinter as tk
+        from tkinter import ttk, filedialog
+        self.root=root
+        self.filedialog=filedialog
+        self.events=queue.Queue()
+        self.cancelled=threading.Event()
+        self.worker=None
+        self.closed=False
+        root.title('AX Web Inspector — 합성 개발 검증')
+        root.geometry('850x570')
+        panel=ttk.Frame(root,padding=16)
+        panel.pack(fill='both',expand=True)
+        ttk.Label(panel,text='AX Web Inspector',font=('TkDefaultFont',18,'bold')).pack(anchor='w')
+        ttk.Label(panel,text='합성 데이터 검증 전용 · 실사이트 진단 및 구매 기능은 아직 보류').pack(anchor='w',pady=(4,12))
+        self.package=tk.StringVar(value='PREMIUM')
+        ttk.Combobox(panel,textvariable=self.package,values=list(PACKAGES),state='readonly').pack(anchor='w')
+        self.output=tk.StringVar(value='')
+        line=ttk.Frame(panel);line.pack(fill='x',pady=8)
+        ttk.Entry(line,textvariable=self.output).pack(side='left',fill='x',expand=True)
+        ttk.Button(line,text='저장 폴더',command=self.choose).pack(side='left',padx=4)
+        line=ttk.Frame(panel);line.pack(fill='x')
+        self.start_button=ttk.Button(line,text='합성 진단 실행',command=self.start);self.start_button.pack(side='left')
+        self.cancel_button=ttk.Button(line,text='취소 요청',command=self.cancel,state='disabled');self.cancel_button.pack(side='left',padx=8)
+        self.status=tk.StringVar(value='준비')
+        ttk.Label(panel,textvariable=self.status).pack(anchor='w',pady=10)
+        self.rows=ttk.Treeview(panel,columns=('req','rule','outcome','count'),show='headings')
+        for col,title,width in [('req','REQ',70),('rule','검사 규칙',360),('outcome','결과',100),('count','건수',60)]:
+            self.rows.heading(col,text=title);self.rows.column(col,width=width)
+        self.rows.pack(fill='both',expand=True)
+        root.protocol('WM_DELETE_WINDOW',self.close)
+
+    def choose(self):
+        path=self.filedialog.askdirectory()
+        if path:self.output.set(path)
+
+    def start(self):
+        if self.worker and self.worker.is_alive():return
+        package,output=self.package.get(),self.output.get()
+        if not output or not Path(output).is_dir():
+            self.status.set('저장 폴더를 선택하십시오');return
+        self.cancelled.clear()
+        self.rows.delete(*self.rows.get_children())
+        self.start_button.config(state='disabled');self.cancel_button.config(state='normal')
+        self.status.set('실제 합성 진단 및 보고서 생성 중')
+        def work():
+            try:self.events.put(run_demo(package,output,self.cancelled.is_set))
+            except Exception:self.events.put({'status':'EXECUTION_FAILED','result':None,'folder':None})
+        self.worker=threading.Thread(target=work,daemon=False);self.worker.start()
+        self.root.after(100,self.poll)
+
+    def cancel(self):
+        self.cancelled.set();self.status.set('취소 요청됨 — 현재 브라우저 작업 종료 후 처리')
+
+    def poll(self):
+        try:message=self.events.get_nowait()
+        except queue.Empty:
+            self.root.after(100,self.poll);return
+        if self.closed:
+            self.root.destroy();return
+        result=message['result']
+        if result:
+            for f in result['findings']:
+                self.rows.insert('', 'end',values=(f['req'],f['rule'],f['outcome'],f['count']))
+        self.status.set(message['status']+(' | '+message['folder'] if message['folder'] else ''))
+        self.start_button.config(state='normal');self.cancel_button.config(state='disabled')
+
+    def close(self):
+        if self.worker and self.worker.is_alive():
+            self.closed=True;self.cancel();return
+        self.root.destroy()
+
+
+def main(argv=None):
+    parser=argparse.ArgumentParser(description='AX Web Inspector synthetic development runner')
+    parser.add_argument('--self-test',action='store_true')
+    parser.add_argument('--package',choices=list(PACKAGES),default='PREMIUM')
+    parser.add_argument('--output')
+    args=parser.parse_args(argv)
+    if args.self_test:
+        if not args.output:parser.error('--output is required')
+        try:result=run_demo(args.package,args.output)
+        except Exception:
+            print(json.dumps({'status':'EXECUTION_FAILED','sale_approved':False}));return 2
+        print(json.dumps({'status':result['status'],'folder':result['folder'],'sale_approved':False},ensure_ascii=False))
+        return 0 if result['status']=='PARTIAL_SYNTHETIC_REPORT_SAVED' else 2
+    import tkinter as tk
+    root=tk.Tk();InspectorApp(root);root.mainloop();return 0
+
+
+if __name__=='__main__':
+    raise SystemExit(main())
