@@ -82,3 +82,13 @@ def open_report_folder(folder):
             raise OSError('FILE_MANAGER_UNAVAILABLE')
         subprocess.Popen([launcher, str(folder)], stdin=subprocess.DEVNULL,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def status_text(status, verified_folder=False):
+    if status in SAVED:
+        return '부분 진단 보고서 저장 완료' if verified_folder else '보고서 저장 응답 수신 · 파일 무결성 확인 실패'
+    if status == 'CANCELLED':
+        return '진단 취소 완료 · 결과 미저장'
+    if status == 'CANCELLED_AFTER_EXPORT':
+        return '보고서 생성 후 취소 · 자동 열기 제한'
+    return '진단 중단 · ' + (status if isinstance(status,str) and re.fullmatch(r'[A-Z_]{1,64}',status) else 'EXECUTION_FAILED')
