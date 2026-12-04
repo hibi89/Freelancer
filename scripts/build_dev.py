@@ -11,6 +11,11 @@ import subprocess
 import sys
 import zipfile
 
+if __package__:
+    from .bundle_manifest import check_source, file_digest, verify_manifest, write_manifest
+else:
+    from bundle_manifest import check_source, file_digest, verify_manifest, write_manifest
+
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = ('DEVELOPMENT', 'STANDARD', 'DELUXE', 'PREMIUM')
 
@@ -78,7 +83,14 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
     if any(supplied) and not all(supplied):
         raise ValueError('RUNTIME_INPUTS_INCOMPLETE')
     if all(supplied):
-        chromium_dir, node_exe, lighthouse_root = (Path(p).resolve(strict=True) for p in supplied)
+        chromium_dir, node_exe, lighthouse_root = (Path(p).absolute() for p in supplied)
+        check_source(chromium_dir)
+        check_source(lighthouse_root / 'node_modules')
+        file_digest(node_exe)
+        chromium_dir, node_exe, lighthouse_root = (p.resolve(strict=True) for p in (chromium_dir, node_exe, lighthouse_root))
+        output_parent = Path(parent).resolve(strict=True)
+        if any(output_parent.is_relative_to(root) for root in (chromium_dir, lighthouse_root / 'node_modules')):
+            raise ValueError('OUTPUT_INSIDE_RUNTIME_SOURCE')
         if not (chromium_dir / 'chrome.exe').is_file() or not node_exe.is_file():
             raise ValueError('RUNTIME_INPUT_INVALID')
         package_file = lighthouse_root / 'node_modules' / 'lighthouse' / 'package.json'
@@ -86,7 +98,7 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
             package = json.loads(package_file.read_text(encoding='utf-8'))
         except (OSError, ValueError):
             raise ValueError('LIGHTHOUSE_RUNTIME_INVALID') from None
-        if package.get('version') != '13.7.0':
+        if not isinstance(package, dict) or package.get('version') != '13.7.0':
             raise ValueError('LIGHTHOUSE_VERSION_UNSUPPORTED')
     dest = _new_destination(parent, 'axwi-dev-windows')
     staging = dest / 'src' / 'ax_web_inspector'
@@ -114,12 +126,14 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
             source_modules = str(lighthouse_root / 'node_modules')
             target_modules = str((runtime / 'lighthouse' / 'node_modules').resolve())
             shutil.copytree('\\\\?\\' + source_modules, '\\\\?\\' + target_modules)
+        integrity = write_manifest(exe.parent)
         # This is a build candidate, not clean-machine or licensing proof.
         manifest = {'kind':'DEVELOPMENT_WINDOWS_BUILD', 'runtime':inventory,
                     'exe_sha256':hashlib.sha256(exe.read_bytes()).hexdigest(),
                     'profile':profile,'purchase_verified':False,
                     'release_approved':False,'clean_install_verified':False,
-                    'runtime_inputs_copied':bool(all(supplied))}
+                    'runtime_inputs_copied':bool(all(supplied)),
+                    'bundle_integrity':integrity}
     except (OSError, ValueError, subprocess.SubprocessError):
         (dest/'manifest.json').write_text(json.dumps({'status':'BUILD_FAILED','release_approved':False}),encoding='utf-8')
         raise
@@ -129,16 +143,22 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode',choices=['inventory','source','windows'])
+    parser.add_argument('mode',choices=['inventory','source','windows','verify'])
     parser.add_argument('--output')
     parser.add_argument('--profile',choices=PROFILES,default='DEVELOPMENT')
     parser.add_argument('--chromium-dir')
     parser.add_argument('--node-exe')
     parser.add_argument('--lighthouse-root')
+    parser.add_argument('--bundle', help='Existing onedir bundle to verify')
+    parser.add_argument('--manifest-sha256', help='Optional expected hash from the separate build manifest')
     args=parser.parse_args(argv)
     try:
         if args.mode=='inventory':
             print(json.dumps(runtime_inventory(),indent=2));return 0
+        if args.mode=='verify':
+            if not args.bundle:parser.error('--bundle required')
+            verified = verify_manifest(args.bundle, expected_sha256=args.manifest_sha256)
+            print(json.dumps({'status':'BUNDLE_INTEGRITY_PASS', **verified}));return 0
         if not args.output:parser.error('--output required')
         path=source_archive(args.output,args.profile) if args.mode=='source' else windows_build(
             args.output,args.profile,chromium_dir=args.chromium_dir,node_exe=args.node_exe,
