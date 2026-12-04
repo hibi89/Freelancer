@@ -41,11 +41,20 @@ def render_layout(result, warning, *, coverage='', provenance='', priorities='',
     counts = {key: sum(row['outcome'] == key for row in findings) for key in OUTCOMES}
     cards = ''.join(f'<div class="metric {STATUS_CLASSES[key]}"><span>{key}:</span><b>{counts[key]}</b></div>' for key in OUTCOMES)
     rows = []
-    for row in findings:
+    for index, row in enumerate(findings):
+        trace = result['check_trace'][index] if 'check_trace' in result else None
         cells = []
         for key in ('req', 'rule', 'page', 'viewport', 'outcome', 'severity', 'count'):
             css = f' class="status {STATUS_CLASSES.get(row[key], "")}"' if key == 'outcome' else ''
-            cells.append(f'<td{css}>{e(row[key])}</td>')
+            value = e(row[key])
+            if key == 'rule' and trace is not None:
+                value += '<br><small>' + e(trace['check_id'])
+                if trace['observed_at'] is not None:
+                    value += ' · ' + e(trace['observed_at']) + ' · ' + e(', '.join(trace['evidence_ids']))
+                else:
+                    value += ' · 관측 시각 미기록'
+                value += '</small>'
+            cells.append(f'<td{css}>{value}</td>')
         rows.append('<tr>' + ''.join(cells) + '</tr>')
     edges = ', '.join(f'{e(a)} → {e(b)}' for a,b in result['edges']) or '없음 또는 미측정'
     limits = ''.join(f'<li>{e(item)}</li>' for item in result['limitations'])
@@ -60,7 +69,7 @@ def render_layout(result, warning, *, coverage='', provenance='', priorities='',
         '<h2>진단 요약</h2><p>페이지 수: '+e(result['page_count'])+' · 검사 관측 행: '+e(len(findings))+'</p>'
         '<div class="metrics">'+cards+'</div><p>NOT_RUN 및 ERROR는 통과가 아닙니다. 집계는 관측 행 수이며 고유 결함 수가 아닙니다.</p>'
         +coverage+provenance+priorities+performance+
-        '<h2>검사 결과</h2><table class="findings"><thead><tr><th>REQ</th><th>검사 규칙</th><th>페이지 ID(0부터)</th><th>화면</th><th>결과</th><th>중요도</th><th>건수</th></tr></thead><tbody>'
+        '<h2>검사 결과</h2><p>검사 ID는 보고서 내 관측 행 식별값입니다. 직접 연결 가능한 근거의 기록 시각만 표시하며 외부 검증을 의미하지 않습니다.</p><table class="findings"><thead><tr><th>REQ</th><th>검사 규칙</th><th>페이지 ID(0부터)</th><th>화면</th><th>결과</th><th>중요도</th><th>건수</th></tr></thead><tbody>'
         +(''.join(rows) or '<tr><td colspan="7">관측 결과 없음</td></tr>')+'</tbody></table>'
         '<h2>관찰된 링크 관계(0부터)</h2><p>'+edges+'</p><h2>제한</h2><ul>'+limits+'</ul>'
         '<footer>AX Web Inspector · 로컬 부분 진단 · 판매 승인 미완료</footer></body></html>'
