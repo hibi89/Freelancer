@@ -2,6 +2,7 @@
 import hashlib
 import html
 import json
+import os
 from pathlib import Path
 import re
 from uuid import uuid4
@@ -11,6 +12,7 @@ from .orchestrator import PACKAGES
 from .orchestrator_profile import require_package
 from .orchestrator_priority import improvement_plan
 from .checks.performance_report import clean_imported_evidence
+from .report_evidence import clean_evidence
 
 OUTCOMES = {'PASS','FAIL','WARN','NOT_RUN','ERROR'}
 SEVERITIES = {'HIGH','MEDIUM','INFO'}
@@ -50,6 +52,9 @@ def validate_result(result):
                 raise ScopeError('RESULT_FAILURE')
             failures.append(dict(f))
         clean_result['coverage']={'requested':count,'received':c['received'],'cancelled':c['cancelled'],'failures':failures}
+    if 'http_evidence' in result:
+        if mode!='SCOPED_HTTP_PARTIAL': raise ScopeError('EVIDENCE_MODE_DENIED')
+        clean_result['http_evidence']=clean_evidence(result['http_evidence'],count,clean_result['coverage']['received'])
     if 'imported_lighthouse' in result:
         if mode!='SCOPED_HTTP_PARTIAL' or result['package'] not in ('DELUXE','PREMIUM'):
             raise ScopeError('LIGHTHOUSE_PACKAGE_DENIED')
@@ -67,7 +72,14 @@ def render_html(result):
     counts=' · '.join(e(k)+': '+str(sum(f['outcome']==k for f in r['findings'])) for k in ('PASS','FAIL','WARN','NOT_RUN','ERROR'))
     limitations=''.join('<li>'+e(x)+'</li>' for x in r['limitations'])
     warning='합성 검증 전용 — 실제 고객 사이트 진단 보고서가 아닙니다.' if r['mode']=='SYNTHETIC_ONLY' else 'HTTP 정적 부분 진단 — 브라우저·성능·전체 접근성 미검증. 판매용 완성 결과가 아닙니다.'
-    imported=''
+    provenance=''
+    if 'http_evidence' in r:
+        ev=r['http_evidence']
+        evidence_rows=''.join('<tr><td>'+e(p['page'])+'</td><td>'+e(p['url_sha256'])+'</td><td>'+e(p['status'] if p['status'] is not None else '미측정')+'</td><td>'+e(p['final_page'] if p['final_page'] is not None else '미측정')+'</td><td>'+e(p['observed_at'] or '미측정')+'</td></tr>' for p in ev['pages'])
+        provenance='<h2>HTTP 실행 근거</h2><p>실행 ID: '+e(ev['run_id'])+' · '+e(ev['engine'])+'</p><p>시작: '+e(ev['started_at'])+' / 종료: '+e(ev['finished_at'])+'</p><p>페이지 ID는 승인 입력 순서(0부터)입니다. URL 원문 대신 SHA-256 식별값을 기록합니다. 이 값은 익명성 또는 외부 검증을 보장하지 않습니다.</p><table><thead><tr><th>페이지</th><th>URL 식별값</th><th>HTTP 상태</th><th>최종 페이지 ID</th><th>관측 시각</th></tr></thead><tbody>'+evidence_rows+'</tbody></table>'
+    elif r['mode']=='SCOPED_HTTP_PARTIAL':
+        provenance='<p>실행 근거 메타데이터 미제공 (이전 형식).</p>'
+    imported='' 
     if 'imported_lighthouse' in r:
         lr=r['imported_lighthouse']
         metric_rows=''.join('<tr><td>'+e(m['id'])+'</td><td>'+e(m['value'] if m['value'] is not None else '미측정')+'</td><td>'+e(m['unit'])+'</td><td>'+e(m['status'])+'</td></tr>' for m in lr['metrics'])
@@ -82,7 +94,7 @@ def render_html(result):
     if 'coverage' in r:
         c=r['coverage']
         coverage='<p>HTTP 응답: '+e(c['received'])+' / '+e(c['requested'])+' · 취소: '+e(c['cancelled'])+'</p><ul>'+''.join('<li>페이지 '+e(f['page'])+': '+e(f['reason'])+'</li>' for f in c['failures'])+'</ul>'
-    return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><title>AX Web Inspector</title><style>@page{size:A4;margin:14mm}body{font:13px sans-serif;color:#192536;margin:24px}h1{font-size:24px}table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px solid #b9c6d3;padding:6px;overflow-wrap:anywhere}th{background:#edf2f7}tr{break-inside:avoid}thead{display:table-header-group}.warning{padding:10px;border:1px solid #b55;color:#922}</style></head><body><h1>AX Web Inspector</h1><p class="warning">'+e(warning)+' 종합 점수: INCOMPLETE</p><h2>'+e(r['package'])+'</h2><p>'+counts+'</p><p>페이지 수: '+str(r['page_count'])+' / 상태: PARTIAL</p>'+coverage+priorities+imported+'<h2>검사 결과</h2><table><thead><tr><th>REQ</th><th>검사 규칙</th><th>페이지 ID(0부터)</th><th>화면</th><th>결과</th><th>중요도</th><th>건수</th></tr></thead><tbody>'+rows+'</tbody></table><h2>관찰된 링크 관계(0부터)</h2><p>'+edges+'</p><h2>제한</h2><ul>'+limitations+'</ul></body></html>'
+    return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><title>AX Web Inspector</title><style>@page{size:A4;margin:14mm}body{font:13px sans-serif;color:#192536;margin:24px}h1{font-size:24px}table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px solid #b9c6d3;padding:6px;overflow-wrap:anywhere}th{background:#edf2f7}tr{break-inside:avoid}thead{display:table-header-group}.warning{padding:10px;border:1px solid #b55;color:#922}</style></head><body><h1>AX Web Inspector</h1><p class="warning">'+e(warning)+' 종합 점수: INCOMPLETE</p><h2>'+e(r['package'])+'</h2><p>'+counts+'</p><p>페이지 수: '+str(r['page_count'])+' / 상태: PARTIAL</p>'+coverage+provenance+priorities+imported+'<h2>검사 결과</h2><table><thead><tr><th>REQ</th><th>검사 규칙</th><th>페이지 ID(0부터)</th><th>화면</th><th>결과</th><th>중요도</th><th>건수</th></tr></thead><tbody>'+rows+'</tbody></table><h2>관찰된 링크 관계(0부터)</h2><p>'+edges+'</p><h2>제한</h2><ul>'+limitations+'</ul></body></html>'
 
 
 def _pdf(markup, path, executable_path):
@@ -117,16 +129,29 @@ def export_report(result, parent, *, executable_path=None):
     run=root/('axwi-'+uuid4().hex)
     run.mkdir(exist_ok=False)
     files={}
+    names=('index.html','result.json','report.pdf')
+    staged=run/'.staging'
+    staged.mkdir(exist_ok=False)
     try:
-        for name,data in [('index.html',markup.encode('utf-8')),('result.json',json.dumps(r,ensure_ascii=False,indent=2).encode('utf-8'))]:
-            with (run/name).open('xb') as f:
-                f.write(data)
-        _pdf(markup,run/'report.pdf',executable_path)
-        for name in ('index.html','result.json','report.pdf'):
-            files[name]=hashlib.sha256((run/name).read_bytes()).hexdigest()
+        for name,data in [('index.html',markup.encode('utf-8')),('result.json',json.dumps(r,ensure_ascii=False,indent=2,allow_nan=False).encode('utf-8'))]:
+            with (staged/name).open('xb') as f:
+                f.write(data);f.flush();os.fsync(f.fileno())
+        _pdf(markup,staged/'report.pdf',executable_path)
+        for name in names:
+            files[name]=hashlib.sha256((staged/name).read_bytes()).hexdigest()
+        for name in names:
+            os.replace(staged/name,run/name)
         manifest={'status':('PARTIAL_SYNTHETIC_REPORT_SAVED' if r['mode']=='SYNTHETIC_ONLY' else 'PARTIAL_HTTP_REPORT_SAVED'),'files':files,'sale_approved':False}
     except Exception:
+        # Only the newly allocated run's known filenames may be removed.
+        for name in names:
+            (run/name).unlink(missing_ok=True)
         manifest={'status':'REPORT_EXPORT_FAILED','files':{},'sale_approved':False}
-    with (run/'manifest.json').open('x',encoding='utf-8') as f:
-        json.dump(manifest,f,ensure_ascii=False,indent=2)
+    finally:
+        for name in names:
+            (staged/name).unlink(missing_ok=True)
+        staged.rmdir()
+    with (run/'manifest.tmp').open('x',encoding='utf-8') as f:
+        json.dump(manifest,f,ensure_ascii=False,indent=2);f.flush();os.fsync(f.fileno())
+    os.replace(run/'manifest.tmp',run/'manifest.json')
     return run,manifest

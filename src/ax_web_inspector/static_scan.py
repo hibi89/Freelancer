@@ -5,6 +5,7 @@ This is a development-only partial path; browser/Lighthouse/entitlement HOLD.
 from .scope import ScanPlan, ScopeError, ScopedTransport
 from .orchestrator import PACKAGES, summarize
 from .orchestrator_profile import require_package, allowed_packages
+from .report_evidence import start_evidence, record_response, utc_now
 
 
 def inspect_http(package, plan, *, cancelled=lambda: False, lighthouse_path=None):
@@ -21,6 +22,7 @@ def inspect_http(package, plan, *, cancelled=lambda: False, lighthouse_path=None
         except OSError:
             raise ScopeError('LIGHTHOUSE_FILE_UNREADABLE') from None
     transport = ScopedTransport(plan, cancelled=cancelled)
+    evidence = start_evidence(plan)
     responses = {}
     failures = []
     for index, url in enumerate(plan.pages):
@@ -28,7 +30,9 @@ def inspect_http(package, plan, *, cancelled=lambda: False, lighthouse_path=None
             break
         try:
             # No discovery or implicit requests to non-approved pages.
-            responses[url] = transport.fetch(url)
+            response = transport.fetch(url)
+            record_response(evidence, plan, index, response)
+            responses[url] = response
         except ScopeError as exc:
             failures.append({'page': index, 'reason': str(exc)})
             # Safety/budget/robots failures end the run rather than retrying.
@@ -42,6 +46,8 @@ def inspect_http(package, plan, *, cancelled=lambda: False, lighthouse_path=None
     result.update(mode='SCOPED_HTTP_PARTIAL', status='PARTIAL', score=None,
                   limitations=['LIVE_BROWSER_HOLD','HTTP_ONLY_NO_JS','FULL_ACCESSIBILITY_NOT_RUN','LIGHTHOUSE_NOT_RUN','ENTITLEMENT_NOT_IMPLEMENTED'],
                   coverage={'requested':len(plan.pages),'received':len(responses),'cancelled':bool(cancelled()),'failures':failures})
+    evidence['finished_at']=utc_now()
+    result['http_evidence']=evidence
     if imported is not None:
         result['imported_lighthouse']=imported
     # The report deliberately contains page indices, not raw URLs or bodies.
