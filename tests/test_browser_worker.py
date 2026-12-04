@@ -61,3 +61,35 @@ class BrowserWorkerTests(unittest.IsolatedAsyncioTestCase):
         finally:
             release.set()
             await asyncio.gather(task, return_exceptions=True)
+
+    async def test_retired_response_not_cached(self):
+        from ax_web_inspector.browser_scope import BrowserResponses, ScopeError
+        from types import SimpleNamespace
+        started, release = threading.Event(), threading.Event()
+        active = True
+        calls = []
+        def fetch(target, method, *, resource):
+            calls.append((target, method, resource))
+            started.set()
+            if not release.wait(2):
+                raise RuntimeError('fixture timeout')
+            return 'response'
+        transport = SimpleNamespace(plan=SimpleNamespace(authorize=lambda url, method, resource: url),
+                                    cancelled=lambda: False, budget=SimpleNamespace(remaining=lambda: 1),
+                                    fetch_hop=fetch)
+        network = BrowserResponses(transport)
+        task = asyncio.create_task(network.get('approved', 'GET', resource=True, active=lambda: active))
+        try:
+            self.assertTrue(await asyncio.to_thread(started.wait, 1))
+            active = False
+            release.set()
+            with self.assertRaisesRegex(ScopeError, 'CANCELLED'):
+                await task
+            self.assertEqual(network.cache, {})
+            active = True
+            self.assertEqual(await network.get('approved', 'GET', resource=True, active=lambda: active), 'response')
+            self.assertEqual(await network.get('approved', 'GET', resource=True, active=lambda: active), 'response')
+            self.assertEqual(len(calls), 2)
+        finally:
+            release.set()
+            await asyncio.gather(task, return_exceptions=True)
