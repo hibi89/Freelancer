@@ -10,7 +10,7 @@ class RouteEvidenceTests(unittest.IsolatedAsyncioTestCase):
     async def test_route_outcomes_preserve_policy_and_mask_urls(self):
         url = 'https://fixture.test/private.png'
         network = SimpleNamespace(plan=SimpleNamespace(resources=(url,)),
-                                  transport=SimpleNamespace(cancelled=lambda: False),
+                                  transport=SimpleNamespace(cancelled=lambda: False, budget=SimpleNamespace(remaining=Mock(return_value=1))),
                                   get=AsyncMock(), failure=None)
         routes = PageRoutes(network, None, 'https://fixture.test/')
         def request(target=url, method='GET'):
@@ -20,6 +20,7 @@ class RouteEvidenceTests(unittest.IsolatedAsyncioTestCase):
         row = request()
         await routes.route(row)
         row.fulfill.assert_awaited_once()
+        network.transport.budget.remaining.assert_called_once()
         network.get.side_effect = ScopeError('NETWORK_FAILED')
         row = request()
         await routes.route(row)
