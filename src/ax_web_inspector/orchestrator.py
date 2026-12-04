@@ -9,6 +9,8 @@ from .checks.behavior import Finding, behavior, http_finding
 from .checks.seo import analyze_documents, link_findings
 from .checks.seo_rendered import analyze_rendered
 from .checks.ui import ui_findings
+from .checks.performance_status import metric_coverage
+from .score_policy import LAB_TARGETS
 from .checks.structure import graph_findings, sitemap_findings
 
 PACKAGES = {"STANDARD": {"R04", "R05"}, "DELUXE": {"R06", "R07", "R08", "R09", "R10"}, "PREMIUM": {"R04", "R05", "R06", "R07", "R08", "R09", "R10", "R12"}}
@@ -62,8 +64,11 @@ def _lighthouse_findings(runs):
             yield Finding("R09", "lighthouse_lab", page, run["status"], "INFO")
             continue
         evidence = run["evidence"]
-        yield Finding("R09", "lighthouse_lab", page, "PASS", "INFO",
-                      sum(metric["status"] == "MEASURED" for metric in evidence["metrics"]))
+        measured = metric_coverage(run)
+        complete = len(measured) == len(LAB_TARGETS) and not any(run[k] for k in
+                    ("blocked_requests", "network_errors", "http_errors"))
+        yield Finding("R09", "lighthouse_lab", page, "PASS" if complete else "NOT_RUN", "INFO",
+                      len(measured))
         incomplete = run["blocked_requests"] or run["network_errors"] or run["http_errors"]
         for audit in evidence["accessibility"]:
             outcome = "WARN" if incomplete and audit["status"] == "FAIL" else audit["status"]
