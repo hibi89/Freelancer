@@ -3,6 +3,7 @@ import asyncio
 from contextlib import asynccontextmanager, suppress
 
 from .scope import REDIRECTS, ScopeError, normalize_url
+from .browser_worker import finish_thread
 from .checks.behavior_request import ResourceEvidence
 
 
@@ -117,8 +118,12 @@ class BrowserResponses:
             target = self.plan.authorize(url, method, resource=resource)
             key = (target, method)
             if key not in self.cache:
-                self.cache[key] = await asyncio.to_thread(
+                response = await finish_thread(
                     self.transport.fetch_hop, target, method, resource=resource)
+                if not active() or self.transport.cancelled():
+                    raise ScopeError("CANCELLED")
+                self.transport.budget.remaining()
+                self.cache[key] = response
             return self.cache[key]
 
 
@@ -171,6 +176,9 @@ class PageRoutes:
                 raise ScopeError("PAGE_NOT_APPROVED")
             response = self.replay if main and self.replay is not None else await self.network.get(
                 target, request.method, resource=not main, active=lambda: self.active)
+            if not self.active or self.network.transport.cancelled():
+                raise ScopeError("CANCELLED")
+            self.network.transport.budget.remaining()
             if response.status in REDIRECTS:
                 destination = self.network.transport.redirect_target(response, request.method, resource=not main)
                 if main:
