@@ -2,6 +2,7 @@
 from fractions import Fraction
 from .orchestrator_priority import improvement_plan
 from .orchestrator_lab_advice import merge_lab_priorities
+from .score_evidence import source_conflicts
 from .score_policy import DOMAINS, LAB_TARGETS, PROPOSAL, VIEWPORTS, evaluate_slots, lab_score_rows
 
 POLICY_ID = 'EQUAL_DOMAIN_V2'
@@ -68,6 +69,8 @@ def score_result(result):
     if (len(pages) != count or any(p.get('page') != i or p.get('observed_at') is None or p.get('status') is None
                                   for i, p in enumerate(pages)) or not context.get('playwright')):
         reasons.append('PROVENANCE_INCOMPLETE')
+    elif result.get('mode') == 'SCOPED_BROWSER_PARTIAL':
+        reasons.extend(source_conflicts(rows, result.get('edges', []), pages, result.get('link_evidence')))
     if any(r['rule'] in ('observation_incomplete', 'browser_requests_blocked', 'resource_evidence_limit',
                          'resource_evidence_unavailable', 'network_not_measured') and r['outcome'] in ('NOT_RUN', 'ERROR') for r in rows):
         reasons.append('BROWSER_COVERAGE_INCOMPLETE')
@@ -79,7 +82,7 @@ def score_result(result):
     return {'policy': POLICY_ID, 'weights_approved': True, 'policy_approved': False,
             'status': 'MEASURED_CANDIDATE' if eligible else 'INCOMPLETE',
             'score': computed['score'] if eligible else None, 'domains': domains,
-            'reasons': reasons, 'weight_denominator': computed['weight_denominator'],
+            'reasons': reasons, 'slots': computed['slots'], 'weight_denominator': computed['weight_denominator'],
             'sale_approved': False, 'catalog': {k: [list(slot) for slot in v] for k, v in CATALOG.items()},
             'lab_targets': {k: {'unit': u, 'maximum': m} for k, (u, m) in LAB_TARGETS.items()}}
 
