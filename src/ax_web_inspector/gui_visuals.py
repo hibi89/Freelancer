@@ -48,18 +48,33 @@ class OutcomeStrip(ttk.Frame):
     def __init__(self, master, select):
         super().__init__(master)
         self.buttons = {}
-        for i, key in enumerate(OUTCOMES):
-            self.columnconfigure(i, weight=1, uniform='outcome')
+        self.columns = None
+        for key in OUTCOMES:
             button = ttk.Button(self, text=f'{key}  —', command=lambda k=key: select(k), state='disabled')
-            button.grid(row=0, column=i, sticky='ew', padx=(0, 3))
             self.buttons[key] = button
+        self._reflow()
+        self.bind('<Configure>', self._reflow, add='+')
+
+    def _reflow(self, event=None):
+        width = event.width if event is not None else self.winfo_width()
+        unit = max(button.winfo_reqwidth() + 3 for button in self.buttons.values())
+        columns = max(1, min(len(self.buttons), width // unit))
+        if columns == self.columns:
+            return
+        self.columns = columns
+        for i in range(len(self.buttons)):
+            self.columnconfigure(i, weight=1 if i < columns else 0,
+                                 uniform='outcome' if i < columns else '')
+        for i, button in enumerate(self.buttons.values()):
+            row, col = divmod(i, columns)
+            button.grid(row=row, column=col, sticky='ew', padx=(0, 3), pady=(0, 3))
 
     def update_counts(self, rows, available):
         counts = outcome_counts(rows)
         for key, button in self.buttons.items():
             button.configure(text=f'{key}  {counts[key]}' if available else f'{key}  —',
                              state='normal' if available else 'disabled')
-
+        self._reflow()
 
 class EvidenceChart(tk.Canvas):
     def __init__(self, parent, draw, height):
