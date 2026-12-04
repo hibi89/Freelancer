@@ -16,6 +16,7 @@ from .static_scan import inspect_browser, inspect_http, inspect_synthetic_browse
 from .orchestrator_profile import allowed_packages, require_package
 from .gui_actions import HELP, report_folder, open_report_folder
 from .gui_runtime import REMEDIES, locate_chromium
+from .gui_controls import SettingsLock, mount_modes, run_context, guidance_for
 
 
 def preflight():
@@ -156,7 +157,7 @@ class InspectorApp:
         self.approved=tk.BooleanVar(value=False)
         self.terms_checked=tk.BooleanVar(value=False)
         ttk.Label(settings,text='진단 모드',style='AX.Section.TLabel').pack(anchor='w',pady=(8,0))
-        ttk.Combobox(settings,textvariable=self.mode,values=['SYNTHETIC_ONLY','SCOPED_HTTP_PARTIAL','SCOPED_BROWSER_PARTIAL'],state='readonly').pack(anchor='w',pady=4)
+        self.mode_buttons=mount_modes(settings,self.mode)
         ttk.Label(settings,text='진단 URL (명시적 허가가 있는 공개 사이트만)').pack(anchor='w')
         ttk.Entry(settings,textvariable=self.url).pack(fill='x')
         ttk.Label(settings,text='추가 허가 URL (같은 출처, 공백으로 구분, 총 10페이지 이하)').pack(anchor='w')
@@ -173,6 +174,7 @@ class InspectorApp:
         ttk.Entry(line,textvariable=self.output).pack(side='left',fill='x',expand=True)
         ttk.Button(line,text='저장 폴더',command=self.choose).pack(side='left',padx=4)
         bind_settings_focus(self.settings_canvas,settings)
+        self.settings_lock=SettingsLock(settings)
         line=ttk.Frame(footer);line.pack(fill='x')
         self.start_button=ttk.Button(line,text='개발 진단 실행',command=self.start,style='AX.Primary.TButton');self.start_button.pack(side='left')
         self.cancel_button=ttk.Button(line,text='취소 요청',command=self.cancel,state='disabled');self.cancel_button.pack(side='left',padx=8)
@@ -229,28 +231,36 @@ class InspectorApp:
         except OSError:
             self.messagebox.showerror("보고서", "파일 관리자를 열 수 없습니다.", parent=self.root)
 
+    def start_failure(self, code, display=None):
+        self.status.set(display or code)
+        self.runtime_hint.set(guidance_for(code, REMEDIES))
+
     def start(self):
         if self.worker is not None:return
         package,output=self.package.get(),self.output.get()
         if not output or not Path(output).is_dir():
-            self.status.set('저장 폴더를 선택하십시오');return
+            self.start_failure('OUTPUT_PARENT_INVALID','저장 폴더를 선택하십시오');return
         try:
             require_package(package)
         except ScopeError as exc:
-            self.status.set(str(exc));return
+            self.start_failure(str(exc));return
         mode=self.mode.get()
         plan=None
         if mode in ('SCOPED_HTTP_PARTIAL', 'SCOPED_BROWSER_PARTIAL'):
             try:
                 plan=ScanPlan(self.url.get(),self.approved.get(),self.terms_checked.get(),tuple(self.additional_pages.get().split()),resources=tuple(self.additional_resources.get().split()))
             except ScopeError as exc:
-                self.status.set(str(exc));return
+                self.start_failure(str(exc));return
         elif mode!='SYNTHETIC_ONLY':
-            self.status.set('MODE_DENIED');return
+            self.start_failure('MODE_DENIED');return
         if plan is not None:
             self.approved.set(False);self.terms_checked.set(False)
+        try:
+            report_parent=Path(output).resolve(strict=True)
+        except (OSError, RuntimeError):
+            self.start_failure('OUTPUT_PARENT_INVALID');return
         self.cancelled.clear()
-        self.report_parent=Path(output).resolve()
+        self.report_parent=report_parent
         self.saved_folder=None
         self.saved_status=None
         self.open_button.config(state="disabled")
@@ -258,12 +268,24 @@ class InspectorApp:
         self.tabs.select(self.results_tab)
         self.started=time.monotonic()
         self.stage='준비'
-        self.progress_text.set('준비 · 0초')
+        self.active_context=run_context(package,mode)
+        self.progress_text.set(f'{self.active_context} | 준비 · 0초')
+        self.settings_lock.set_busy(True)
         self.start_button.config(state='disabled');self.cancel_button.config(state='normal')
         self.runtime_hint.set('로컬 런타임 사전 점검 및 진단을 수행합니다.')
         self.status.set('개발 진단 및 보고서 생성 중')
         self.activity.start(80)
-        self.worker=threading.Thread(target=_run_worker,args=(self.events,self.cancelled,package,output,plan,mode,self.progress_events.put),daemon=False);self.worker.start()
+        self.worker=threading.Thread(target=_run_worker,args=(self.events,self.cancelled,package,output,plan,mode,self.progress_events.put),daemon=False)
+        try:
+            self.worker.start()
+        except (RuntimeError, OSError):
+            self.worker=None
+            self.activity.stop()
+            self.started=None
+            self.settings_lock.set_busy(False)
+            self.start_button.config(state='normal');self.cancel_button.config(state='disabled')
+            self.progress_text.set('실행 시작 실패')
+            self.start_failure('WORKER_START_FAILED');return
         self.root.after(100,self.poll)
 
     def cancel(self):
@@ -276,7 +298,7 @@ class InspectorApp:
             except queue.Empty:break
         elapsed=max(0,int(time.monotonic()-self.started)) if self.started is not None else 0
         stage='취소 처리 중' if self.cancelled.is_set() else self.stage
-        self.progress_text.set(f'{stage} · 경과 {elapsed}초')
+        self.progress_text.set(f'{self.active_context} | {stage} · 경과 {elapsed}초')
         try:message=self.events.get_nowait()
         except queue.Empty:
             self.root.after(100,self.poll);return
@@ -286,6 +308,7 @@ class InspectorApp:
             self.worker.join()
             self.worker=None
         self.activity.stop()
+        self.settings_lock.set_busy(False)
         if self.closed:
             self.root.destroy();return
         result=message['result']
@@ -293,15 +316,15 @@ class InspectorApp:
         self.saved_status=message["status"]
         self.saved_folder=report_folder(message["folder"],self.report_parent,self.saved_status)
         self.open_button.config(state="normal" if self.saved_folder else "disabled")
-        self.progress_text.set(f'실행 종료 · 경과 {elapsed}초')
+        self.progress_text.set(f'{self.active_context} | 실행 종료 · 경과 {elapsed}초')
         self.started=None
         from .gui_actions import status_text
         self.status.set(status_text(message['status'], bool(self.saved_folder)))
-        self.runtime_hint.set(REMEDIES.get(message['status'], '진단 결과의 미측정·오류 및 제한 사항을 확인하십시오.'))
+        self.runtime_hint.set(guidance_for(message['status'], REMEDIES))
         self.start_button.config(state='normal');self.cancel_button.config(state='disabled')
 
     def close(self):
-        if self.worker and self.worker.is_alive():
+        if self.worker is not None:
             self.closed=True;self.cancel();return
         self.root.destroy()
 

@@ -12,11 +12,15 @@ import subprocess
 SAVED = frozenset(('PARTIAL_SYNTHETIC_REPORT_SAVED', 'PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED', 'PARTIAL_HTTP_REPORT_SAVED', 'PARTIAL_BROWSER_REPORT_SAVED'))
 FILES = frozenset(('index.html', 'result.json', 'report.pdf'))
 MAX_REPORT_BYTES = 128 * 1024 * 1024
-HELP = ('1. 패키지와 진단 모드를 선택합니다. 합성 모드는 외부 사이트에 요청하지 않습니다.\n\n'
-        '2. 실제 사이트는 검사 권한과 서비스 약관을 확인하고 승인 URL 및 자원을 입력합니다. 범위를 바꾸면 다시 승인해야 합니다.\n\n'
-        '3. 로컬 저장 폴더를 선택하고 진단을 시작합니다. 취소는 현재 작업 종료 후 처리됩니다.\n\n'
-        '4. 저장된 결과의 HTML·PDF·JSON을 보고서 폴더에서 확인합니다. NOT_RUN과 ERROR는 통과가 아닙니다.\n\n'
-        '개발 검증용 부분 진단이며 전체 접근성·실사용자 성능·판매 가능성을 보증하지 않습니다.')
+HELP = ('AX Web Inspector · 로컬 진단 안내\n\n'
+        '1. STANDARD는 접속·링크·리소스 오류, DELUXE는 SEO·모바일·접근성·성능·구조, PREMIUM은 전체 및 통합 점수 후보를 제공합니다. 현재 배포판에 허용된 메뉴만 표시합니다.\n\n'
+        '2. 합성 검증은 외부 요청이 없습니다. HTTP 부분 진단은 정적 응답 검사, 브라우저 부분 진단은 Chromium 기반 검사입니다. DELUXE/PREMIUM 브라우저 진단에는 로컬 Lighthouse 런타임이 필요합니다.\n\n'
+        '3. 실제 사이트는 검사 권한과 약관을 확인하고 승인 URL·자원을 입력하십시오. 같은 출처 및 표시된 상한을 준수합니다. 범위를 바꾸면 다시 승인해야 합니다. 로그인·폼 제출·보안 정책 우회는 지원하지 않습니다.\n\n'
+        '4. 로컬 저장 폴더를 선택하고 실행합니다. 실행 중 설정은 잠기며 취소는 현재 작업 정리 후 처리됩니다. 파일이 생성되기 전에 취소하면 결과는 저장되지 않습니다.\n\n'
+        '5. 저장 완료 후 보고서 폴더에서 index.html, report.pdf, result.json을 확인하십시오. 무결성 확인이 실패하면 자동 열기는 제한됩니다. 기존 결과 폴더를 덮어쓰지 않습니다.\n\n'
+        '6. NOT_RUN과 ERROR는 통과가 아닙니다. 점수 INCOMPLETE는 미산정 상태이며 실제 사용자의 성능·검색 순위·전체 WCAG 준수를 보장하지 않습니다.\n\n'
+        '7. 실행 오류의 해결 안내를 확인하십시오. 런타임 누락 시 완전한 배포 폴더를 복원하고 관리자의 보안 정책을 우회하지 마십시오.\n\n'
+        '현재 개발 검증용 부분 진단이며 상용 출시 승인이 아닙니다.')
 
 
 def _plain(path, *, directory=False):
