@@ -22,6 +22,7 @@ from .report_trace import check_trace
 from .link_evidence import clean_links, link_html
 from .ui_evidence import clean_ui_evidence, ui_evidence_html
 from .site_evidence import clean_seo, seo_html, paths_html
+from .report_contract import clean_edges, score_slots_html, report_manifest
 
 OUTCOMES = {'PASS','FAIL','WARN','NOT_RUN','ERROR'}
 SEVERITIES = {'HIGH','MEDIUM','INFO'}
@@ -55,11 +56,10 @@ def validate_result(result):
         if (row['req'] not in PACKAGES[result['package']] or not isinstance(row['rule'],str) or not re.fullmatch(r'[a-z0-9_]{1,64}',row['rule']) or row['outcome'] not in OUTCOMES or row['severity'] not in SEVERITIES or type(row['page']) is not int or not -1 <= row['page'] < count or type(row['count']) is not int or not 0 <= row['count'] <= 10000000 or row['viewport'] not in ('','1280x720','390x844')):
             raise ScopeError('RESULT_ROW')
         clean.append(dict(row))
-    edges=[]
-    for edge in result.get('edges',[]):
-        if not isinstance(edge,(tuple,list)) or len(edge)!=2 or any(type(x) is not int or not 0 <= x < count for x in edge):
-            raise ScopeError('RESULT_EDGE')
-        edges.append(list(edge))
+    try:
+        edges=clean_edges(result.get('edges', []), count, result['package'])
+    except ValueError as exc:
+        raise ScopeError(str(exc)) from None
     mode=result['mode']
     limitations = [MODES[mode][1], '전체 접근성 및 고객 구매 권한 미검증']
     if result['package'] in ('DELUXE', 'PREMIUM'):
@@ -194,6 +194,7 @@ def render_html(result):
                        '<p>미산정 사유: '+e(', '.join(readiness['reasons']) or '없음')+'</p>'
                        '<table><thead><tr><th>분야</th><th>가중치</th><th>측정 / 예정</th><th>PASS</th><th>후보 점수</th></tr></thead><tbody>'
                        +domain_rows+'</tbody></table><p>평가 대상 규칙:</p><ul>'+rules+'</ul><p>개발 기준 lab 상한: '+e(', '.join(k+': '+str(v['maximum'])+' '+v['unit'] for k,v in readiness['lab_targets'].items()))+'</p><p>승인된 응답 재사용 조건의 제한된 관측이며 전체 사이트·실사용자 네트워크 성능·전체 접근성·제품 완성률을 뜻하지 않습니다. 나머지 관측 항목은 상세 결과 및 개선 후보로 별도 표시합니다. 합성·정적·취소·근거 미충족 실행에는 점수를 표시하지 않습니다.</p>')
+        priorities += score_slots_html(readiness)
     coverage=''
     if 'coverage' in r:
         c=r['coverage']
@@ -246,12 +247,12 @@ def export_report(result, parent, *, executable_path=None):
             files[name]=hashlib.sha256((staged/name).read_bytes()).hexdigest()
         for name in names:
             os.replace(staged/name,run/name)
-        manifest={'status':MODES[r['mode']][0],'files':files,'sale_approved':False}
+        manifest=report_manifest(r, MODES[r['mode']][0], files)
     except Exception:
         # Only the newly allocated run's known filenames may be removed.
         for name in names:
             (run/name).unlink(missing_ok=True)
-        manifest={'status':'REPORT_EXPORT_FAILED','files':{},'sale_approved':False}
+        manifest=report_manifest(r, 'REPORT_EXPORT_FAILED', {})
     finally:
         for name in names:
             (staged/name).unlink(missing_ok=True)
