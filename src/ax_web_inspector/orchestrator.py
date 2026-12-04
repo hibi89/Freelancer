@@ -9,8 +9,7 @@ from .checks.behavior import Finding, behavior, http_finding
 from .checks.seo import analyze_documents, link_findings
 from .checks.seo_rendered import analyze_rendered
 from .checks.ui import ui_findings
-from .checks.performance_status import metric_coverage
-from .score_policy import LAB_TARGETS
+from .checks.lab_findings import lab_findings as _lighthouse_findings
 from .checks.structure import graph_findings, sitemap_findings
 from .link_evidence import capture_links
 from .ui_evidence import capture_ui_evidence
@@ -63,25 +62,6 @@ def summarize(package, plan, responses, observations, *, lighthouse=None):
     if package == "PREMIUM":
         result["improvement_plan"] = improvement_plan(result["findings"])
     return attach_score(result)
-
-
-def _lighthouse_findings(runs):
-    for run in runs:
-        page = run["page"]
-        if run["status"] != "MEASURED":
-            yield Finding("R09", "lighthouse_lab", page, run["status"], "INFO")
-            continue
-        evidence = run["evidence"]
-        measured = metric_coverage(run)
-        complete = len(measured) == len(LAB_TARGETS) and not any(run[k] for k in
-                    ("blocked_requests", "network_errors", "http_errors"))
-        yield Finding("R09", "lighthouse_lab", page, "PASS" if complete else "NOT_RUN", "INFO",
-                      len(measured))
-        incomplete = run["blocked_requests"] or run["network_errors"] or run["http_errors"]
-        for audit in evidence["accessibility"]:
-            outcome = "WARN" if incomplete and audit["status"] == "FAIL" else audit["status"]
-            yield Finding("R08", "lighthouse_" + audit["id"].replace("-", "_"), page, outcome,
-                          "MEDIUM" if outcome in ("WARN", "FAIL") else "INFO", int(outcome in ("WARN", "FAIL")))
 
 
 def inspect_fixture(package, plan, resources, *, executable_path=None, cancelled=lambda:False):
