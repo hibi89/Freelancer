@@ -50,3 +50,18 @@ class LabAdviceTests(unittest.TestCase):
         self.assertEqual(len(merged['priorities']),2)
         self.assertEqual(merge_lab_priorities(merged,r),merged)
         self.assertEqual(plan['priorities'],[existing])
+
+    def test_actual_shared_score_boundary_recomputes(self):
+        from ax_web_inspector.orchestrator_score import attach_score
+        r = fixture()
+        r['findings'] = [dict(req='R04', rule='http_missing', page=0, viewport='', outcome='FAIL', severity='HIGH', count=1)]
+        r['improvement_plan'] = {'priorities': [{'rule':'fabricated'}]}
+        attach_score(r)
+        self.assertEqual(r['score_readiness']['status'], 'INCOMPLETE')
+        self.assertIsNone(r['score_readiness']['score'])
+        self.assertEqual([item['rule'] for item in r['improvement_plan']['priorities']], ['http_missing','lab_target_largest_contentful_paint'])
+        attach_score(r)
+        self.assertEqual(len(r['improvement_plan']['priorities']),2)
+        r['mode'] = 'SYNTHETIC_BROWSER_FIXTURE'
+        attach_score(r)
+        self.assertEqual([item['rule'] for item in r['improvement_plan']['priorities']],['http_missing'])
