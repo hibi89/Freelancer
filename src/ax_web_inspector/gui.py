@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import queue
+import re
 import shutil
 import threading
 
@@ -70,6 +71,10 @@ def _run_worker(events, cancelled, package, output, plan, mode):
             result = _run_scoped(package, output, plan, cancelled.is_set, browser=mode == 'SCOPED_BROWSER_PARTIAL')
         else:
             result = run_demo(package, output, cancelled.is_set)
+    except ScopeError as exc:
+        reason = str(exc)
+        status = reason if re.fullmatch(r'[A-Z_]{1,64}', reason) else 'EXECUTION_FAILED'
+        result = {'status':status,'result':None,'folder':None}
     except Exception:
         result = {'status':'EXECUTION_FAILED','result':None,'folder':None}
     events.put(result)

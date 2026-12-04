@@ -4,8 +4,25 @@ import shutil
 import tempfile
 import time
 import unittest
+import queue
+import threading
+from unittest.mock import patch
 from pathlib import Path
 from ax_web_inspector.gui import InspectorApp, run_demo
+
+
+class WorkerFailureTests(unittest.TestCase):
+    def test_worker_preserves_safe_failure_code_and_redacts_other_errors(self):
+        from ax_web_inspector.gui import _run_worker
+        from ax_web_inspector.scope import ScopeError
+
+        for exception, expected in ((ScopeError('CHROMIUM_PATH_INVALID'), 'CHROMIUM_PATH_INVALID'),
+                                    (ScopeError('private-url-secret'), 'EXECUTION_FAILED'),
+                                    (RuntimeError('private-url-secret'), 'EXECUTION_FAILED')):
+            events = queue.Queue()
+            with self.subTest(expected=expected), patch('ax_web_inspector.gui.run_demo', side_effect=exception):
+                _run_worker(events, threading.Event(), 'STANDARD', '', None, 'SYNTHETIC_ONLY')
+            self.assertEqual(events.get_nowait(), {'status':expected, 'result':None, 'folder':None})
 
 
 @unittest.skipUnless(os.environ.get('AX_CHROMIUM') or shutil.which('chromium'),'Chromium missing')
