@@ -15,6 +15,7 @@ from .checks.performance_report import clean_imported_evidence, clean_lab_runs
 from .report_evidence import clean_evidence
 from .report_context import clean_context, context_html
 from .report_layout import render_layout
+from .report_trace import check_trace
 
 OUTCOMES = {'PASS','FAIL','WARN','NOT_RUN','ERROR'}
 SEVERITIES = {'HIGH','MEDIUM','INFO'}
@@ -84,6 +85,8 @@ def validate_result(result):
         raise ScopeError('LIGHTHOUSE_PACKAGE_DENIED')
     if result['package'] == 'PREMIUM':
         clean_result['improvement_plan'] = improvement_plan(clean)
+    # Recompute references from validated data, never accept supplied trace fields.
+    clean_result['check_trace'] = check_trace(clean_result)
     return clean_result
 
 
