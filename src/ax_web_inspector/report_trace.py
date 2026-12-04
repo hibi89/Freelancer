@@ -2,6 +2,7 @@
 import hashlib
 import json
 from .ui_evidence import RULES, ui_evidence_id
+from .site_evidence import seo_evidence_id
 
 _HTTP_RULES = frozenset(('http_status', 'http_missing', 'http_server_error',
                          'http_unconfirmed', 'approved_redirect'))
@@ -17,6 +18,7 @@ def check_trace(result):
     http = {p['page']: p for p in result.get('http_evidence', {}).get('pages', [])}
     lab = {p['page']: p for p in result.get('lighthouse_runs', [])}
     ui = {(r['page'], r['viewport'], r['rule']): r for r in result.get('ui_evidence', [])}
+    seo = {(r['page'], r['viewport'], r['rule']): r for r in result.get('seo_evidence', [])}
     version = result.get('scan_context', {}).get('rule_version')
     traces = []
     for index, row in enumerate(result['findings']):
@@ -37,6 +39,10 @@ def check_trace(result):
                 if req == 'R09' or any('lighthouse_' + a['id'].replace('-', '_') == rule for a in evidence['accessibility']):
                     evidence_ids.append(f'lighthouse.page.{page}')
                     observed_at = evidence['observed_at']
+        elif req == 'R06' and row['outcome'] in ('PASS', 'WARN'):
+            detail = seo.get((page, row['viewport'], rule))
+            if detail:
+                evidence_ids.append(seo_evidence_id(detail))
         elif rule in RULES and req == RULES[rule][0] and row['outcome'] == 'WARN':
             detail = ui.get((page, row['viewport'], rule))
             if detail and len(detail['elements']) == row['count']:
