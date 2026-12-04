@@ -76,7 +76,7 @@ class InspectorApp:
         self.worker=None
         self.closed=False
         root.title('AX Web Inspector — 개발 검증')
-        root.geometry('850x690')
+        root.geometry('850x740')
         panel=ttk.Frame(root,padding=16)
         panel.pack(fill='both',expand=True)
         ttk.Label(panel,text='AX Web Inspector',font=('TkDefaultFont',18,'bold')).pack(anchor='w')
@@ -85,11 +85,18 @@ class InspectorApp:
         ttk.Combobox(panel,textvariable=self.package,values=allowed_packages(),state='readonly').pack(anchor='w')
         self.mode=tk.StringVar(value='SYNTHETIC_ONLY')
         self.url=tk.StringVar(value='')
+        self.additional_pages=tk.StringVar(value='')
+        self.scope_preview=tk.StringVar(value='URL을 입력하면 검사 범위가 표시됩니다.')
         self.approved=tk.BooleanVar(value=False)
         self.terms_checked=tk.BooleanVar(value=False)
         ttk.Combobox(panel,textvariable=self.mode,values=['SYNTHETIC_ONLY','SCOPED_HTTP_PARTIAL'],state='readonly').pack(anchor='w',pady=4)
         ttk.Label(panel,text='부분 HTTP 검사 URL (명시적 허가가 있는 공개 사이트만)').pack(anchor='w')
         ttk.Entry(panel,textvariable=self.url).pack(fill='x')
+        ttk.Label(panel,text='추가 허가 URL (같은 출처, 공백으로 구분, 총 10페이지 이하)').pack(anchor='w')
+        ttk.Entry(panel,textvariable=self.additional_pages).pack(fill='x')
+        ttk.Label(panel,textvariable=self.scope_preview,wraplength=780).pack(anchor='w',pady=4)
+        for field in (self.url,self.additional_pages,self.mode):
+            field.trace_add('write',self.scope_changed)
         ttk.Checkbutton(panel,text='대상 URL 검사 권한 확인',variable=self.approved).pack(anchor='w')
         ttk.Checkbutton(panel,text='서비스 약관 및 읽기 전용 범위 확인',variable=self.terms_checked).pack(anchor='w')
         self.output=tk.StringVar(value='')
@@ -106,6 +113,18 @@ class InspectorApp:
             self.rows.heading(col,text=title);self.rows.column(col,width=width)
         self.rows.pack(fill='both',expand=True)
         root.protocol('WM_DELETE_WINDOW',self.close)
+
+    def scope_changed(self,*_):
+        # Consent belongs to the exact current input, not a previous URL.
+        self.approved.set(False);self.terms_checked.set(False)
+        if self.mode.get()!='SCOPED_HTTP_PARTIAL':
+            self.scope_preview.set('합성 개발 검증: 외부 HTTP 요청 없음');return
+        try:
+            plan=ScanPlan(self.url.get(),True,True,tuple(self.additional_pages.get().split()))
+        except ScopeError as exc:
+            self.scope_preview.set('범위 확인 필요: '+str(exc));return
+        from urllib.parse import urlsplit
+        self.scope_preview.set(f'허용 출처: {urlsplit(plan.start).netloc} · {len(plan.pages)}페이지 · 요청 간격 1초 이상 · 최대 {plan.max_requests}회 / {plan.total_seconds}초 / {plan.max_bytes//1048576}MiB')
 
     def choose(self):
         path=self.filedialog.askdirectory()
@@ -124,11 +143,13 @@ class InspectorApp:
         plan=None
         if mode=='SCOPED_HTTP_PARTIAL':
             try:
-                plan=ScanPlan(self.url.get(),self.approved.get(),self.terms_checked.get())
+                plan=ScanPlan(self.url.get(),self.approved.get(),self.terms_checked.get(),tuple(self.additional_pages.get().split()))
             except ScopeError as exc:
                 self.status.set(str(exc));return
         elif mode!='SYNTHETIC_ONLY':
             self.status.set('MODE_DENIED');return
+        if plan is not None:
+            self.approved.set(False);self.terms_checked.set(False)
         self.cancelled.clear()
         self.rows.delete(*self.rows.get_children())
         self.start_button.config(state='disabled');self.cancel_button.config(state='normal')

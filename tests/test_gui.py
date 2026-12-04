@@ -61,3 +61,35 @@ class GuiTests(unittest.TestCase):
             root.destroy()
             del app, root
             gc.collect()
+
+    @unittest.skipUnless(os.environ.get('DISPLAY') or os.name=='nt','display unavailable')
+    def test_scope_change_invalidates_consent_and_multiple_pages(self):
+        import tkinter as tk
+        from unittest.mock import patch
+        from ax_web_inspector.scope import Response
+        root=tk.Tk();root.withdraw()
+        try:
+            app=InspectorApp(root)
+            with tempfile.TemporaryDirectory() as d, patch('ax_web_inspector.static_scan.ScopedTransport.fetch',return_value=Response(200,b'<title>Fixture</title>',None,'text/html')) as fetch:
+                app.output.set(d);app.mode.set('SCOPED_HTTP_PARTIAL');app.url.set('https://example.com/')
+                app.approved.set(True);app.terms_checked.set(True)
+                app.additional_pages.set('https://example.com/about https://example.com/help')
+                self.assertFalse(app.approved.get());self.assertFalse(app.terms_checked.get())
+                self.assertIn('3페이지',app.scope_preview.get())
+                app.start_button.invoke();fetch.assert_not_called()
+                app.additional_pages.set('https://other.example/about')
+                app.approved.set(True);app.terms_checked.set(True);app.start_button.invoke()
+                self.assertEqual(app.status.get(),'PAGE_SCOPE_DENIED');fetch.assert_not_called()
+                app.additional_pages.set('https://example.com/about https://example.com/help')
+                app.approved.set(True);app.terms_checked.set(True);app.start_button.invoke()
+                until=time.monotonic()+30
+                while not app.status.get().startswith(('PARTIAL_HTTP_REPORT_SAVED','EXECUTION_FAILED','REPORT_EXPORT_FAILED')) and time.monotonic()<until:
+                    root.update();time.sleep(.03)
+                self.assertTrue(app.status.get().startswith('PARTIAL_HTTP_REPORT_SAVED'),app.status.get())
+                self.assertEqual(fetch.call_count,3)
+                self.assertFalse(app.approved.get());self.assertFalse(app.terms_checked.get())
+        finally:
+            if app.worker:app.worker.join(timeout=30)
+            root.destroy()
+            del app, root
+            gc.collect()
