@@ -9,6 +9,12 @@ MODES = (
 
 GUIDANCE = {
     'OUTPUT_PARENT_INVALID': '존재하는 로컬 저장 폴더를 선택하십시오.',
+    'FOLDER_DIALOG_UNAVAILABLE': '저장 폴더 선택 창을 열 수 없습니다. 시스템의 GUI 상태를 확인하십시오.',
+    'FILTER_INVALID': '필터 조건 또는 페이지가 유효하지 않습니다. 필터를 초기화한 뒤 다시 조회하십시오.',
+    'NO_RESULT': '진단을 실행하거나 저장된 검사 기록을 불러오십시오.',
+    'RUN_BUSY': '현재 진단이 종료된 뒤 다시 시도하십시오.',
+    'INVALID_REQUEST': '지원되지 않는 실행 요청입니다.',
+    'REPORT_NOT_VERIFIED': '보고서 파일 또는 검사 기록의 무결성·패키지 확인에 실패했습니다. 원본은 변경하지 않았습니다.',
     'APPROVAL_REQUIRED': '대상 검사 권한과 서비스 약관을 모두 확인하십시오.',
     'INVALID_URL': 'http:// 또는 https://로 시작하는 공개 사이트 주소를 입력하십시오.',
     'INVALID_ORIGIN': '허용되는 공개 사이트 출처를 확인하십시오.',
