@@ -22,8 +22,15 @@ class LayoutTests(unittest.TestCase):
             root.update_idletasks()
             self.assertGreater(app.settings_canvas.yview()[0], 0)
             app.tabs.select(app.results_tab)
-            root.update_idletasks()
+            root.update()
             self.assertTrue(app.rows.winfo_ismapped())
+            # A mapped canvas child can still be outside the visible viewport.
+            # Exercise keyboard-focus scrolling and check actual visible area.
+            app.rows.event_generate('<FocusIn>')
+            root.update()
+            canvas = app.dashboard.canvas
+            visible = min(app.rows.winfo_rooty() + app.rows.winfo_height(), canvas.winfo_rooty() + canvas.winfo_height()) - max(app.rows.winfo_rooty(), canvas.winfo_rooty())
+            self.assertGreaterEqual(visible, 26)
             self.assertTrue(app.start_button.winfo_ismapped())
         finally:
             root.destroy()
