@@ -1,4 +1,4 @@
-"""Actual local synthetic inspection UI; live customer scanning remains locked."""
+"""Local development inspection UI. Full customer scanning remains locked."""
 import argparse
 import importlib.util
 import json
@@ -12,6 +12,7 @@ from .browser import FixtureResource
 from .orchestrator import PACKAGES, inspect_fixture
 from .report import export_report
 from .scope import ScanPlan, ScopeError
+from .static_scan import inspect_http
 
 
 def preflight():
@@ -39,6 +40,19 @@ def run_demo(package, output, cancelled=lambda:False):
     return {'status':manifest['status'],'result':result,'folder':str(folder)}
 
 
+def run_http_partial(package, output, plan, cancelled=lambda:False):
+    if cancelled():
+        return {'status':'CANCELLED','result':None,'folder':None}
+    exe=preflight()
+    result=inspect_http(package,plan,cancelled=cancelled)
+    if result['coverage']['cancelled'] or cancelled():
+        return {'status':'CANCELLED','result':None,'folder':None}
+    folder,manifest=export_report(result,output,executable_path=exe)
+    if cancelled():
+        return {'status':'CANCELLED_AFTER_EXPORT','result':None,'folder':str(folder)}
+    return {'status':manifest['status'],'result':result,'folder':str(folder)}
+
+
 class InspectorApp:
     def __init__(self, root):
         import tkinter as tk
@@ -49,20 +63,29 @@ class InspectorApp:
         self.cancelled=threading.Event()
         self.worker=None
         self.closed=False
-        root.title('AX Web Inspector — 합성 개발 검증')
-        root.geometry('850x570')
+        root.title('AX Web Inspector — 개발 검증')
+        root.geometry('850x690')
         panel=ttk.Frame(root,padding=16)
         panel.pack(fill='both',expand=True)
         ttk.Label(panel,text='AX Web Inspector',font=('TkDefaultFont',18,'bold')).pack(anchor='w')
-        ttk.Label(panel,text='합성 데이터 검증 전용 · 실사이트 진단 및 구매 기능은 아직 보류').pack(anchor='w',pady=(4,12))
+        ttk.Label(panel,text='개발 검증용 · 전체 웹 진단 및 판매 기능 보류').pack(anchor='w',pady=(4,12))
         self.package=tk.StringVar(value='PREMIUM')
         ttk.Combobox(panel,textvariable=self.package,values=list(PACKAGES),state='readonly').pack(anchor='w')
+        self.mode=tk.StringVar(value='SYNTHETIC_ONLY')
+        self.url=tk.StringVar(value='')
+        self.approved=tk.BooleanVar(value=False)
+        self.terms_checked=tk.BooleanVar(value=False)
+        ttk.Combobox(panel,textvariable=self.mode,values=['SYNTHETIC_ONLY','SCOPED_HTTP_PARTIAL'],state='readonly').pack(anchor='w',pady=4)
+        ttk.Label(panel,text='부분 HTTP 검사 URL (명시적 허가가 있는 공개 사이트만)').pack(anchor='w')
+        ttk.Entry(panel,textvariable=self.url).pack(fill='x')
+        ttk.Checkbutton(panel,text='대상 URL 검사 권한 확인',variable=self.approved).pack(anchor='w')
+        ttk.Checkbutton(panel,text='서비스 약관 및 읽기 전용 범위 확인',variable=self.terms_checked).pack(anchor='w')
         self.output=tk.StringVar(value='')
         line=ttk.Frame(panel);line.pack(fill='x',pady=8)
         ttk.Entry(line,textvariable=self.output).pack(side='left',fill='x',expand=True)
         ttk.Button(line,text='저장 폴더',command=self.choose).pack(side='left',padx=4)
         line=ttk.Frame(panel);line.pack(fill='x')
-        self.start_button=ttk.Button(line,text='합성 진단 실행',command=self.start);self.start_button.pack(side='left')
+        self.start_button=ttk.Button(line,text='개발 진단 실행',command=self.start);self.start_button.pack(side='left')
         self.cancel_button=ttk.Button(line,text='취소 요청',command=self.cancel,state='disabled');self.cancel_button.pack(side='left',padx=8)
         self.status=tk.StringVar(value='준비')
         ttk.Label(panel,textvariable=self.status).pack(anchor='w',pady=10)
@@ -81,12 +104,22 @@ class InspectorApp:
         package,output=self.package.get(),self.output.get()
         if not output or not Path(output).is_dir():
             self.status.set('저장 폴더를 선택하십시오');return
+        mode=self.mode.get()
+        plan=None
+        if mode=='SCOPED_HTTP_PARTIAL':
+            try:
+                plan=ScanPlan(self.url.get(),self.approved.get(),self.terms_checked.get())
+            except ScopeError as exc:
+                self.status.set(str(exc));return
+        elif mode!='SYNTHETIC_ONLY':
+            self.status.set('MODE_DENIED');return
         self.cancelled.clear()
         self.rows.delete(*self.rows.get_children())
         self.start_button.config(state='disabled');self.cancel_button.config(state='normal')
-        self.status.set('실제 합성 진단 및 보고서 생성 중')
+        self.status.set('개발 진단 및 보고서 생성 중')
         def work():
-            try:self.events.put(run_demo(package,output,self.cancelled.is_set))
+            try:
+                self.events.put(run_http_partial(package,output,plan,self.cancelled.is_set) if plan else run_demo(package,output,self.cancelled.is_set))
             except Exception:self.events.put({'status':'EXECUTION_FAILED','result':None,'folder':None})
         self.worker=threading.Thread(target=work,daemon=False);self.worker.start()
         self.root.after(100,self.poll)
