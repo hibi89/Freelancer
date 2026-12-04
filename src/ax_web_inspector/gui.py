@@ -119,6 +119,7 @@ class InspectorApp:
         self.report_parent=None
         self.saved_folder=None
         self.saved_status=None
+        self.help_window=None
         self.events=queue.Queue()
         self.progress_events=queue.Queue()
         self.started=None
@@ -218,7 +219,8 @@ class InspectorApp:
         if path:self.output.set(path)
 
     def show_help(self):
-        self.messagebox.showinfo("AX Web Inspector 도움말", HELP, parent=self.root)
+        from .gui_help import show_guide
+        self.help_window=show_guide(self.root,self.help_window,HELP)
 
     def open_saved(self):
         folder=report_folder(self.saved_folder,self.report_parent,self.saved_status)
