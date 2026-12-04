@@ -27,6 +27,10 @@ class ReportTests(unittest.TestCase):
             self.assertEqual(old.read_text(),'keep')
             self.assertEqual(manifest['status'],'REPORT_EXPORT_FAILED')
             self.assertTrue((run/'manifest.json').is_file())
+            self.assertEqual(manifest['manifest_version'],1)
+            self.assertEqual(manifest['package'],'PREMIUM')
+            self.assertEqual(manifest['result_schema_version'],1)
+            self.assertFalse(manifest['sale_approved'])
 
     @unittest.skipUnless(os.environ.get('AX_CHROMIUM') or shutil.which('chromium'),'Chromium missing')
     def test_actual_pdf_and_html(self):
@@ -91,3 +95,13 @@ class ReportTests(unittest.TestCase):
             self.assertEqual(manifest['status'],'PARTIAL_HTTP_REPORT_SAVED')
             self.assertTrue((folder/'report.pdf').read_bytes().startswith(b'%PDF-'))
             self.assertIn('HTTP 정적 부분 진단',(folder/'index.html').read_text(encoding='utf8'))
+
+    def test_report_score_missing_slots_and_standard_graph_denied(self):
+        markup = render_html(self.result())
+        self.assertIn('필수 점수 검사 미산정 상세', markup)
+        self.assertIn('MISSING', markup)
+        plan = ScanPlan('https://fixture.test/', True, True)
+        r = summarize('STANDARD', plan, {}, [])
+        r['edges'] = [[0,0]]
+        with self.assertRaisesRegex(ScopeError, 'RESULT_EDGE_PACKAGE_DENIED'):
+            render_html(r)
