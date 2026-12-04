@@ -303,9 +303,9 @@ def main(argv=None):
             print(json.dumps({'status':'EXECUTION_FAILED','sale_approved':False},ensure_ascii=False));return 2
         scan=result['result']
         runs=scan.get('lighthouse_runs',[])
-        measured=all(run['status']=='MEASURED' and
-                     any(metric['status']=='MEASURED' for metric in run['evidence']['metrics'])
-                     for run in runs) if args.package in ('DELUXE','PREMIUM') else True
+        from .checks.performance_status import complete_lab_runs, metric_coverage
+        from .score_policy import LAB_TARGETS
+        measured=complete_lab_runs(runs, scan['page_count']) if args.package in ('DELUXE','PREMIUM') else True
         report=result['manifest']
         status=result['status']
         payload={'status':status,'package':args.package,'mode':'SYNTHETIC_BROWSER_FIXTURE',
@@ -313,12 +313,16 @@ def main(argv=None):
                      {'status':run['status'],'reason':run['reason'],
                       'version':run['evidence']['version'] if run['evidence'] else None,
                       'chromium_version':run['evidence']['chromium_version'] if run['evidence'] else None,
-                      'measured_metrics':sum(metric['status']=='MEASURED' for metric in run['evidence']['metrics'])
-                      if run['evidence'] else 0} for run in runs],
+                      'measured_metrics':len(metric_coverage(run)),
+                      'missing_metrics':[key for key in LAB_TARGETS if key not in metric_coverage(run)],
+                      'blocked_requests':run['blocked_requests'],
+                      'network_errors':run['network_errors'],
+                      'http_errors':run['http_errors']} for run in runs],
                  'report_files':report['files'],'folder':result['folder'],'sale_approved':False}
         print(json.dumps(payload,ensure_ascii=False))
         succeeded=(status=='PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED' and
-                   not scan['coverage']['failures'] and scan['coverage']['received']==1 and measured)
+                   not scan['coverage']['failures'] and not scan['coverage']['cancelled'] and
+                   scan['coverage']['received']==1 and measured)
         return 0 if succeeded else 2
     if args.self_test:
         if not args.output:parser.error('--output is required')
