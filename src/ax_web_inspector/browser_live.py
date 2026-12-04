@@ -101,7 +101,7 @@ async def _observe(page, routes, index, viewport):
     raise ScopeError("REDIRECT_LIMIT")
 
 
-async def _inspect(pw, proxy, network, executable, observations, responses, failures, record):
+async def _inspect(pw, proxy, network, executable, observations, responses, failures, record, progress=lambda _: None):
     from playwright.async_api import Error
 
     transport = network.transport
@@ -115,7 +115,11 @@ async def _inspect(pw, proxy, network, executable, observations, responses, fail
             await probe.close()
         for index, target in enumerate(network.plan.pages):
             for viewport in VIEWPORTS:
+                if transport.cancelled():
+                    failures.append({"page": index, "reason": "CANCELLED"})
+                    return
                 width, height = viewport
+                progress(f'Chromium 페이지 {index + 1}/{len(network.plan.pages)} · {width}x{height} 검사 중')
                 context = await browser.new_context(**CONTEXT_OPTIONS, viewport={"width": width, "height": height})
                 try:
                     page = await context.new_page()
@@ -140,7 +144,7 @@ async def _inspect(pw, proxy, network, executable, observations, responses, fail
         await browser.close()
 
 
-async def _run(transport, executable, lighthouse, record):
+async def _run(transport, executable, lighthouse, record, progress=lambda _: None):
     observations, responses, failures, audits = [], {}, [], []
     if transport.cancelled():
         return observations, responses, [{"page": 0, "reason": "CANCELLED"}], audits
@@ -151,15 +155,15 @@ async def _run(transport, executable, lighthouse, record):
     network = BrowserResponses(transport)
     try:
         async with async_playwright() as pw, DenyProxy().listening() as proxy:
-            await _inspect(pw, proxy, network, executable, observations, responses, failures, record)
+            await _inspect(pw, proxy, network, executable, observations, responses, failures, record, progress)
             if lighthouse and not failures and not transport.cancelled():
                 from .checks.performance_runner import audit_pages
-                audits = await audit_pages(proxy, network, executable, responses)
+                audits = await audit_pages(proxy, network, executable, responses, progress=progress)
     except (ScopeError, Error, OSError) as exc:
         if not failures:
             failures.append({"page": 0, "reason": str(exc) if isinstance(exc, ScopeError) else "BROWSER_START_FAILED"})
     return observations, responses, failures, audits
 
 
-def run_browser(transport, *, executable_path, lighthouse, record):
-    return asyncio.run(_run(transport, executable_path, lighthouse, record))
+def run_browser(transport, *, executable_path, lighthouse, record, progress=lambda _: None):
+    return asyncio.run(_run(transport, executable_path, lighthouse, record, progress))

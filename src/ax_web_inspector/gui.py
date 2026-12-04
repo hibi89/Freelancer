@@ -53,9 +53,9 @@ def _run_scoped(package, output, plan, cancelled, *, browser, progress=lambda _:
     exe=preflight()
     progress('승인 범위 Chromium 진단' if browser else '승인 범위 HTTP 진단')
     if browser:
-        result = inspect_browser(package, plan, executable_path=exe, cancelled=cancelled)
+        result = inspect_browser(package, plan, executable_path=exe, cancelled=cancelled, progress=progress)
     else:
-        result = inspect_http(package, plan, cancelled=cancelled)
+        result = inspect_http(package, plan, cancelled=cancelled, progress=progress)
     if result['coverage']['cancelled'] or cancelled():
         return {'status':'CANCELLED','result':None,'folder':None}
     progress('HTML / PDF / JSON 생성')

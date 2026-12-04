@@ -7,7 +7,7 @@ from .checks.behavior_resources import inspect_resources
 from .orchestrator_priority import improvement_plan
 
 
-def inspect_http(package, plan, *, cancelled=lambda: False, lighthouse_path=None):
+def inspect_http(package, plan, *, cancelled=lambda: False, lighthouse_path=None, progress=lambda _: None):
     if package not in PACKAGES or type(plan) is not ScanPlan:
         raise ScopeError('PACKAGE_OR_PLAN_DENIED')
     require_package(package)
@@ -27,6 +27,7 @@ def inspect_http(package, plan, *, cancelled=lambda: False, lighthouse_path=None
     for index, url in enumerate(plan.pages):
         if cancelled():
             break
+        progress(f'HTTP 페이지 {index + 1}/{len(plan.pages)} 검사 중')
         try:
             # No discovery or implicit requests to non-approved pages.
             response = transport.fetch(url)
@@ -38,6 +39,7 @@ def inspect_http(package, plan, *, cancelled=lambda: False, lighthouse_path=None
             break
     result = summarize(package, plan, responses, [])
     if package in ('STANDARD','PREMIUM') and plan.resources and not failures and not cancelled():
+        progress('승인 자원 검사 중')
         result['findings'].extend(inspect_resources(plan,responses,transport,cancelled))
     if package == 'PREMIUM':
         result['improvement_plan'] = improvement_plan(result['findings'])
@@ -52,7 +54,7 @@ def inspect_http(package, plan, *, cancelled=lambda: False, lighthouse_path=None
     return result
 
 
-def inspect_browser(package, plan, *, executable_path=None, cancelled=lambda: False):
+def inspect_browser(package, plan, *, executable_path=None, cancelled=lambda: False, progress=lambda _: None):
     if package not in PACKAGES or type(plan) is not ScanPlan:
         raise ScopeError('PACKAGE_OR_PLAN_DENIED')
     require_package(package)
@@ -64,7 +66,7 @@ def inspect_browser(package, plan, *, executable_path=None, cancelled=lambda: Fa
     performance = package in ('DELUXE', 'PREMIUM')
     observations, responses, failures, audits = run_browser(
         transport, executable_path=executable_path, lighthouse=performance,
-        record=lambda index, response: record_response(evidence, plan, index, response))
+        record=lambda index, response: record_response(evidence, plan, index, response), progress=progress)
     was_cancelled = bool(cancelled()) or any(f['reason'] == 'CANCELLED' for f in failures)
     failures = [f for f in failures if f['reason'] != 'CANCELLED']
     if performance and not audits:
@@ -86,6 +88,7 @@ def inspect_browser(package, plan, *, executable_path=None, cancelled=lambda: Fa
 def main(argv=None):
     import argparse
     import json
+    from pathlib import Path
     parser = argparse.ArgumentParser(description='AX Web Inspector development-only scoped partial inspection')
     parser.add_argument('--url', required=True)
     parser.add_argument('--page', action='append', default=[])
@@ -101,9 +104,14 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         plan = ScanPlan(args.url,args.authorized,args.terms_checked,tuple(args.page),resources=tuple(args.resource))
-        if args.browser:
+        executable = None
+        if args.output and not Path(args.output).is_dir():
+            raise ScopeError('OUTPUT_PARENT_INVALID')
+        if args.browser or args.output:
             from .gui import preflight
-            result = inspect_browser(args.package, plan, executable_path=preflight())
+            executable = preflight()
+        if args.browser:
+            result = inspect_browser(args.package, plan, executable_path=executable)
         else:
             result = inspect_http(args.package, plan, lighthouse_path=args.lighthouse_json)
     except KeyboardInterrupt:
@@ -114,9 +122,8 @@ def main(argv=None):
         return 2
     if args.output:
         from .report import export_report
-        from .gui import preflight
         try:
-            folder, manifest=export_report(result,args.output,executable_path=preflight())
+            folder, manifest=export_report(result,args.output,executable_path=executable)
             print(json.dumps({'status':manifest['status'],'folder':str(folder),'sale_approved':False},ensure_ascii=False))
         except (OSError,ScopeError):
             print(json.dumps({'status':'REPORT_EXPORT_FAILED','sale_approved':False}))

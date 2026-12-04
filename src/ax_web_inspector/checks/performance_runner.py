@@ -212,7 +212,7 @@ def unmeasured(index, status, reason):
             "blocked_requests": 0, "network_errors": 0, "http_errors": 0}
 
 
-async def audit_pages(proxy, network, executable, responses):
+async def audit_pages(proxy, network, executable, responses, *, progress=lambda _: None):
     from playwright.async_api import Error
 
     try:
@@ -228,6 +228,7 @@ async def audit_pages(proxy, network, executable, responses):
         elif response is None or not 200 <= response.status < 300:
             result.append(unmeasured(index, "NOT_RUN", "LIGHTHOUSE_PAGE_UNAVAILABLE"))
         else:
+            progress(f'Lighthouse 페이지 {index + 1}/{len(network.plan.pages)} 측정 중')
             try:
                 row = await _audit_page(proxy, network, executable, runtime, index, response)
             except (OSError, Error, ScopeError) as exc:
