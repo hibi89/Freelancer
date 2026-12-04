@@ -21,3 +21,13 @@ class DiagnosticsTests(unittest.TestCase):
         result = subprocess.run(['node', '--input-type=module', '--eval', script], capture_output=True, text=True, check=True, timeout=10)
         self.assertEqual(json.loads(result.stdout), ['TRACE','PAINT','SCREENSHOT','TIMEOUT','UNKNOWN','UNKNOWN',None])
         self.assertNotIn('private', result.stdout)
+
+    def test_unavailable_reason_integration(self):
+        from ax_web_inspector.checks.performance_status import unavailable_reason
+        from ax_web_inspector.score_policy import LAB_TARGETS
+        audits = {key:dict(errorMessage=True, auditFailureKind='TRACE') for key in LAB_TARGETS}
+        self.assertEqual(unavailable_reason(audits), 'LIGHTHOUSE_METRICS_UNAVAILABLE_AUDIT_TRACE')
+        audits[next(iter(audits))]['auditFailureKind'] = 'UNKNOWN'
+        self.assertEqual(unavailable_reason(audits), 'LIGHTHOUSE_METRICS_UNAVAILABLE_AUDIT_ERROR')
+        del audits[next(iter(audits))]
+        self.assertEqual(unavailable_reason(audits), 'LIGHTHOUSE_METRICS_UNAVAILABLE')
