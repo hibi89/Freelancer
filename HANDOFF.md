@@ -112,3 +112,12 @@
 - 자체 전체 회귀 최초 73건 중 71 PASS/1 FAIL/1 NOT_RUN. Lighthouse 지표 미수신 `LIGHTHOUSE_METRICS_UNAVAILABLE`. 단독 재검사 PASS, 빌드 종료 후 전체 재검사 72 PASS/0 FAIL/1 NOT_RUN, 179.310초. 최초 실패 원인은 미확정. 네트워크 경계·취소·패키지 제한·로컬 Lighthouse→보고서 검사는 소스 기반 테스트에서 수행. `compileall`, `git diff --check` PASS.
 - 확인된 라이선스 메타데이터는 Playwright·Lighthouse Apache-2.0, PyInstaller GPLv2 이상 및 배포 예외, pyee MIT, greenlet MIT 및 PSF-2.0. Lighthouse 최상위 설치 패키지 64종의 라이선스 필드 확인. Chromium, Node, 모든 하위 의존성·폰트의 재배포 조건 및 완전한 LICENSE/NOTICE 인벤토리는 NOT_RUN. C1~C3 UNASSESSED.
 - 미완료: 전체 백엔드·통합 완성, OS 수준 전체 egress 격리, 브라우저 EXE→Lighthouse→보고서 전 경로, Windows 10/11 깨끗한 환경 설치, 전체 CI, 승인된 실사이트, 독립 코드·보안·UX·권리 검수. 이들은 NOT_RUN 또는 부분 구현. SWU 완료 후보 0/10, 정식 REQ 수용 0/16, P1·P2 공식 가중률 UNASSESSED. 재실행 전 대상 범위 재승인. 복구 기준 `848456f221c5f4ae85e03bce757e28d0e40a0d1d`.
+
+## 2026-12-04 런타임 묶음 개발
+
+- 기준 HEAD 4b13fd875a885c0f16734ae1df5139eff1e55729. 코드 e332b7d546d0fc3edb080cabd3beae39b9410810 및 Windows 긴 경로 수정 8e78a3d35449226aaaad5681df64eab295032451.
+- Windows 빌드가 명시된 Chromium 디렉터리·Node 실행 파일·Lighthouse 13.7.0 node_modules를 복사하고 frozen 앱이 실행 파일 옆 runtime을 찾는다. 불완전 입력은 출력 폴더 생성 전 거부. 첫 빌드 npm 긴 경로 복사 FAIL, 확장 경로로 재빌드 PASS.
+- DELUXE 개발 EXE에서 AX_CHROMIUM·AX_LIGHTHOUSE_ROOT를 제거하고 시스템 PATH를 제한한 합성 Chromium→HTML/PDF/JSON PASS. 포함 Node에서 Lighthouse/Puppeteer 모듈 로딩 PASS. EXE 전체 Lighthouse 측정→보고서, clean Windows, 나머지 프로필 런타임 묶음은 NOT_RUN. 변경 테스트 5 PASS/1 NOT_RUN, 성능 parser 5 PASS, compileall·diff 검사 PASS.
+- Lighthouse 지표 미수신 최초 실패는 이전 단독 및 전체 재검사에서 재현되지 않았으며 원인 UNCONFIRMED. 이번 원인 수정 및 부하 재현 NOT_RUN.
+- SWU 개별 판정: 01 부분(전 경로 격리 미검증), 02 부분(브라우저 egress), 03 부분(요청별 증거), 04 부분(동적 DOM·구조), 05 부분(접근성 범위), 06 부분(EXE 전 경로), 07 부분(점수 산식), 08 부분(근거 계약), 09 부분(실행 상태), 10 부분(clean 설치·런타임·권리). 완료 후보 0/10, P1 공식률 UNASSESSED.
+- 라이선스: 기존 기록의 Playwright/Lighthouse Apache-2.0, PyInstaller GPL 예외, Python/npm 메타데이터 확인. Chromium·Node 및 모든 하위 의존성 LICENSE/NOTICE와 재배포 조건은 미완료. C1~C3 UNASSESSED, RELEASE HOLD. 독립 검수·CI·승인된 실사이트 NOT_RUN.
