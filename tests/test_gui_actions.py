@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import tempfile
@@ -13,7 +14,7 @@ STATUS = 'PARTIAL_SYNTHETIC_REPORT_SAVED'
 def create_run(parent):
     run = Path(parent) / ('axwi-' + 'a'*32)
     run.mkdir()
-    files = dict.fromkeys(('index.html','report.pdf','result.json'), '0'*64)
+    files = dict.fromkeys(('index.html','report.pdf','result.json'), hashlib.sha256(b'fixture').hexdigest())
     for name in files:
         (run/name).write_text('fixture',encoding='utf-8')
     (run/'manifest.json').write_text(json.dumps(dict(status=STATUS,sale_approved=False,files=files)),encoding='utf-8')
