@@ -57,7 +57,7 @@ def windows_file_version(path):
     return ms >> 16, ms & 65535, ls >> 16, ls & 65535
 
 
-def stage_chromium_notice(directory, source):
+def stage_chromium_notice(directory, source, *, validate_only=False):
     """Verify pinned notice and staged exe version; never overwrite an existing notice."""
     root, source = Path(directory), Path(source)
     _plain(root, True)
@@ -73,6 +73,8 @@ def stage_chromium_notice(directory, source):
     if matches:
         if len(matches) != 1 or _read_notice(matches[0]) != raw:
             raise ValueError('CHROMIUM_NOTICE_EXISTING_CONFLICT')
+        copied = False
+    elif validate_only:
         copied = False
     else:
         with (root / 'LICENSE').open('xb') as stream:
