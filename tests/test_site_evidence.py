@@ -36,3 +36,15 @@ class SiteEvidenceTests(unittest.TestCase):
     def test_shortest_deterministic(self):
         rows = observed_paths([(0, 2), (0, 1), (2, 3), (1, 3)], 4)
         self.assertEqual(rows[3]['path'], [0, 1, 3])
+
+    def test_conflicting_findings_denied(self):
+        with self.assertRaises(ValueError):
+            clean_seo(self.rows, 1, self.findings + [dict(self.findings[0], outcome='WARN', count=1)])
+
+    def test_trace_uses_evidence_id_without_timestamp(self):
+        from ax_web_inspector.report_trace import check_trace
+        rows = clean_seo(self.rows, 1, self.findings)
+        traces = check_trace({'findings': self.findings, 'seo_evidence': rows})
+        html = seo_html(rows)
+        self.assertTrue(all(len(t['evidence_ids']) == 1 and t['observed_at'] is None for t in traces))
+        self.assertTrue(all(t['evidence_ids'][0] in html for t in traces))
