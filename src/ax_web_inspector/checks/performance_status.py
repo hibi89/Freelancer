@@ -33,3 +33,22 @@ def complete_lab_runs(runs, count):
                        ('blocked_requests', 'network_errors', 'http_errors'))):
             return False
     return True
+
+
+def unavailable_reason(audits):
+    """Classify all-missing metrics without retaining raw audit messages or URLs."""
+    kinds = set()
+    for key, (unit, _) in LAB_TARGETS.items():
+        audit = audits.get(key)
+        if not isinstance(audit, dict):
+            kinds.add('MISSING')
+        elif audit.get('errorMessage'):
+            kinds.add('AUDIT_ERROR')
+        elif audit.get('scoreDisplayMode') != 'numeric' or audit.get('numericUnit') not in (
+                ('ms', 'millisecond') if unit == 'ms' else (unit,)):
+            kinds.add('FORMAT')
+        else:
+            kinds.add('VALUE')
+    if len(kinds) == 1:
+        return 'LIGHTHOUSE_METRICS_UNAVAILABLE_' + next(iter(kinds))
+    return 'LIGHTHOUSE_METRICS_UNAVAILABLE'
