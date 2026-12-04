@@ -3,7 +3,7 @@ import tkinter as tk
 from tkinter import ttk
 from .gui_insights import open_insights
 from .gui_visuals import OutcomeStrip, mount_detail, outcome_counts
-from .gui_style import scrollable_settings, bind_settings_focus
+from .gui_style import scrollable_settings, bind_settings_focus, STATUS_COLORS
 from .orchestrator_priority import ADVICE
 from .link_evidence import link_detail
 from .ui_evidence import element_detail
@@ -99,7 +99,7 @@ class ResultDashboard(ttk.Frame):
         self.detail_body = mount_detail(content, self.detail)
         bind_settings_focus(self.canvas, content)
         self.rows.bind('<<TreeviewSelect>>', self.show_detail)
-        for key, color in (('FAIL','#a21c30'), ('WARN','#805200'), ('ERROR','#82334b'), ('NOT_RUN','#536575')):
+        for key, color in STATUS_COLORS.items():
             self.rows.tag_configure(key, foreground=color)
 
     def select_outcome(self, outcome):

@@ -2,6 +2,7 @@
 import tkinter as tk
 from tkinter import ttk
 from .gui_visuals import mount_metric_chart, mount_domain_chart
+from .gui_style import BG, FIELD, TEXT
 
 LABELS = {'R04':'접속·링크','R05':'리소스·JS','R06':'SEO','R07':'모바일·UI',
           'R08':'접근성','R09':'성능','R10':'사이트 구조'}
@@ -68,6 +69,7 @@ def open_insights(parent, result):
     if not sections:
         return None
     window = tk.Toplevel(parent)
+    window.configure(background=BG)
     window.title('AX Web Inspector — 상세 진단')
     window.geometry('700x480')
     window.minsize(440,300)
@@ -82,7 +84,8 @@ def open_insights(parent, result):
         elif title == '분야별 점수 근거':
             mount_domain_chart(tab, result)
         scroll=ttk.Scrollbar(tab); scroll.pack(side='right',fill='y')
-        body=tk.Text(tab,wrap='word',height=10,padx=10,pady=10,yscrollcommand=scroll.set)
+        body=tk.Text(tab,wrap='word',height=10,padx=10,pady=10,yscrollcommand=scroll.set,
+                     background=FIELD,foreground=TEXT,insertbackground=TEXT,relief='flat')
         body.pack(side='left',fill='both',expand=True)
         scroll.configure(command=body.yview)
         body.insert('1.0',content); body.configure(state='disabled')

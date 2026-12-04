@@ -125,21 +125,22 @@ class InspectorApp:
         self.worker=None
         self.closed=False
         root.title('AX Web Inspector — 개발 검증')
-        root.geometry('940x660')
+        root.geometry('1240x780')
         root.minsize(650,480)
         from .gui_style import configure_style, scrollable_settings, bind_settings_focus
-        from .gui_shell import reserve_footer, mount_tabs, adaptive_wrap
+        from .gui_shell import reserve_footer, mount_tabs, adaptive_wrap, mount_workspace, mount_navigation
         configure_style(root)
         panel=ttk.Frame(root,padding=12)
         panel.pack(fill='both',expand=True)
         ttk.Label(panel,text='AX Web Inspector',style='AX.Title.TLabel').pack(anchor='w')
         ttk.Label(panel,text='웹사이트 진단 · 개발 검증용 / 판매 보류',style='AX.Subtitle.TLabel').pack(anchor='w',pady=(2,8))
-        self.tabs=ttk.Notebook(panel)
+        workspace,self.sidebar=mount_workspace(panel)
+        self.tabs=ttk.Notebook(workspace)
         self.settings_tab=ttk.Frame(self.tabs)
         self.results_tab=ttk.Frame(self.tabs,padding=8)
         self.tabs.add(self.settings_tab,text='  01  진단 설정  ')
         self.tabs.add(self.results_tab,text='  02  진단 결과  ')
-        footer=reserve_footer(panel)
+        footer=reserve_footer(workspace)
         self.settings_canvas,settings=scrollable_settings(self.settings_tab)
         self.package=tk.StringVar(value=allowed_packages()[-1])
         ttk.Label(settings,text='패키지',style='AX.Section.TLabel').pack(anchor='w')
@@ -189,6 +190,7 @@ class InspectorApp:
         self.activity=ttk.Progressbar(footer,mode='indeterminate',length=120)
         self.activity.pack(fill='x',pady=(0,4))
         mount_tabs(self.tabs)
+        self.navigation=mount_navigation(self.sidebar,self.tabs,self.settings_tab,self.results_tab)
         self.dashboard=ResultDashboard(self.results_tab)
         self.dashboard.pack(fill='both',expand=True)
         self.rows=self.dashboard.rows

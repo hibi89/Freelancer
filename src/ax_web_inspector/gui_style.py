@@ -1,21 +1,62 @@
-"""Compact native Tk layout with no external fonts or images."""
+"""Native dark desktop design tokens and accessible scrolling."""
 import tkinter as tk
 from tkinter import ttk
+
+BG = '#101625'
+PANEL = '#192235'
+FIELD = '#111b2e'
+BORDER = '#34435c'
+TEXT = '#eef3ff'
+MUTED = '#b0bfd7'
+ACCENT = '#6754dd'
+FOCUS = '#a79aff'
+SELECT = '#35487e'
+STATUS_COLORS = {'PASS': '#69dba7', 'FAIL': '#ff9aa7', 'WARN': '#ffd08a',
+                 'ERROR': '#f3a3d7', 'NOT_RUN': '#b0bfd7'}
 
 
 def configure_style(root):
     style = ttk.Style(root)
-    style.configure('AX.Title.TLabel', font=('TkDefaultFont', 20, 'bold'), foreground='#18354c')
-    style.configure('AX.Subtitle.TLabel', foreground='#4a6275')
-    style.configure('AX.Section.TLabel', font=('TkDefaultFont', 10, 'bold'), foreground='#18354c')
-    style.configure('AX.Primary.TButton', font=('TkDefaultFont', 10, 'bold'), padding=(12, 6))
-    style.configure('Treeview', rowheight=26)
-    style.configure('Treeview.Heading', font=('TkDefaultFont', 10, 'bold'))
-    style.configure('TNotebook.Tab', padding=(12, 6))
+    style.theme_use('clam')
+    root.configure(background=BG)
+    root.option_add('*TCombobox*Listbox.background', FIELD)
+    root.option_add('*TCombobox*Listbox.foreground', TEXT)
+    root.option_add('*TCombobox*Listbox.selectBackground', SELECT)
+    root.option_add('*TCombobox*Listbox.selectForeground', TEXT)
+    style.configure('.', background=BG, foreground=TEXT, bordercolor=BORDER,
+                    lightcolor=BORDER, darkcolor=BORDER, focuscolor=FOCUS,
+                    selectbackground=SELECT, selectforeground=TEXT)
+    style.configure('TFrame', background=BG)
+    style.configure('AX.Card.TFrame', background=PANEL, relief='solid', borderwidth=1)
+    style.configure('TLabel', background=BG, foreground=TEXT)
+    style.configure('AX.Title.TLabel', font=('TkDefaultFont', 20, 'bold'), foreground=TEXT)
+    style.configure('AX.Subtitle.TLabel', foreground=MUTED)
+    style.configure('AX.Section.TLabel', font=('TkDefaultFont', 11, 'bold'), foreground=TEXT)
+    style.configure('AX.Card.TLabel', background=PANEL, foreground=MUTED)
+    style.configure('AX.CardTitle.TLabel', background=PANEL, foreground=TEXT, font=('TkDefaultFont', 11, 'bold'))
+    style.configure('TButton', padding=(8, 5), background=PANEL, foreground=TEXT)
+    style.map('TButton', background=[('disabled', FIELD), ('pressed', SELECT), ('active', BORDER)],
+              foreground=[('disabled', MUTED)])
+    style.configure('AX.Primary.TButton', font=('TkDefaultFont', 10, 'bold'), padding=(12, 6), background=ACCENT, foreground='#ffffff')
+    style.map('AX.Primary.TButton', background=[('disabled', FIELD), ('pressed', '#5141bc'), ('active', '#7562e8')], foreground=[('disabled', MUTED)])
+    for name in ('TEntry', 'TCombobox'):
+        style.configure(name, fieldbackground=FIELD, foreground=TEXT, insertcolor=TEXT, arrowcolor=TEXT, padding=5)
+        style.map(name, fieldbackground=[('readonly', FIELD), ('disabled', PANEL)], foreground=[('disabled', MUTED)], selectbackground=[('readonly', SELECT)], selectforeground=[('readonly', TEXT)])
+    style.configure('TCheckbutton', background=BG, foreground=TEXT, indicatorcolor=FIELD, padding=2)
+    style.map('TCheckbutton', indicatorcolor=[('selected', ACCENT)], background=[('active', BG)], foreground=[('disabled', MUTED)])
+    style.configure('Treeview', rowheight=26, background=FIELD, fieldbackground=FIELD, foreground=TEXT)
+    style.map('Treeview', background=[('selected', SELECT)], foreground=[('selected', TEXT)])
+    style.configure('Treeview.Heading', font=('TkDefaultFont', 10, 'bold'), background=PANEL, foreground=TEXT)
+    style.map('Treeview.Heading', background=[('active', BORDER)])
+    style.configure('TNotebook', background=BG, borderwidth=0)
+    style.configure('TNotebook.Tab', padding=(12, 6), background=PANEL, foreground=MUTED)
+    style.map('TNotebook.Tab', background=[('selected', ACCENT), ('active', BORDER)], foreground=[('selected', '#ffffff')])
+    style.configure('TScrollbar', background=PANEL, troughcolor=FIELD, arrowcolor=MUTED)
+    style.configure('TProgressbar', background=ACCENT, troughcolor=FIELD, bordercolor=BORDER)
 
 
 def scrollable_settings(parent):
-    canvas = tk.Canvas(parent, highlightthickness=0, borderwidth=0, takefocus=False)
+    canvas = tk.Canvas(parent, background=BG, highlightthickness=0, borderwidth=0, takefocus=False)
     bar = ttk.Scrollbar(parent, orient='vertical', command=canvas.yview)
     canvas.configure(yscrollcommand=bar.set)
     bar.pack(side='right', fill='y')

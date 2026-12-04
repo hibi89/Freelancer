@@ -2,9 +2,10 @@
 import tkinter as tk
 from tkinter import ttk
 from .score_policy import LAB_TARGETS, DOMAINS
+from .gui_style import FIELD, TEXT, BORDER, STATUS_COLORS
 
 OUTCOMES = ('PASS', 'FAIL', 'WARN', 'NOT_RUN', 'ERROR')
-COLORS = {'PASS': '#15734b', 'FAIL': '#ad2838', 'WARN': '#885400', 'NOT_RUN': '#536575', 'ERROR': '#82334b'}
+COLORS = STATUS_COLORS
 METRIC_NAMES = {'largest-contentful-paint': 'LCP', 'first-contentful-paint': 'FCP',
                 'total-blocking-time': 'TBT', 'speed-index': 'SI', 'cumulative-layout-shift': 'CLS'}
 METRICS = tuple((key, METRIC_NAMES[key], unit, target) for key, (unit, target) in LAB_TARGETS.items())
@@ -62,7 +63,7 @@ class OutcomeStrip(ttk.Frame):
 
 class EvidenceChart(tk.Canvas):
     def __init__(self, parent, draw, height):
-        super().__init__(parent, height=height, background='#f5f8fb', highlightthickness=0, takefocus=False)
+        super().__init__(parent, height=height, background=FIELD, highlightthickness=0, takefocus=False)
         self.draw_chart = draw
         self.bind('<Configure>', self.redraw)
 
@@ -90,15 +91,15 @@ def mount_metric_chart(parent, result):
         start, span = 52, max(5, width - 220)
         for i, (label, value, unit, target) in enumerate(rows):
             y = 12 + i * 22
-            canvas.create_text(6, y, text=label, anchor='w', fill='#18354c')
-            canvas.create_rectangle(start, y-5, start+span, y+5, outline='', fill='#dfe7ed')
+            canvas.create_text(6, y, text=label, anchor='w', fill=TEXT)
+            canvas.create_rectangle(start, y-5, start+span, y+5, outline='', fill=BORDER)
             mark = start + span / 2
             if value is not None:
                 end = start + span * min(value / target, 2) / 2
                 canvas.create_rectangle(start, y-5, end, y+5, outline='', fill=COLORS['PASS'] if value <= target else COLORS['WARN'])
-            canvas.create_line(mark, y-7, mark, y+7, fill='#18354c', width=2)
+            canvas.create_line(mark, y-7, mark, y+7, fill=TEXT, width=2)
             text = '미측정' if value is None else f'{value:g} / {target:g}' + (' ms' if unit == 'ms' else '')
-            canvas.create_text(start+span+8, y, text=text, anchor='w', fill='#18354c')
+            canvas.create_text(start+span+8, y, text=text, anchor='w', fill=TEXT)
     chart = EvidenceChart(frame, draw, 114); chart.pack(fill='x')
     box.bind('<<ComboboxSelected>>', chart.redraw)
     return chart
@@ -113,14 +114,14 @@ def mount_domain_chart(parent, result):
         start, span = 45, max(5, width-175)
         for i, (req, passed, measured, expected) in enumerate(rows):
             y = 10 + i*19
-            canvas.create_text(6, y, text=req, anchor='w', fill='#18354c')
-            canvas.create_rectangle(start, y-5, start+span, y+5, fill='#dfe7ed', outline='')
+            canvas.create_text(6, y, text=req, anchor='w', fill=TEXT)
+            canvas.create_rectangle(start, y-5, start+span, y+5, fill=BORDER, outline='')
             text = '분모 미기록'
             if expected is not None:
-                canvas.create_rectangle(start, y-5, start+span*measured/expected, y+5, fill='#487a9b', outline='')
+                canvas.create_rectangle(start, y-5, start+span*measured/expected, y+5, fill='#78a6ff', outline='')
                 canvas.create_rectangle(start, y-5, start+span*passed/expected, y+5, fill=COLORS['PASS'], outline='')
                 text = f'{passed} / {measured} / {expected}'
-            canvas.create_text(start+span+8, y, text=text, anchor='w', fill='#18354c')
+            canvas.create_text(start+span+8, y, text=text, anchor='w', fill=TEXT)
     chart = EvidenceChart(frame, draw, 136); chart.pack(fill='x')
     return chart
 
@@ -129,7 +130,7 @@ def mount_detail(parent, variable):
     frame = ttk.Frame(parent); frame.pack(side='bottom', fill='x', pady=(4, 0))
     scroll = ttk.Scrollbar(frame); scroll.pack(side='right', fill='y')
     body = tk.Text(frame, height=4, wrap='word', padx=6, pady=4, yscrollcommand=scroll.set,
-                   background='#f5f8fb', foreground='#18354c', relief='flat')
+                   background=FIELD, foreground=TEXT, relief='flat')
     body.pack(side='left', fill='x', expand=True)
     scroll.configure(command=body.yview)
 
