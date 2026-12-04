@@ -51,3 +51,26 @@ class InsightTests(unittest.TestCase):
             self.assertIsNone(open_insights(root,dict(package='STANDARD')))
         finally:
             root.destroy()
+
+    @unittest.skipUnless(os.environ.get('DISPLAY') or os.name=='nt','display unavailable')
+    def test_dashboard_button_and_stale_window(self):
+        import tkinter as tk
+        from ax_web_inspector.gui_results import ResultDashboard
+        root=tk.Tk(); root.withdraw()
+        try:
+            dashboard=ResultDashboard(root); dashboard.pack()
+            self.assertEqual(str(dashboard.insights_button['state']), 'disabled')
+            dashboard.set_result(fixture())
+            self.assertEqual(str(dashboard.insights_button['state']), 'normal')
+            dashboard.insights_button.invoke(); root.update_idletasks()
+            first=dashboard.insight_window
+            self.assertTrue(first.winfo_exists())
+            dashboard.insights_button.invoke()
+            self.assertIs(dashboard.insight_window,first)
+            dashboard.set_result(None)
+            self.assertFalse(first.winfo_exists())
+            self.assertEqual(str(dashboard.insights_button['state']), 'disabled')
+            dashboard.set_result(dict(package='STANDARD'))
+            self.assertEqual(str(dashboard.insights_button['state']), 'disabled')
+        finally:
+            root.destroy()
