@@ -43,6 +43,11 @@ def insight_sections(result):
         lines.extend('미산정 사유: '+reason for reason in score.get('reasons', []))
         for domain in score.get('domains', []):
             lines.append(f"{LABELS.get(domain['req'],domain['req'])}: 측정 {domain['measured']}/{domain['expected']} · PASS {domain['passed']} · 가중치 {domain['weight']}")
+        missing = [slot for slot in score.get('slots', []) if slot['reason'] != 'OBSERVED']
+        if missing:
+            lines.append(f'\n미산정 필수 검사 {len(missing)}건 (페이지 ID, 화면, 규칙, 사유)')
+            for slot in missing:
+                lines.append(f"{slot['req']} / {slot['page']} / {slot['viewport'] or '공통'} / {slot['rule']} / {slot['reason']}")
         sections.append(('분야별 점수 근거','\n'.join(lines)))
         plan = result.get('improvement_plan') or {}
         lines = ['관측 근거에 따른 개선 후보입니다. 순서는 고유 결함 수나 전문가 평가가 아닙니다.']
