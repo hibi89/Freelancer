@@ -19,6 +19,7 @@ from .report_evidence import clean_evidence
 from .report_context import clean_context, context_html
 from .report_layout import render_layout
 from .report_trace import check_trace
+from .link_evidence import clean_links, link_html
 
 OUTCOMES = {'PASS','FAIL','WARN','NOT_RUN','ERROR'}
 SEVERITIES = {'HIGH','MEDIUM','INFO'}
@@ -82,6 +83,16 @@ def validate_result(result):
         if mode in ('SYNTHETIC_ONLY', 'SYNTHETIC_BROWSER_FIXTURE'):
             raise ScopeError('EVIDENCE_MODE_DENIED')
         clean_result['http_evidence']=clean_evidence(result['http_evidence'],count,clean_result['coverage']['received'])
+    if 'link_evidence' in result:
+        if result['package'] not in ('STANDARD', 'PREMIUM'):
+            raise ScopeError('LINK_EVIDENCE_PACKAGE_DENIED')
+        try:
+            links = clean_links(result['link_evidence'], count, clean_result.get('http_evidence'))
+        except ValueError as exc:
+            raise ScopeError(str(exc)) from None
+        if result['package'] == 'PREMIUM' and {(x['source'], x['target']) for x in links} != {tuple(x) for x in edges}:
+            raise ScopeError('LINK_EVIDENCE_GRAPH_CONFLICT')
+        clean_result['link_evidence'] = links
     if 'scan_context' in result:
         if mode == 'SYNTHETIC_BROWSER_FIXTURE': raise ScopeError('SCAN_CONTEXT_INVALID')
         clean_result['scan_context'] = clean_context(result['scan_context'], count, mode)
@@ -125,6 +136,8 @@ def render_html(result):
         provenance += '<p>approved_resource_N은 승인 자원 입력 순서(0부터)입니다. GET/HEAD 관측 및 HTTP 상태, 정책 차단, 연결 실패를 구분하며 원문 주소는 저장하지 않습니다. 반복 렌더링이나 캐시 응답 재사용은 별도 네트워크 전송 횟수를 뜻하지 않습니다.</p>'
     if 'scan_context' in r:
         provenance += context_html(r['scan_context'])
+    if 'link_evidence' in r:
+        provenance += link_html(r['link_evidence'])
     performance=''
     if 'imported_lighthouse' in r:
         performance='<h2>Lighthouse 가져온 자료 — 출처 미검증</h2><p>종합 점수와 개선 우선순위 산정에서 제외했습니다.</p>'+_lighthouse_html(r['imported_lighthouse'], e)
