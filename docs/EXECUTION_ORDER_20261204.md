@@ -25,7 +25,7 @@ Luna/Max 실행 및 가용성 미확인 MODEL_UNVERIFIED, 실행 NOT_RUN. 원본
 | BE5 | 탐색/취소/실패·안전 경계 코드의 최종설계 대조 및 필수 국소 보안 검사 (R01~R03/R05) | DONE_CODE / 78bf15b; 국소 안전 회귀 22/22 PASS, 실제 Chromium 관리 정책 차단 및 Windows/OS egress 검증 별도 |
 | BE6 | Lighthouse 간헐 오류: Luna 실환경 원인 확보, 필요 코드 수정 및 판정·환경 일치 (R09) | BLOCKED_ENV |
 | BE7 | 메뉴 분리·배포/런타임·고지 코드 최종 대조 및 잔여 기능 수정 (R11/R15/R16) | DONE_CODE / a514206; Windows caller·실고지·권리 검증 대기 |
-| BE8 | 백엔드 전수 통합·호출 및 REQ 누락 결함 수정/수용 후보 확정 | READY_DEPENDENT |
+| BE8 | 백엔드 전수 통합·호출 및 REQ 누락 결함 수정/수용 후보 확정 | DONE_CODE / a89ca2f; 국소 패키지/보고서 통합 10/10 PASS, 실제 브라우저·Lighthouse 실환경 관문 별도 |
 | FE1 | 전체 GUI 디자인·스타일 일관화 | OPEN |
 | FE2 | 시작·설정·사전 점검 화면 완성 | OPEN |
 | FE3 | 진행/취소/상태·오류 표시 | OPEN |
@@ -45,3 +45,6 @@ Luna/Max 실행 및 가용성 미확인 MODEL_UNVERIFIED, 실행 NOT_RUN. 원본
 
 
 2026-12-04 KST — 사용자 최신 지시: 백엔드 먼저 마무리. FE 기존 구현 보존, 신규 프론트엔드 디자인/고도화는 사용자와 시안 후보를 비교·선택하기 전까지 보류한다. 이전 FE2/FE3 코드 111eab7은 미검증으로 기존 DONE_CODE 개수에 포함하지 않는다. BE5 국소 코드 및 회귀 완료, 실제 Chromium/Windows 관문은 여전히 HOLD. BE 5/8→6/8(62.5→75%, +12.5%p), FE 4/10(40%), 전체 9/18→10/18(50→55.56%, +5.56%p). BE6 Lighthouse 실환경 원인 및 BE8 전체 통합 미완료. 정본 전체 P1/P2 수용 및 출시 관문 불변. 실제 소요시간 측정 분모 없음.
+
+
+2026-12-04 KST — 단계 1 BE8 웹 담당 통합 마무리: BE 6/8→7/8(75→87.5%, +12.5%p), FE 4/10(40% 동결), 전체 10/18→11/18(55.56→61.11%, +5.56%p). 실제 Chromium 오프라인 DOM→세 패키지→검증·보고서 HTML/PDF/JSON·manifest 파일 해시 경로 국소 PASS. 기존 안전성 국소 회귀와 함께 웹 담당 코드 통합 완료 상태; 전체 실제 scoped 브라우저, Lighthouse 실환경, Windows/EXE/OS egress 및 P2 수용은 별도. BE6 BLOCKED_ENV가 유일하게 남은 백엔드 마무리 묶음. BE8 완료 표기는 국소 코드 반영 기준이며 전체 P1 수용 후보 또는 공식 제품 완성률이 아님. 사용자 지시로 FE 디자인/고도화 동결 유지, 백엔드 잔여 실환경 증거·필요 수정 이후 시안 공동 선택. 실제 잔여시간 UNMEASURED.
