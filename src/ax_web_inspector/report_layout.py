@@ -52,9 +52,11 @@ def render_layout(result, warning, *, coverage='', provenance='', priorities='',
             if key == 'rule' and trace is not None:
                 value += '<br><small>' + e(trace['check_id'])
                 if trace['observed_at'] is not None:
-                    value += ' · ' + e(trace['observed_at']) + ' · ' + e(', '.join(trace['evidence_ids']))
+                    value += ' · ' + e(trace['observed_at'])
                 else:
                     value += ' · 관측 시각 미기록'
+                if trace['evidence_ids']:
+                    value += ' · ' + e(', '.join(trace['evidence_ids']))
                 value += '</small>'
             cells.append(f'<td{css}>{value}</td>')
         rows.append('<tr>' + ''.join(cells) + '</tr>')
