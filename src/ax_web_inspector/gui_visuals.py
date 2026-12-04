@@ -1,15 +1,13 @@
 """Native Tk diagnostic visualizations; all numbers come from result evidence."""
 import tkinter as tk
 from tkinter import ttk
+from .score_policy import LAB_TARGETS, DOMAINS
 
 OUTCOMES = ('PASS', 'FAIL', 'WARN', 'NOT_RUN', 'ERROR')
 COLORS = {'PASS': '#15734b', 'FAIL': '#ad2838', 'WARN': '#885400', 'NOT_RUN': '#536575', 'ERROR': '#82334b'}
-METRICS = (('largest-contentful-paint', 'LCP', 'ms', 2500),
-           ('first-contentful-paint', 'FCP', 'ms', 1800),
-           ('total-blocking-time', 'TBT', 'ms', 200),
-           ('speed-index', 'SI', 'ms', 3400),
-           ('cumulative-layout-shift', 'CLS', 'unitless', .1))
-DOMAINS = ('R04', 'R05', 'R06', 'R07', 'R08', 'R09', 'R10')
+METRIC_NAMES = {'largest-contentful-paint': 'LCP', 'first-contentful-paint': 'FCP',
+                'total-blocking-time': 'TBT', 'speed-index': 'SI', 'cumulative-layout-shift': 'CLS'}
+METRICS = tuple((key, METRIC_NAMES[key], unit, target) for key, (unit, target) in LAB_TARGETS.items())
 
 
 def outcome_counts(rows):
@@ -80,7 +78,8 @@ def mount_metric_chart(parent, result):
     pages = sorted({r['page'] for r in runs})
     selected = tk.StringVar(value=str(pages[0]) if pages else '')
     toolbar = ttk.Frame(frame); toolbar.pack(fill='x')
-    ttk.Label(toolbar, text='페이지별 실측 / 개발 참고 기준 (낮을수록 좋음)').pack(side='left')
+    prefix = '합성 실측' if result.get('mode', '').startswith('SYNTHETIC') else '로컬 실측'
+    ttk.Label(toolbar, text=f'{prefix} / 참고 기준 · 막대 최대 2배').pack(side='left')
     box = ttk.Combobox(toolbar, textvariable=selected, values=tuple(map(str, pages)), width=4,
                       state='readonly' if pages else 'disabled')
     box.pack(side='right')
@@ -107,7 +106,7 @@ def mount_metric_chart(parent, result):
 
 def mount_domain_chart(parent, result):
     frame = ttk.Frame(parent, padding=(6, 4)); frame.pack(side='top', fill='x')
-    ttk.Label(frame, text='필수 검사 분모 · 녹색 PASS / 파란색 기타 측정 / 회색 미측정').pack(anchor='w')
+    ttk.Label(frame, text='PASS / 측정 / 분모 · 녹색/파랑/회색').pack(anchor='w')
     rows = domain_rows(result)
 
     def draw(canvas, width):
