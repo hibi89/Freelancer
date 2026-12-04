@@ -4,6 +4,7 @@ from tkinter import ttk
 from .gui_insights import open_insights
 from .link_evidence import link_detail
 from .ui_evidence import element_detail
+from .site_evidence import seo_detail, observed_paths, path_detail
 
 OUTCOMES = ('PASS', 'FAIL', 'WARN', 'NOT_RUN', 'ERROR')
 SEVERITIES = ('HIGH', 'MEDIUM', 'INFO')
@@ -153,4 +154,12 @@ class ResultDashboard(ttk.Frame):
                 if len(entry['elements']) > 8:
                     caveat += f" 외 {len(entry['elements'])-8}개 (전체는 보고서 확인)"
                 break
+        if req == 'R06':
+            for entry in (self.result or {}).get('seo_evidence', []):
+                if (entry['page'], entry['viewport'], entry['rule']) == (int(page), viewport, rule):
+                    caveat += '\n' + seo_detail(entry)
+                    break
+        if req == 'R10' and self.result and 0 <= int(page) < self.result.get('page_count', 0):
+            paths = observed_paths(self.result.get('edges', []), self.result['page_count'])
+            caveat += '\n' + path_detail(paths[int(page)])
         self.detail.set(f'{req} · {rule} | 페이지 ID {page} | 화면 {viewport or "공통"}\n결과 {outcome} · 중요도 {severity} · 관측 건수 {count}\n검사 ID {check} | 근거 {evidence} | 관측 시각 {stamp}\n{caveat}')
