@@ -1,6 +1,7 @@
 """Proposed premium score contract; no approved customer score is issued."""
 from fractions import Fraction
 import math
+from .score_evidence import slot_state
 
 VIEWPORTS = ('1280x720', '390x844')
 # Equal domain weights are a proposal, not an owner-approved policy.
@@ -39,6 +40,7 @@ def evaluate_slots(rows, page_count, *, policy, weights):
         key = (row['req'], row['rule'], row['page'], row['viewport'])
         index.setdefault(key, set()).add(row['outcome'])
     domains = []
+    slots = []
     numerator = Fraction(0)
     denominator = sum(weights.values())
     for req, rules in policy.items():
@@ -48,10 +50,13 @@ def evaluate_slots(rows, page_count, *, policy, weights):
                 for vp in VIEWPORTS if viewport == 'both' else (viewport,):
                     expected += 1
                     outcomes = set().union(*(index.get((req, rule, page, vp), set()) for rule in alternatives.split('|')))
-                    if len(outcomes) != 1 or not outcomes <= {'PASS', 'FAIL', 'WARN'}:
+                    outcome, reason = slot_state(outcomes)
+                    slots.append({'req': req, 'page': page, 'viewport': vp, 'rule': alternatives,
+                                  'outcome': outcome, 'reason': reason})
+                    if reason != 'OBSERVED':
                         continue
                     measured += 1
-                    passed += outcomes == {'PASS'}
+                    passed += outcome == 'PASS'
         # Empty domains intentionally block the total (no score policy yet).
         complete = expected > 0 and measured == expected
         domains.append({'req': req, 'weight': weights[req], 'expected': expected,
@@ -59,7 +64,7 @@ def evaluate_slots(rows, page_count, *, policy, weights):
         if complete:
             numerator += Fraction(weights[req] * passed, expected)
     complete = bool(domains) and all(d['complete'] for d in domains)
-    return {'domains': domains, 'weight_denominator': denominator,
+    return {'domains': domains, 'slots': slots, 'weight_denominator': denominator,
             'score': round(float(100 * numerator / denominator), 2) if complete else None}
 
 
