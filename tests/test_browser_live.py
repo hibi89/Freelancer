@@ -216,7 +216,10 @@ class ScopedBrowserTests(unittest.TestCase):
                 while app.worker is not None and time.monotonic() < until:
                     root.update()
                     time.sleep(.03)
-                self.assertTrue(app.status.get().startswith('PARTIAL_BROWSER_REPORT_SAVED'), app.status.get())
+                self.assertIsNone(app.worker)
+                self.assertEqual(app.saved_status,'PARTIAL_BROWSER_REPORT_SAVED')
+                self.assertIsNotNone(app.saved_folder)
+                self.assertIn('저장 완료',app.status.get())
                 self.assertTrue(app.rows.get_children())
                 self.assertEqual(paths(requests), [('GET', '/robots.txt'), ('GET', '/')])
         finally:
