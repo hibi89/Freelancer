@@ -111,3 +111,10 @@
 - Lighthouse 지표 미수신 최초 실패는 이전 단독 및 전체 재검사에서 재현되지 않았으며 원인 UNCONFIRMED. 이번 원인 수정 및 부하 재현 NOT_RUN.
 - SWU 개별 판정: 01 부분(전 경로 격리 미검증), 02 부분(브라우저 egress), 03 부분(요청별 증거), 04 부분(동적 DOM·구조), 05 부분(접근성 범위), 06 부분(EXE 전 경로), 07 부분(점수 산식), 08 부분(근거 계약), 09 부분(실행 상태), 10 부분(clean 설치·런타임·권리). 완료 후보 0/10, P1 공식률 UNASSESSED.
 - 라이선스: 기존 기록의 Playwright/Lighthouse Apache-2.0, PyInstaller GPL 예외, Python/npm 메타데이터 확인. Chromium·Node 및 모든 하위 의존성 LICENSE/NOTICE와 재배포 조건은 미완료. C1~C3 UNASSESSED, RELEASE HOLD. 독립 검수·CI·승인된 실사이트 NOT_RUN.
+
+## 2026-12-04 KST — SWU-04/R06,R10 렌더링 DOM 및 SWU-03/R04 링크 연동
+
+- 기준 HEAD `8e6567a86b8f6000dbc4f2eff3a8efa350b1a48b`, 중앙 정책 `ff2f1072cac859e1fbc74c11eb772be2d46ba7b4`. 웹 GPT 직접 구현: checks/seo_rendered.py, browser_live.py, orchestrator.py, orchestrator_priority.py, tests/test_seo_rendered.py.
+- 실제 Chromium DOM의 title/description/H1/canonical/robots를 원본 HTML과 구분하고 PC/모바일별 검사 결과에 연동. 렌더링 후 발견한 승인 URL의 페이지 ID 링크 그래프를 기존 정적 링크와 합쳐 STANDARD/PREMIUM 링크 상태 및 DELUXE/PREMIUM 구조 결과로 연결. 신규 네트워크 요청 없음, 기존 승인 범위 변경 없음. 최대 1000개 링크 표본, 승인되지 않은 URL·쿼리·초과/미측정은 NOT_RUN, 원문 URL/문자열 미보존. 렌더 후 위치/경계 오류 재확인. 2xx 관측만 SEO 판정, 전체 sitemap/동적 메타 중복/전체 접근성 및 실사이트 미검증.
+- 로컬 Linux Python/실제 Chromium: 신규 모듈의 3/3 PASS (실제 오프라인 동적 DOM, 범위/민감 URL 제거, 상한/비정상 자료), 신규 모듈/테스트 compileall PASS. 국소 실행은 원격 HEAD의 ScanPlan/normalize_url/authorize/Finding 코드 발췌 기반이며 전체 저장소 실행·호출자 통합 E2E는 NOT_RUN. 로컬 신규 코드 blob 143d5826b31ded37f5ec9dabccd6d264da31204c 및 test bb6c88c876b1fd777c7ebdd84ecce4408ae028e8. Windows EXE/클린 설치/전체 CI/독립 감사 NOT_RUN.
+- P1 완료 후보 0/10(부분 구현 10/10), P2 0/16, 공식률 UNASSESSED, RELEASE HOLD. 신규 코드 기능 진전만 인정; 기존 개발 EXE/런타임 증거 보존. SWU-01/02/06 전 경로 격리/EXE Lighthouse 및 라이선스·clean Windows 차단 유지. 다음 독립 작업: R05 증거, R07/R08 UI 관측, R14 실제 상태/디자인, R13 보고서; R12 점수 가중치 승인 미확정. 사용자 Codex 사용량 절약 지시에 따라 웹에서 가능한 코드 우선, Windows 전용 실검사는 분리. 신규 비용/권한/Production 변경 없음.

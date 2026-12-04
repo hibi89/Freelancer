@@ -6,6 +6,7 @@ from .orchestrator_profile import require_package
 from .orchestrator_priority import improvement_plan
 from .checks.behavior import Finding, behavior, http_finding
 from .checks.seo import analyze_documents, link_findings
+from .checks.seo_rendered import analyze_rendered
 from .checks.ui import ui_findings
 
 PACKAGES = {"STANDARD": {"R04", "R05"}, "DELUXE": {"R06", "R07", "R08", "R09", "R10"}, "PREMIUM": {"R04", "R05", "R06", "R07", "R08", "R09", "R10", "R12"}}
@@ -17,6 +18,8 @@ def summarize(package, plan, responses, observations, *, lighthouse=None):
     require_package(package)
     rows = []
     seo, edges = analyze_documents(plan, responses)
+    rendered, rendered_edges = analyze_rendered(observations)
+    edges = sorted(set(edges) | set(rendered_edges))
     if package in ("STANDARD", "PREMIUM"):
         rows.extend(http_finding(i, None if url not in responses else responses[url].status) for i, url in enumerate(plan.pages))
         rows.extend(link_findings(edges, plan, responses))
@@ -27,6 +30,7 @@ def summarize(package, plan, responses, observations, *, lighthouse=None):
             rows.extend(behavior(obs))
     if package in ("DELUXE", "PREMIUM"):
         rows.extend(seo)
+        rows.extend(rendered)
         for obs in observations:
             rows.extend(ui_findings(obs))
         if lighthouse is None:
