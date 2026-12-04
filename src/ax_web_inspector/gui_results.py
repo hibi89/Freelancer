@@ -3,6 +3,7 @@ import tkinter as tk
 from tkinter import ttk
 from .gui_insights import open_insights
 from .link_evidence import link_detail
+from .ui_evidence import element_detail
 
 OUTCOMES = ('PASS', 'FAIL', 'WARN', 'NOT_RUN', 'ERROR')
 SEVERITIES = ('HIGH', 'MEDIUM', 'INFO')
@@ -145,4 +146,11 @@ class ResultDashboard(ttk.Frame):
             targets = link_detail((self.result or {}).get('link_evidence', []), int(page), outcome)
             if targets:
                 caveat += '\n같은 출발 페이지·결과 그룹의 대상: ' + targets
+        for entry in (self.result or {}).get('ui_evidence', []):
+            if (entry['page'], entry['viewport'], entry['rule']) == (int(page), viewport, rule):
+                preview = {**entry, 'elements': entry['elements'][:8]}
+                caveat += '\n' + element_detail(preview)
+                if len(entry['elements']) > 8:
+                    caveat += f" 외 {len(entry['elements'])-8}개 (전체는 보고서 확인)"
+                break
         self.detail.set(f'{req} · {rule} | 페이지 ID {page} | 화면 {viewport or "공통"}\n결과 {outcome} · 중요도 {severity} · 관측 건수 {count}\n검사 ID {check} | 근거 {evidence} | 관측 시각 {stamp}\n{caveat}')
