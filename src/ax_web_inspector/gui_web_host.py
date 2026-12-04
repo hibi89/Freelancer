@@ -1,5 +1,6 @@
 """Offline reference UI host; the existing engine owns all site transport."""
 import argparse
+import json
 from pathlib import Path
 import queue
 import re
@@ -8,6 +9,7 @@ import time
 
 from .gui import _run_worker, preflight
 from .gui_web_summary import dashboard_summary
+from .gui_web_asset import read_web_html
 from .gui_web_finish import filter_findings, choose_output, _local_directory
 from .gui_controls import guidance_for
 from .gui_runtime import REMEDIES
@@ -188,15 +190,23 @@ def attach(page, session):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='AX Web Inspector local web UI development host')
-    parser.add_argument('--output', required=True, help='Existing local output folder')
+    parser = argparse.ArgumentParser(
+        description='AX Web Inspector local web UI development host',
+        epilog='Launcher alternatives: --native-ui, --scan, --self-test, --self-test-full.')
+    parser.add_argument('--output', help='Existing local output folder; otherwise choose one in the native dialog')
     args = parser.parse_args(argv)
-    session = Session(args.output)
-    from playwright.sync_api import Error, sync_playwright
+    session = None
     try:
-        html = (Path(__file__).parent / 'gui_web' / 'index.html').read_text(encoding='utf-8')
+        html = read_web_html()
+        executable = preflight()
+        allowed_packages()
+        output = args.output if args.output is not None else choose_output(Path.home())
+        if output is None:
+            return 0
+        session = Session(output)
+        from playwright.sync_api import Error, sync_playwright
         with sync_playwright() as pw:
-            browser = pw.chromium.launch(executable_path=preflight(), headless=False)
+            browser = pw.chromium.launch(executable_path=executable, headless=False)
             try:
                 context = browser.new_context(offline=True, service_workers='block', accept_downloads=False)
                 context.route('**/*', lambda route: route.abort())
@@ -214,9 +224,18 @@ def main(argv=None):
             finally:
                 session.close()
                 browser.close()
+        return 0
+    except ScopeError as exc:
+        code = str(exc)
+        code = code if re.fullmatch('[A-Z_]{1,64}', code) else 'EXECUTION_FAILED'
+        print(json.dumps({'status': code, 'guidance': guidance_for(code, REMEDIES), 'sale_approved': False}, ensure_ascii=True))
+        return 2
+    except Exception:
+        print(json.dumps({'status': 'WEB_UI_START_FAILED', 'sale_approved': False}))
+        return 2
     finally:
-        session.close()
-    return 0
+        if session is not None:
+            session.close()
 
 
 if __name__ == '__main__':

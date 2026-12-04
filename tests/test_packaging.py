@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 import zipfile
-from scripts.build_dev import source_archive, windows_build, runtime_inventory
+from scripts.build_dev import source_archive, windows_build, runtime_inventory, web_asset, verify_web_asset, ROOT, WEB_ASSET
 
 
 class PackagingTests(unittest.TestCase):
@@ -41,10 +41,12 @@ class PackagingTests(unittest.TestCase):
             with zipfile.ZipFile(p) as z:
                 self.assertIn('__main__.py',z.namelist())
                 self.assertIn('ax_web_inspector/gui.py',z.namelist())
+                self.assertEqual(z.read(WEB_ASSET.as_posix()), (ROOT/'src'/WEB_ASSET).read_bytes())
                 self.assertFalse(any(n.endswith('.pyc') for n in z.namelist()))
             m=json.loads((p.parent/'manifest.json').read_text())
             self.assertEqual(m['sha256'],hashlib.sha256(p.read_bytes()).hexdigest())
             self.assertFalse(m['release_approved'])
+            self.assertEqual(m['web_ui_asset'], web_asset(ROOT/'src')[1])
             r=subprocess.run([sys.executable,str(p),'--help'],capture_output=True,text=True,timeout=15,cwd=d)
             self.assertEqual(r.returncode,0,r.stderr)
             self.assertIn('--self-test',r.stdout)
@@ -66,6 +68,25 @@ class PackagingTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             with self.assertRaisesRegex(ValueError,'WINDOWS_X64_REQUIRED'): windows_build(d)
             self.assertEqual(list(Path(d).iterdir()),[])
+
+    def test_bundle_ui_asset_missing_tampered_and_duplicate(self):
+        _, expected = web_asset(ROOT/'src')
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaisesRegex(ValueError, 'WEB_UI_ASSET_MISMATCH'):
+                verify_web_asset(d, expected)
+            p = Path(d)/'_internal'/WEB_ASSET
+            p.parent.mkdir(parents=True)
+            p.write_bytes((ROOT/'src'/WEB_ASSET).read_bytes())
+            self.assertEqual(verify_web_asset(d, expected), expected)
+            duplicate = Path(d)/WEB_ASSET
+            duplicate.parent.mkdir(parents=True)
+            duplicate.write_bytes(p.read_bytes())
+            with self.assertRaisesRegex(ValueError, 'WEB_UI_ASSET_MISMATCH'):
+                verify_web_asset(d, expected)
+            duplicate.unlink()
+            p.write_bytes(b'changed')
+            with self.assertRaisesRegex(ValueError, 'WEB_UI_ASSET_MISMATCH'):
+                verify_web_asset(d, expected)
 
     def test_inventory_not_release(self):
         self.assertFalse(runtime_inventory()['release_approved'])

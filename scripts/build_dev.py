@@ -24,6 +24,23 @@ else:
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = ('DEVELOPMENT', 'STANDARD', 'DELUXE', 'PREMIUM')
+WEB_ASSET = Path('ax_web_inspector/gui_web/index.html')
+
+
+def web_asset(source_root):
+    asset = Path(source_root) / WEB_ASSET
+    info = file_digest(asset)
+    if not 0 < info['bytes'] <= 512 * 1024:
+        raise ValueError('WEB_UI_ASSET_INVALID')
+    return asset, info
+
+
+def verify_web_asset(bundle, expected):
+    candidates = [Path(bundle) / base / WEB_ASSET for base in ('_internal', '.')]
+    present = [p for p in candidates if p.exists() or p.is_symlink()]
+    if len(present) != 1 or file_digest(present[0]) != expected:
+        raise ValueError('WEB_UI_ASSET_MISMATCH')
+    return expected
 
 
 def profile_source(profile):
@@ -55,6 +72,7 @@ def _new_destination(parent, name):
 
 def source_archive(parent, profile='DEVELOPMENT'):
     profile_text = profile_source(profile)
+    html, html_info = web_asset(ROOT / 'src')
     dest = _new_destination(parent, 'axwi-dev-source')
     path = dest / 'ax-web-inspector-dev.pyz'
     sources = sorted((ROOT / 'src' / 'ax_web_inspector').rglob('*.py'))
@@ -68,12 +86,15 @@ def source_archive(parent, profile='DEVELOPMENT'):
             if source.name == 'build_profile.py':
                 continue
             archive.write(source, source.relative_to(ROOT / 'src').as_posix())
+        archive.write(html, WEB_ASSET.as_posix())
+        if hashlib.sha256(archive.read(WEB_ASSET.as_posix())).hexdigest() != html_info['sha256']:
+            raise ValueError('WEB_UI_ASSET_MISMATCH')
         archive.writestr('ax_web_inspector/build_profile.py', profile_text)
         archive.write(ROOT / 'packaging' / 'launcher.py', '__main__.py')
     manifest = {'kind': 'DEVELOPMENT_SOURCE_ARCHIVE', 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
                 'runtime': runtime_inventory(), 'requires_installed_python_and_browser': True,
                 'profile': profile, 'purchase_verified': False,
-                'release_approved': False}
+                'web_ui_asset': html_info, 'release_approved': False}
     (dest / 'manifest.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
     return path
 
@@ -114,13 +135,18 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
             stage_npm_notices(lighthouse_root / 'node_modules', notice_dir, validate_only=True)
         if chromium_notice_dir is not None:
             stage_chromium_notice(chromium_dir, chromium_notice_dir, validate_only=True)
+    _, html_info = web_asset(ROOT / 'src')
     dest = _new_destination(parent, 'axwi-dev-windows')
     staging = dest / 'src' / 'ax_web_inspector'
     shutil.copytree(ROOT / 'src' / 'ax_web_inspector', staging, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
     (staging / 'build_profile.py').write_text(profile_text, encoding='utf-8')
+    html, staged_info = web_asset(dest / 'src')
+    if staged_info != html_info:
+        raise ValueError('WEB_UI_ASSET_MISMATCH')
     command = [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--onedir', '--console',
                '--name', 'AXWebInspector-DEV', '--paths', str(dest/'src'),
-               '--collect-all', 'playwright', '--recursive-copy-metadata', 'playwright', '--hidden-import', 'ax_web_inspector.build_profile', '--distpath', str(dest/'dist'),
+               '--collect-all', 'playwright', '--recursive-copy-metadata', 'playwright', '--hidden-import', 'ax_web_inspector.build_profile',
+               '--add-data', str(html) + os.pathsep + WEB_ASSET.parent.as_posix(), '--distpath', str(dest/'dist'),
                '--workpath', str(dest/'work'), '--specpath', str(dest),
                str(ROOT/'packaging'/'launcher.py')]
     try:
@@ -131,6 +157,7 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
         with exe.open('rb') as f:
             if f.read(2) != b'MZ':
                 raise ValueError('EXE_INVALID')
+        verify_web_asset(exe.parent, html_info)
         if all(supplied):
             runtime = exe.parent / 'runtime'
             shutil.copytree(chromium_dir, runtime / 'chromium')
@@ -157,7 +184,7 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
                     'exe_sha256':hashlib.sha256(exe.read_bytes()).hexdigest(),
                     'profile':profile,'purchase_verified':False,
                     'release_approved':False,'clean_install_verified':False,
-                    'runtime_inputs_copied':bool(all(supplied)),
+                    'runtime_inputs_copied':bool(all(supplied)), 'web_ui_asset':html_info,
                     'bundle_integrity':integrity, 'license_evidence':license_summary,
                     'npm_notice_stage':notice_stage, 'chromium_notice_stage':chromium_notice}
     except (OSError, ValueError, subprocess.SubprocessError):
