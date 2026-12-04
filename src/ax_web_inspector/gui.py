@@ -16,7 +16,7 @@ from .static_scan import inspect_browser, inspect_http, inspect_synthetic_browse
 from .orchestrator_profile import allowed_packages, require_package
 from .gui_actions import HELP, report_folder, open_report_folder
 from .gui_runtime import REMEDIES, locate_chromium
-from .gui_controls import SettingsLock, mount_modes, run_context, guidance_for
+from .gui_controls import run_context, guidance_for
 
 
 def preflight():
@@ -112,7 +112,7 @@ class InspectorApp:
         import tkinter as tk
         from tkinter import ttk, filedialog, messagebox
         from .gui_results import ResultDashboard
-        from .gui_packages import mount_package_cards
+        from .gui_settings import mount_settings
         self.root=root
         self.filedialog=filedialog
         self.messagebox=messagebox
@@ -130,7 +130,7 @@ class InspectorApp:
         root.title('AX Web Inspector — 개발 검증')
         root.geometry('1240x780')
         root.minsize(650,480)
-        from .gui_style import configure_style, scrollable_settings, bind_settings_focus
+        from .gui_style import configure_style, scrollable_settings
         from .gui_shell import reserve_footer, mount_tabs, adaptive_wrap, mount_workspace, mount_navigation
         configure_style(root)
         panel=ttk.Frame(root,padding=12)
@@ -145,37 +145,7 @@ class InspectorApp:
         self.tabs.add(self.results_tab,text='  02  진단 결과  ')
         footer=reserve_footer(workspace)
         self.settings_canvas,settings=scrollable_settings(self.settings_tab)
-        self.package=tk.StringVar(value=allowed_packages()[-1])
-        ttk.Label(settings,text='패키지',style='AX.Section.TLabel').pack(anchor='w')
-        self.package_cards=mount_package_cards(settings,self.package,allowed_packages())
-        self.package_hint=tk.StringVar()
-        ttk.Label(settings,textvariable=self.package_hint,wraplength=560).pack(anchor='w',pady=(4,0))
-        self.mode=tk.StringVar(value='SYNTHETIC_ONLY')
-        self.url=tk.StringVar(value='')
-        self.additional_pages=tk.StringVar(value='')
-        self.additional_resources=tk.StringVar(value='')
-        self.scope_preview=tk.StringVar(value='URL을 입력하면 검사 범위가 표시됩니다.')
-        self.approved=tk.BooleanVar(value=False)
-        self.terms_checked=tk.BooleanVar(value=False)
-        ttk.Label(settings,text='진단 모드',style='AX.Section.TLabel').pack(anchor='w',pady=(8,0))
-        self.mode_buttons=mount_modes(settings,self.mode)
-        ttk.Label(settings,text='진단 URL (명시적 허가가 있는 공개 사이트만)').pack(anchor='w')
-        ttk.Entry(settings,textvariable=self.url).pack(fill='x')
-        ttk.Label(settings,text='추가 허가 URL (같은 출처, 공백으로 구분, 총 10페이지 이하)').pack(anchor='w')
-        ttk.Entry(settings,textvariable=self.additional_pages).pack(fill='x')
-        ttk.Label(settings,textvariable=self.scope_preview,wraplength=780).pack(anchor='w',pady=4)
-        ttk.Label(settings,text='추가 허가 자원 URL (같은 출처, 공백 구분, 최대 40개)').pack(anchor='w')
-        ttk.Entry(settings,textvariable=self.additional_resources).pack(fill='x',pady=(0,6))
-        for field in (self.url,self.additional_pages,self.additional_resources,self.mode,self.package):
-            field.trace_add('write',self.scope_changed)
-        ttk.Checkbutton(settings,text='대상 URL 검사 권한 확인',variable=self.approved).pack(anchor='w')
-        ttk.Checkbutton(settings,text='서비스 약관 및 읽기 전용 범위 확인',variable=self.terms_checked).pack(anchor='w')
-        self.output=tk.StringVar(value='')
-        line=ttk.Frame(settings);line.pack(fill='x',pady=8)
-        ttk.Entry(line,textvariable=self.output).pack(side='left',fill='x',expand=True)
-        ttk.Button(line,text='저장 폴더',command=self.choose).pack(side='left',padx=4)
-        bind_settings_focus(self.settings_canvas,settings)
-        self.settings_lock=SettingsLock(settings)
+        self.settings_split=mount_settings(self,settings,self.settings_canvas,allowed_packages())
         line=ttk.Frame(footer);line.pack(fill='x')
         self.start_button=ttk.Button(line,text='개발 진단 실행',command=self.start,style='AX.Primary.TButton');self.start_button.pack(side='left')
         self.cancel_button=ttk.Button(line,text='취소 요청',command=self.cancel,state='disabled');self.cancel_button.pack(side='left',padx=8)

@@ -93,9 +93,29 @@ def bind_settings_focus(canvas, inner):
         elif bottom > visible_top + height:
             canvas.yview_moveto(max(0, bottom - height + 8) / extent)
 
+    def wheel(event):
+        # Bind only within this canvas. Text/table/combobox controls retain
+        # their own native scrolling and selection semantics.
+        if getattr(event, 'num', None) in (4, 5):
+            direction = -1 if event.num == 4 else 1
+        elif getattr(event, 'delta', 0):
+            direction = -1 if event.delta > 0 else 1
+        else:
+            return
+        canvas.yview_scroll(direction * 3, 'units')
+        return 'break'
+
     def bind_focus(widget):
         for child in widget.winfo_children():
             child.bind('<FocusIn>', reveal, add='+')
+            if not isinstance(child, (tk.Text, ttk.Treeview, ttk.Combobox, ttk.Scrollbar, tk.Canvas)):
+                child.bind('<MouseWheel>', wheel, add='+')
+                child.bind('<Button-4>', wheel, add='+')
+                child.bind('<Button-5>', wheel, add='+')
             bind_focus(child)
 
+    for widget in (canvas, inner):
+        widget.bind('<MouseWheel>', wheel, add='+')
+        widget.bind('<Button-4>', wheel, add='+')
+        widget.bind('<Button-5>', wheel, add='+')
     bind_focus(inner)
