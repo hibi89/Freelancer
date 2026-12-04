@@ -13,6 +13,7 @@ from .checks.performance_status import metric_coverage
 from .score_policy import LAB_TARGETS
 from .checks.structure import graph_findings, sitemap_findings
 from .link_evidence import capture_links
+from .ui_evidence import capture_ui_evidence
 
 PACKAGES = {"STANDARD": {"R04", "R05"}, "DELUXE": {"R06", "R07", "R08", "R09", "R10"}, "PREMIUM": {"R04", "R05", "R06", "R07", "R08", "R09", "R10", "R12"}}
 
@@ -55,6 +56,8 @@ def summarize(package, plan, responses, observations, *, lighthouse=None):
     result = {"schema_version":1, "mode":"SYNTHETIC_ONLY", "package":package, "status":"PARTIAL", "score":None, "page_count":len(plan.pages), "findings":[asdict(f) for f in rows], "edges":edges if package != "STANDARD" else [], "limitations":["LIVE_BROWSER_HOLD", "FIXTURE_STATUS_NOT_LIVE", "FULL_ACCESSIBILITY_NOT_RUN", "LIGHTHOUSE_NOT_RUN", "ENTITLEMENT_NOT_IMPLEMENTED"]}
     if package in ("STANDARD", "PREMIUM"):
         result["link_evidence"] = capture_links(edges, plan, responses)
+    if package in ("DELUXE", "PREMIUM"):
+        result["ui_evidence"] = capture_ui_evidence(observations, result["findings"])
     if package == "PREMIUM":
         result["improvement_plan"] = improvement_plan(result["findings"])
     return attach_score(result)
