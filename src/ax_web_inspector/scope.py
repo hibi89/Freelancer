@@ -1,5 +1,5 @@
 """Read-only, explicitly authorized HTTP transport. Not a browser sandbox."""
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import http.client
 import ipaddress
 import re
@@ -9,7 +9,7 @@ import socket
 import ssl
 import time
 from urllib.parse import urljoin, urlsplit, urlunsplit, unquote
-from urllib.robotparser import RobotFileParser
+
 
 
 class ScopeError(ValueError):
@@ -175,6 +175,57 @@ class Response:
     body: bytes
     location: str | None
     content_type: str
+    final_url: str | None = None
+
+
+class ConservativeRobots:
+    """Fail closed for ambiguous robots syntax; intentionally conservative.
+
+    All matching user-agent groups' disallow rules apply. Allow rules cannot
+    override a denial until full RFC matching is implemented and verified.
+    """
+    def __init__(self, body):
+        self.denials = []
+        agents, directives = [], []
+        def finish():
+            if not agents or not any(a == "*" or a in AGENT.lower() for a in agents):
+                return
+            for key, value in directives:
+                if key in ("crawl-delay", "request-rate", "visit-time"):
+                    raise ScopeError("ROBOTS_RATE_POLICY_UNSUPPORTED")
+                if key == "disallow" and value:
+                    if not value.startswith("/") or any(c in value for c in "*%$") or not value.isascii():
+                        raise ScopeError("ROBOTS_PATTERN_UNSUPPORTED")
+                    self.denials.append(value)
+        try:
+            lines = body.decode("utf-8-sig", errors="strict").splitlines()
+        except UnicodeError:
+            raise ScopeError("ROBOTS_UNREADABLE") from None
+        for line in lines:
+            line = line.partition("#")[0].strip()
+            if not line:
+                continue
+            if ":" not in line:
+                raise ScopeError("ROBOTS_UNREADABLE")
+            key, value = (part.strip() for part in line.split(":", 1))
+            key = key.lower()
+            if key == "user-agent":
+                if directives:
+                    finish()
+                    agents, directives = [], []
+                value = value.lower()
+                if not re.fullmatch(r"[a-z0-9_-]+|\*", value):
+                    raise ScopeError("ROBOTS_AGENT_UNSUPPORTED")
+                agents.append(value)
+            elif key in ("allow", "disallow", "crawl-delay", "request-rate", "visit-time"):
+                if not agents:
+                    raise ScopeError("ROBOTS_GROUP_UNCONFIRMED")
+                directives.append((key, value))
+        finish()
+
+    def can_fetch(self, agent, target):
+        path = unquote(urlsplit(target).path, errors="strict")
+        return not any(path.startswith(rule) for rule in self.denials)
 
 
 class ScopedTransport:
@@ -254,19 +305,12 @@ class ScopedTransport:
         if self._robots is None:
             url = urljoin(self.plan.start, "/robots.txt")
             r = self._request(url, robots=True)
-            parser = RobotFileParser(url)
             if r.status in (404, 410):
-                parser.parse([])
+                self._robots = ConservativeRobots(b"")
             elif r.status == 200 and len(r.body) <= 512 * 1024:
-                try:
-                    parser.parse(r.body.decode("utf-8-sig").splitlines())
-                except UnicodeError:
-                    raise ScopeError("ROBOTS_UNREADABLE") from None
+                self._robots = ConservativeRobots(r.body)
             else:
                 raise ScopeError("ROBOTS_UNCONFIRMED")
-            if parser.crawl_delay(AGENT) or parser.request_rate(AGENT):
-                raise ScopeError("ROBOTS_RATE_POLICY_UNSUPPORTED")
-            self._robots = parser
         return self._robots
 
     def fetch(self, url, method="GET"):
@@ -277,7 +321,7 @@ class ScopedTransport:
                 raise ScopeError("ROBOTS_DENIED")
             response = self._request(target, method)
             if response.status not in (301, 302, 303, 307, 308):
-                return response
+                return replace(response, final_url=target)
             if not response.location:
                 raise ScopeError("REDIRECT_MISSING")
             target = self.plan.authorize(urljoin(target, response.location), method)

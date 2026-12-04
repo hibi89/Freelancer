@@ -51,7 +51,7 @@ def analyze_documents(plan, responses):
     findings, edges, title_pages, description_pages = [], set(), {}, {}
     for url, i in nodes.items():
         response = responses.get(url)
-        if response is None or not 200 <= response.status < 300 or response.location or not response.content_type.lower().startswith("text/html") or len(response.body) > 2*1024*1024:
+        if response is None or not 200 <= response.status < 300 or response.location or (response.final_url is not None and response.final_url != url) or not response.content_type.lower().startswith("text/html") or len(response.body) > 2*1024*1024:
             findings.append(Finding("R06", "html_unavailable", i, "NOT_RUN", "INFO"))
             findings.append(Finding("R10", "graph_unavailable", i, "NOT_RUN", "INFO"))
             continue
