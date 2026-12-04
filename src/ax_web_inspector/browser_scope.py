@@ -94,8 +94,9 @@ class DenyProxy:
             if "https" not in self.observed:
                 raise ScopeError("BROWSER_PROXY_UNVERIFIED")
             await page.goto("about:blank", wait_until="commit", timeout=timeout)
-        except Error:
-            raise ScopeError("BROWSER_PROXY_UNVERIFIED") from None
+        except Error as exc:
+            reason = "BROWSER_ADMIN_POLICY_BLOCKED" if "ERR_BLOCKED_BY_ADMINISTRATOR" in str(exc) else "BROWSER_PROXY_UNVERIFIED"
+            raise ScopeError(reason) from None
 
 
 class BrowserResponses:
