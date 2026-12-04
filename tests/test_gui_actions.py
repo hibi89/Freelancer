@@ -43,6 +43,7 @@ class ReportFolderTests(unittest.TestCase):
         root=tk.Tk();root.withdraw()
         app=InspectorApp(root)
         try:
+            self.assertEqual(app.active_context, '실행 문맥 없음')
             with tempfile.TemporaryDirectory() as d:
                 run=create_run(d)
                 app.report_parent=Path(d)
@@ -56,6 +57,7 @@ class ReportFolderTests(unittest.TestCase):
                 app.events.put({'status':'REPORT_EXPORT_FAILED','folder':str(run),'result':{'findings':[]}})
                 app.poll()
                 self.assertEqual(str(app.open_button['state']),'disabled')
+                self.assertIn('실행 문맥 없음', app.progress_text.get())
                 with patch.object(app.messagebox,'showinfo') as info:
                     app.show_help()
                     info.assert_called_once()

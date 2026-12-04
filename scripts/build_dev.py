@@ -73,6 +73,10 @@ def _new_destination(parent, name):
 def source_archive(parent, profile='DEVELOPMENT'):
     profile_text = profile_source(profile)
     html, html_info = web_asset(ROOT / 'src')
+    with html.open('rb') as stream:
+        html_bytes = stream.read(512 * 1024 + 1)
+    if len(html_bytes) != html_info['bytes'] or hashlib.sha256(html_bytes).hexdigest() != html_info['sha256']:
+        raise ValueError('WEB_UI_ASSET_MISMATCH')
     dest = _new_destination(parent, 'axwi-dev-source')
     path = dest / 'ax-web-inspector-dev.pyz'
     sources = sorted((ROOT / 'src' / 'ax_web_inspector').rglob('*.py'))
@@ -87,11 +91,16 @@ def source_archive(parent, profile='DEVELOPMENT'):
             if source.name == 'build_profile.py':
                 continue
             archive.write(source, source.relative_to(ROOT / 'src').as_posix())
-        archive.write(html, WEB_ASSET.as_posix())
-        if hashlib.sha256(archive.read(WEB_ASSET.as_posix())).hexdigest() != html_info['sha256']:
-            raise ValueError('WEB_UI_ASSET_MISMATCH')
+        # Explicit POSIX member name avoids Windows ZipInfo.orig_filename
+        # differences. Verify only after the writer has closed the central directory.
+        archive.writestr(WEB_ASSET.as_posix(), html_bytes)
         archive.writestr('ax_web_inspector/build_profile.py', profile_text)
         archive.write(ROOT / 'packaging' / 'launcher.py', '__main__.py')
+    with zipfile.ZipFile(path, 'r') as archive:
+        if archive.namelist().count(WEB_ASSET.as_posix()) != 1 or any('\\' in name for name in archive.namelist()):
+            raise ValueError('WEB_UI_ASSET_MISMATCH')
+        if archive.read(WEB_ASSET.as_posix()) != html_bytes or archive.testzip() is not None:
+            raise ValueError('WEB_UI_ASSET_MISMATCH')
     manifest = {'kind': 'DEVELOPMENT_SOURCE_ARCHIVE', 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
                 'runtime': runtime_inventory(), 'requires_installed_python_and_browser': True,
                 'profile': profile, 'purchase_verified': False,

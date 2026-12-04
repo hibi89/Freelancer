@@ -88,5 +88,20 @@ class PackagingTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'WEB_UI_ASSET_MISMATCH'):
                 verify_web_asset(d, expected)
 
+    def test_source_archive_checks_only_closed_zip(self):
+        original_read = zipfile.ZipFile.read
+        reads = []
+        def read_closed(archive, *args, **kwargs):
+            self.assertEqual(archive.mode, 'r', 'must not read from an open writer')
+            reads.append(args[0])
+            return original_read(archive, *args, **kwargs)
+        with tempfile.TemporaryDirectory() as d, patch.object(zipfile.ZipFile, 'read', read_closed):
+            path = source_archive(d)
+            self.assertIn(WEB_ASSET.as_posix(), reads)
+            with zipfile.ZipFile(path) as archive:
+                self.assertIsNone(archive.testzip())
+                self.assertTrue(all('\\' not in name for name in archive.namelist()))
+                self.assertEqual(archive.read(WEB_ASSET.as_posix()), (ROOT/'src'/WEB_ASSET).read_bytes())
+
     def test_inventory_not_release(self):
         self.assertFalse(runtime_inventory()['release_approved'])

@@ -193,13 +193,17 @@ def main(argv=None):
     parser = argparse.ArgumentParser(
         description='AX Web Inspector local web UI development host',
         epilog='Launcher alternatives: --native-ui, --scan, --self-test, --self-test-full.')
+    try:
+        packages = allowed_packages()
+    except ScopeError as exc:
+        parser.error(str(exc))
+    parser.epilog += ' Allowed packages: {' + ','.join(packages) + '}.'
     parser.add_argument('--output', help='Existing local output folder; otherwise choose one in the native dialog')
     args = parser.parse_args(argv)
     session = None
     try:
         html = read_web_html()
         executable = preflight()
-        allowed_packages()
         output = args.output if args.output is not None else choose_output(Path.home())
         if output is None:
             return 0

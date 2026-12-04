@@ -137,6 +137,7 @@ class InspectorApp:
         self.events=queue.Queue()
         self.progress_events=queue.Queue()
         self.started=None
+        self.active_context='실행 문맥 없음'
         self.stage='준비'
         self.cancelled=threading.Event()
         self.worker=None
@@ -268,6 +269,7 @@ class InspectorApp:
             self.started=None
             self.settings_lock.set_busy(False)
             self.start_button.config(state='normal');self.cancel_button.config(state='disabled')
+            self.active_context='실행 문맥 없음'
             self.progress_text.set('실행 시작 실패')
             self.start_failure('WORKER_START_FAILED');return
         self.root.after(100,self.poll)
@@ -302,6 +304,7 @@ class InspectorApp:
         self.open_button.config(state="normal" if self.saved_folder else "disabled")
         self.progress_text.set(f'{self.active_context} | 실행 종료 · 경과 {elapsed}초')
         self.started=None
+        self.active_context='실행 문맥 없음'
         from .gui_actions import status_text
         self.status.set(status_text(message['status'], bool(self.saved_folder)))
         self.runtime_hint.set(guidance_for(message['status'], REMEDIES))

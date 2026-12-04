@@ -28,6 +28,17 @@ class WebAssetTests(unittest.TestCase):
             self.assertEqual(host.main([]),0)
             session.assert_not_called()
 
+    def test_help_reports_build_profile_without_starting_runtime(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        for packages in (('STANDARD',), ('DELUXE',), ('STANDARD','DELUXE','PREMIUM')):
+            with self.subTest(packages=packages), patch.object(host,'allowed_packages',return_value=packages), patch.object(host,'preflight') as preflight, redirect_stdout(StringIO()) as stdout:
+                with self.assertRaises(SystemExit) as exited:
+                    host.main(['--help'])
+                self.assertEqual(exited.exception.code,0)
+                self.assertIn('{' + ','.join(packages) + '}',stdout.getvalue())
+                preflight.assert_not_called()
+
     def test_zipimport_asset(self):
         root = Path(__file__).resolve().parents[1]/'src'/'ax_web_inspector'
         with tempfile.TemporaryDirectory() as d:
