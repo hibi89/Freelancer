@@ -27,7 +27,7 @@ def _read(path):
     return data
 
 
-def stage_npm_notices(modules, source):
+def stage_npm_notices(modules, source, *, validate_only=False):
     """Validate all inputs before copying; never modify the input runtime or replace a notice."""
     modules, source = Path(modules), Path(source)
     _plain(modules, True)
@@ -50,6 +50,8 @@ def stage_npm_notices(modules, source):
                 raise ValueError('NOTICE_EXISTING_CONFLICT')
         else:
             pending.append((package / dest_name, raw))
+    if validate_only:
+        return {'copied': 0, 'verified': len(NOTICES), 'rights_status': 'UNASSESSED'}
     for target, raw in pending:
         with target.open('xb') as stream:
             stream.write(raw)
