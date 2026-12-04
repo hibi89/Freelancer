@@ -144,6 +144,8 @@ class InspectorApp:
         self.package=tk.StringVar(value=allowed_packages()[-1])
         ttk.Label(settings,text='패키지',style='AX.Section.TLabel').pack(anchor='w')
         ttk.Combobox(settings,textvariable=self.package,values=allowed_packages(),state='readonly').pack(anchor='w')
+        self.package_hint=tk.StringVar()
+        ttk.Label(settings,textvariable=self.package_hint,wraplength=560).pack(anchor='w',pady=(4,0))
         self.mode=tk.StringVar(value='SYNTHETIC_ONLY')
         self.url=tk.StringVar(value='')
         self.additional_pages=tk.StringVar(value='')
@@ -184,15 +186,19 @@ class InspectorApp:
         adaptive_wrap(hint_label,footer)
         self.progress_text=tk.StringVar(value='실행 전')
         ttk.Label(footer,textvariable=self.progress_text).pack(anchor='w',pady=(0,5))
+        self.activity=ttk.Progressbar(footer,mode='indeterminate',length=120)
+        self.activity.pack(fill='x',pady=(0,4))
         mount_tabs(self.tabs)
         self.dashboard=ResultDashboard(self.results_tab)
         self.dashboard.pack(fill='both',expand=True)
         self.rows=self.dashboard.rows
         root.protocol('WM_DELETE_WINDOW',self.close)
+        self.scope_changed()
 
     def scope_changed(self,*_):
         # Consent belongs to the exact current input, not a previous URL.
         self.approved.set(False);self.terms_checked.set(False)
+        self.package_hint.set({'STANDARD':'접속 · 링크 · 리소스 오류', 'DELUXE':'SEO · 모바일 · 접근성 · 성능 · 구조', 'PREMIUM':'전체 진단 · 통합 점수 후보 · 개선 우선순위'}.get(self.package.get(),'지원되지 않는 패키지'))
         if self.mode.get()=='SYNTHETIC_ONLY':
             self.scope_preview.set('합성 개발 검증: 외부 HTTP 요청 없음');return
         try:
@@ -253,11 +259,13 @@ class InspectorApp:
         self.start_button.config(state='disabled');self.cancel_button.config(state='normal')
         self.runtime_hint.set('로컬 런타임 사전 점검 및 진단을 수행합니다.')
         self.status.set('개발 진단 및 보고서 생성 중')
+        self.activity.start(80)
         self.worker=threading.Thread(target=_run_worker,args=(self.events,self.cancelled,package,output,plan,mode,self.progress_events.put),daemon=False);self.worker.start()
         self.root.after(100,self.poll)
 
     def cancel(self):
-        self.cancelled.set();self.status.set('취소 요청됨 — 현재 브라우저 작업 종료 후 처리')
+        if self.worker is None:return
+        self.cancelled.set();self.cancel_button.config(state='disabled');self.status.set('취소 요청됨 — 현재 작업 종료 후 처리')
 
     def poll(self):
         while True:
@@ -274,6 +282,7 @@ class InspectorApp:
         if self.worker is not None:
             self.worker.join()
             self.worker=None
+        self.activity.stop()
         if self.closed:
             self.root.destroy();return
         result=message['result']
@@ -283,7 +292,8 @@ class InspectorApp:
         self.open_button.config(state="normal" if self.saved_folder else "disabled")
         self.progress_text.set(f'실행 종료 · 경과 {elapsed}초')
         self.started=None
-        self.status.set(message['status']+(' | '+message['folder'] if message['folder'] else ''))
+        from .gui_actions import status_text
+        self.status.set(status_text(message['status'], bool(self.saved_folder)))
         self.runtime_hint.set(REMEDIES.get(message['status'], '진단 결과의 미측정·오류 및 제한 사항을 확인하십시오.'))
         self.start_button.config(state='normal');self.cancel_button.config(state='disabled')
 
