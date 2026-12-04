@@ -3,6 +3,7 @@ from dataclasses import asdict
 from .browser import observe_fixture
 from .scope import Response, ScopeError
 from .orchestrator_profile import require_package
+from .orchestrator_priority import improvement_plan
 from .checks.behavior import Finding, behavior, http_finding
 from .checks.seo import analyze_documents, link_findings
 from .checks.ui import ui_findings
@@ -34,7 +35,10 @@ def summarize(package, plan, responses, observations):
     order = {"HIGH": 0, "MEDIUM": 1, "INFO": 2}
     # Keep all per-viewport evidence; identical rows are deduplicated only.
     rows = sorted(set(rows), key=lambda f:(order[f.severity], f.page, f.req, f.rule, f.viewport, f.outcome, f.count))
-    return {"schema_version":1, "mode":"SYNTHETIC_ONLY", "package":package, "status":"PARTIAL", "score":None, "page_count":len(plan.pages), "findings":[asdict(f) for f in rows], "edges":edges if package != "STANDARD" else [], "limitations":["LIVE_BROWSER_HOLD", "FIXTURE_STATUS_NOT_LIVE", "FULL_ACCESSIBILITY_NOT_RUN", "LIGHTHOUSE_NOT_RUN", "ENTITLEMENT_NOT_IMPLEMENTED"]}
+    result = {"schema_version":1, "mode":"SYNTHETIC_ONLY", "package":package, "status":"PARTIAL", "score":None, "page_count":len(plan.pages), "findings":[asdict(f) for f in rows], "edges":edges if package != "STANDARD" else [], "limitations":["LIVE_BROWSER_HOLD", "FIXTURE_STATUS_NOT_LIVE", "FULL_ACCESSIBILITY_NOT_RUN", "LIGHTHOUSE_NOT_RUN", "ENTITLEMENT_NOT_IMPLEMENTED"]}
+    if package == "PREMIUM":
+        result["improvement_plan"] = improvement_plan(result["findings"])
+    return result
 
 
 def inspect_fixture(package, plan, resources, *, executable_path=None, cancelled=lambda:False):
