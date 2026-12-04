@@ -11,6 +11,7 @@ import sys
 from ..browser_live import CONTEXT_OPTIONS, within_stage
 from ..browser_scope import PageRoutes
 from ..scope import ScopeError
+from .runtime_probe import probe_runtime
 from .performance import ACCESSIBILITY, LAB_HEIGHT, LAB_SCALE, LAB_WIDTH, LIGHTHOUSE_VERSION, METRICS, _parse
 
 
@@ -94,6 +95,11 @@ def _runtime():
     if not isinstance(package, dict) or package.get("version") != LIGHTHOUSE_VERSION:
         raise ScopeError("LIGHTHOUSE_VERSION_UNSUPPORTED")
     return node, root
+
+
+def preflight_lighthouse():
+    """Check the selected local runtime before any approved-site request."""
+    probe_runtime(*_runtime())
 
 
 async def _node(runtime, endpoint, target):
