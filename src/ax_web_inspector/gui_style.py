@@ -42,6 +42,8 @@ def configure_style(root):
     for name in ('TEntry', 'TCombobox'):
         style.configure(name, fieldbackground=FIELD, foreground=TEXT, insertcolor=TEXT, arrowcolor=TEXT, padding=5)
         style.map(name, fieldbackground=[('readonly', FIELD), ('disabled', PANEL)], foreground=[('disabled', MUTED)], selectbackground=[('readonly', SELECT)], selectforeground=[('readonly', TEXT)])
+    style.configure('AX.Package.TRadiobutton', background=PANEL, foreground=TEXT, indicatorcolor=FIELD, font=('TkDefaultFont', 10, 'bold'), padding=2)
+    style.map('AX.Package.TRadiobutton', background=[('active', PANEL)], indicatorcolor=[('selected', ACCENT)], foreground=[('disabled', MUTED)])
     style.configure('TCheckbutton', background=BG, foreground=TEXT, indicatorcolor=FIELD, padding=2)
     style.map('TCheckbutton', indicatorcolor=[('selected', ACCENT)], background=[('active', BG)], foreground=[('disabled', MUTED)])
     style.configure('Treeview', rowheight=26, background=FIELD, fieldbackground=FIELD, foreground=TEXT)

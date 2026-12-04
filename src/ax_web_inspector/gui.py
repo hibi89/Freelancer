@@ -111,6 +111,7 @@ class InspectorApp:
         import tkinter as tk
         from tkinter import ttk, filedialog, messagebox
         from .gui_results import ResultDashboard
+        from .gui_packages import mount_package_cards
         self.root=root
         self.filedialog=filedialog
         self.messagebox=messagebox
@@ -144,7 +145,7 @@ class InspectorApp:
         self.settings_canvas,settings=scrollable_settings(self.settings_tab)
         self.package=tk.StringVar(value=allowed_packages()[-1])
         ttk.Label(settings,text='패키지',style='AX.Section.TLabel').pack(anchor='w')
-        ttk.Combobox(settings,textvariable=self.package,values=allowed_packages(),state='readonly').pack(anchor='w')
+        self.package_cards=mount_package_cards(settings,self.package,allowed_packages())
         self.package_hint=tk.StringVar()
         ttk.Label(settings,textvariable=self.package_hint,wraplength=560).pack(anchor='w',pady=(4,0))
         self.mode=tk.StringVar(value='SYNTHETIC_ONLY')
