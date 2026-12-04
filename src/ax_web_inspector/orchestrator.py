@@ -52,7 +52,7 @@ def summarize(package, plan, responses, observations, *, lighthouse=None):
     result = {"schema_version":1, "mode":"SYNTHETIC_ONLY", "package":package, "status":"PARTIAL", "score":None, "page_count":len(plan.pages), "findings":[asdict(f) for f in rows], "edges":edges if package != "STANDARD" else [], "limitations":["LIVE_BROWSER_HOLD", "FIXTURE_STATUS_NOT_LIVE", "FULL_ACCESSIBILITY_NOT_RUN", "LIGHTHOUSE_NOT_RUN", "ENTITLEMENT_NOT_IMPLEMENTED"]}
     if package == "PREMIUM":
         result["improvement_plan"] = improvement_plan(result["findings"])
-        result["score_readiness"] = score_readiness(result["findings"], result["page_count"])
+        result["score_readiness"] = score_readiness(result["findings"], result["page_count"], lighthouse_runs=lighthouse)
     return result
 
 
