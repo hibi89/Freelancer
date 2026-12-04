@@ -1,5 +1,6 @@
 """Bounded rendered DOM observations; never fetch or persist raw link URLs."""
 from .behavior import Finding
+from ..site_evidence import capture_seo
 
 LINK_LIMIT = 1000
 MAX_COUNT = 10_000_000
@@ -52,7 +53,7 @@ def sanitize_rendered_dom(plan, raw):
     return {**{k: raw[k] for k in keys}, 'targets': sorted(targets), 'unmeasured': unmeasured}
 
 
-def analyze_rendered(observations):
+def analyze_rendered(observations, *, evidence=None):
     """Separate rendered rules from static HTML rules and merge observed edges."""
     rows, edges = [], set()
     for obs in observations:
@@ -64,6 +65,8 @@ def analyze_rendered(observations):
         if data is None or obs.status is None or not 200 <= obs.status < 300:
             rows.extend(Finding(req, 'rendered_dom_unavailable', page, 'NOT_RUN', 'INFO', viewport=vp) for req in ('R06', 'R10'))
             continue
+        if evidence is not None:
+            evidence.extend(capture_seo(page, vp, data))
         for rule, bad in (
             ('rendered_missing_title', not data['title']),
             ('rendered_missing_description', not data['description']),
