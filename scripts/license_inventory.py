@@ -1,4 +1,5 @@
 """Inventory license evidence actually present in a development bundle."""
+import argparse
 import hashlib
 import json
 from email.parser import BytesParser
@@ -75,7 +76,10 @@ def inventory(directory):
         if _notice(path.name):
             try:
                 raw = _bounded(path, MAX_NOTICE)
-                notices.append({'path': name, 'sha256': hashlib.sha256(raw).hexdigest(), 'bytes': len(raw)})
+                if not raw.strip():
+                    issues.append({'path': name, 'reason': 'NOTICE_EMPTY'})
+                else:
+                    notices.append({'path': name, 'sha256': hashlib.sha256(raw).hexdigest(), 'bytes': len(raw)})
             except ValueError:
                 issues.append({'path': name, 'reason': 'NOTICE_TOO_LARGE'})
         if not (_npm_package(relative) or (path.name == 'METADATA' and path.parent.name.endswith('.dist-info'))):
@@ -102,17 +106,18 @@ def inventory(directory):
         package['notice_paths'] = [n['path'] for n in notices if n['path'].startswith(parent) and
                                    (len(Path(n['path'][len(parent):]).parts) == 1 or
                                     (package['kind'] == 'python' and n['path'][len(parent):].startswith('licenses/')))]
+        identity = {key: package[key] for key in ('kind', 'path', 'name', 'version', 'declared_license')}
         if not package['declared_license']:
-            issues.append({'path': package['path'], 'reason': 'DECLARATION_MISSING'})
+            issues.append({**identity, 'reason': 'DECLARATION_MISSING'})
         if not package['notice_paths']:
-            issues.append({'path': package['path'], 'reason': 'PACKAGE_NOTICE_NOT_LOCATED'})
+            issues.append({**identity, 'reason': 'PACKAGE_NOTICE_NOT_LOCATED'})
     components = {}
     for component in ('chromium', 'node'):
         prefix = f'runtime/{component}/'
         components[component] = {'present': any(p.relative_to(root).as_posix().startswith(prefix) for p in paths),
                                  'notice_paths': [n['path'] for n in notices if n['path'].startswith(prefix)]}
         if not components[component]['notice_paths']:
-            issues.append({'path': prefix, 'reason': 'COMPONENT_NOTICE_NOT_LOCATED'})
+            issues.append({'path': prefix, 'component': component, 'reason': 'COMPONENT_NOTICE_NOT_LOCATED'})
     return {'schema': 1, 'kind': 'DEVELOPMENT_LICENSE_EVIDENCE', 'packages': packages, 'notices': notices,
             'components': components, 'issues': issues, 'rights_status': 'UNASSESSED', 'release_approved': False}
 
@@ -124,3 +129,21 @@ def write_inventory(directory):
         json.dump(data, f, ensure_ascii=True, indent=2)
     return {'package_count': len(data['packages']), 'notice_count': len(data['notices']),
             'issue_count': len(data['issues']), 'rights_status': 'UNASSESSED'}
+
+
+def main(argv=None):
+    """Read-only inspection of an existing bundle, without rewriting its manifest."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--bundle', required=True)
+    args = parser.parse_args(argv)
+    try:
+        data = inventory(args.bundle)
+    except (OSError, ValueError, RecursionError):
+        print(json.dumps({'status': 'LICENSE_SCAN_FAILED', 'rights_status': 'UNASSESSED', 'release_approved': False}))
+        return 2
+    print(json.dumps(data, ensure_ascii=True, indent=2))
+    return 2 if data['issues'] else 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
