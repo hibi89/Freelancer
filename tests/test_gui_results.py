@@ -43,3 +43,26 @@ class DashboardTests(unittest.TestCase):
             self.assertEqual(dashboard.filters['page'].get(), '전체')
         finally:
             root.destroy()
+
+    @unittest.skipUnless(os.environ.get('DISPLAY') or os.name == 'nt', 'display unavailable')
+    def test_compact_dashboard_focus_reveals_table_and_details(self):
+        import tkinter as tk
+        from ax_web_inspector.gui_style import configure_style
+        root = tk.Tk()
+        root.geometry('650x190')
+        configure_style(root)
+        try:
+            dashboard = ResultDashboard(root)
+            dashboard.pack(fill='both', expand=True)
+            dashboard.set_result({'findings': ROWS})
+            root.update()
+            self.assertLess(dashboard.canvas.yview()[1] - dashboard.canvas.yview()[0], 1)
+            for widget in (dashboard.rows, dashboard.detail_body):
+                widget.event_generate('<FocusIn>')
+                root.update()
+                canvas = dashboard.canvas
+                visible = min(widget.winfo_rooty() + widget.winfo_height(), canvas.winfo_rooty() + canvas.winfo_height()) - max(widget.winfo_rooty(), canvas.winfo_rooty())
+                self.assertTrue(widget.winfo_ismapped())
+                self.assertGreaterEqual(visible, 26)
+        finally:
+            root.destroy()
