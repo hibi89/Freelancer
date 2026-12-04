@@ -375,5 +375,5 @@
 - 검증 대상 `origin/product/ax-web-inspector` SHA `e8f2482e26f92558e318d5494afda06f4bd3c506` (시작 시 remote 일치). 제품 코드 변경 없음. 상세 PASS/SKIP/NOT_RUN, artifact 경로, 출시 보류는 `STATUS.md`의 Windows run4 섹션 참조.
 - 이전 8건 지정 회귀 8/8 PASS; Windows full unittest 236 run / 229 PASS / 0 FAIL / 0 ERROR / 7 환경 조건 SKIP. compileall 및 diff check PASS. Chromium 자동탐지 SKIP 항목은 실제 동봉 Chromium 오프라인 동적 DOM 단독 검사 1/1 PASS.
 - 신규 onedir EXE 경로 `C:\Users\haein\Documents\Codex\axwi-b-20261204\run4\build\axwi-dev-windows\dist\AXWebInspector-DEV\AXWebInspector-DEV.exe`, SHA-256 `befcf9a146aa4e5e59cf923f7ac00acb39282be3f236e898ad641aea45286ea3`. 세 메뉴/보고서 PASS; DELUXE와 PREMIUM 각각 5/5 Lighthouse 지표, HTML/PDF/JSON disk hash 및 PDF 서명 일치. 실패 자동 재시도 없음. `run4` 로그/보고서는 STATUS에 적은 로컬 경로.
-- 이전 간헐 Lighthouse 오류 원인은 `UNCONFIRMED`; 이번 메뉴당 1회 성공은 root-cause 해결 증거가 아니다. 권리 상태 `UNASSESSED`; OS egress, 고객 clean PC, GUI 클릭 취소, 독립 기술·보안 및 UI/UX 검수는 NOT_RUN. 이 차단 사항을 다음 독립 검수/BE6 원인 추적으로 유지한다.
+- 이전 간헐 Lighthouse 오류 원인은 `UNCONFIRMED`; 이번 메뉴당 1회 성공은 root-cause 해결 증거가 아니다. 권리 상태 `UNASSESSED`; GitHub CI, OS egress, 고객 clean PC, GUI 클릭 취소, 독립 기술·보안 및 UI/UX 검수는 NOT_RUN. 이 차단 사항을 다음 독립 검수/BE6 원인 추적으로 유지한다.
 - RELEASE HOLD, P1 후보 0/10, P2 공식 수용 0/16, 공식 최종설계 완성률 UNASSESSED. 크몽/상용 출시 금지 유지.
