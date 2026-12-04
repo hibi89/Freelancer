@@ -8,6 +8,7 @@ from .checks.behavior import Finding, behavior, http_finding
 from .checks.seo import analyze_documents, link_findings
 from .checks.seo_rendered import analyze_rendered
 from .checks.ui import ui_findings
+from .checks.structure import graph_findings, sitemap_findings
 
 PACKAGES = {"STANDARD": {"R04", "R05"}, "DELUXE": {"R06", "R07", "R08", "R09", "R10"}, "PREMIUM": {"R04", "R05", "R06", "R07", "R08", "R09", "R10", "R12"}}
 
@@ -31,6 +32,8 @@ def summarize(package, plan, responses, observations, *, lighthouse=None):
     if package in ("DELUXE", "PREMIUM"):
         rows.extend(seo)
         rows.extend(rendered)
+        rows.extend(graph_findings(plan, edges, seo + rendered))
+        rows.extend(sitemap_findings(plan, responses))
         for obs in observations:
             rows.extend(ui_findings(obs))
         if lighthouse is None:
