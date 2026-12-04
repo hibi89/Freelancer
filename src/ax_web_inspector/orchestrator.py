@@ -12,6 +12,7 @@ from .checks.ui import ui_findings
 from .checks.performance_status import metric_coverage
 from .score_policy import LAB_TARGETS
 from .checks.structure import graph_findings, sitemap_findings
+from .link_evidence import capture_links
 
 PACKAGES = {"STANDARD": {"R04", "R05"}, "DELUXE": {"R06", "R07", "R08", "R09", "R10"}, "PREMIUM": {"R04", "R05", "R06", "R07", "R08", "R09", "R10", "R12"}}
 
@@ -52,6 +53,8 @@ def summarize(package, plan, responses, observations, *, lighthouse=None):
     # Keep all per-viewport evidence; identical rows are deduplicated only.
     rows = sorted(set(rows), key=lambda f:(order[f.severity], f.page, f.req, f.rule, f.viewport, f.outcome, f.count))
     result = {"schema_version":1, "mode":"SYNTHETIC_ONLY", "package":package, "status":"PARTIAL", "score":None, "page_count":len(plan.pages), "findings":[asdict(f) for f in rows], "edges":edges if package != "STANDARD" else [], "limitations":["LIVE_BROWSER_HOLD", "FIXTURE_STATUS_NOT_LIVE", "FULL_ACCESSIBILITY_NOT_RUN", "LIGHTHOUSE_NOT_RUN", "ENTITLEMENT_NOT_IMPLEMENTED"]}
+    if package in ("STANDARD", "PREMIUM"):
+        result["link_evidence"] = capture_links(edges, plan, responses)
     if package == "PREMIUM":
         result["improvement_plan"] = improvement_plan(result["findings"])
     return attach_score(result)
