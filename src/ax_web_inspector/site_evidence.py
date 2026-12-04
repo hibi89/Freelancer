@@ -22,7 +22,10 @@ def capture_seo(page, viewport, values):
 def clean_seo(rows, page_count, findings):
     if not isinstance(rows, list) or len(rows) > page_count * 3 * len(RULES):
         raise ValueError('SEO_EVIDENCE_INVALID')
-    observations = {(r['page'], r['viewport'], r['rule'], r['outcome'], r['count']) for r in findings if r['req'] == 'R06'}
+    observations = {}
+    for r in findings:
+        if r['req'] == 'R06':
+            observations.setdefault((r['page'], r['viewport'], r['rule']), set()).add((r['outcome'], r['count']))
     seen, clean = set(), []
     for row in rows:
         if not isinstance(row, dict) or set(row) != {'page', 'viewport', 'rule', 'value'}:
@@ -39,11 +42,15 @@ def clean_seo(rows, page_count, findings):
             raise ValueError('SEO_EVIDENCE_INVALID')
         identity = (page, vp, rule)
         bad = is_bad(value)
-        if identity in seen or (*identity, 'WARN' if bad else 'PASS', int(bad)) not in observations:
+        if identity in seen or observations.get(identity) != {('WARN' if bad else 'PASS', int(bad))}:
             raise ValueError('SEO_EVIDENCE_CONFLICT')
         seen.add(identity)
         clean.append(dict(row))
     return sorted(clean, key=lambda r: (r['page'], r['viewport'], r['rule']))
+
+
+def seo_evidence_id(row):
+    return f"seo.page.{row['page']}.{row['viewport'] or 'static'}.{row['rule']}"
 
 
 def seo_detail(row):
@@ -54,9 +61,9 @@ def seo_detail(row):
 
 def seo_html(rows):
     body = ''.join('<tr>' + ''.join('<td>' + escape(str(v), quote=True) + '</td>' for v in
-                   (r['page'], r['viewport'] or '정적 HTML', r['rule'], seo_detail(r))) + '</tr>' for r in rows)
+                   (r['page'], r['viewport'] or '정적 HTML', seo_evidence_id(r), seo_detail(r))) + '</tr>' for r in rows)
     return ('<h2>SEO 관측 수치</h2><p>정적 HTML과 렌더링 관측을 분리합니다. 제목·설명 원문이나 검색엔진 색인 여부는 기록하지 않습니다.</p>'
-            '<table><thead><tr><th>페이지 ID</th><th>관측 조건</th><th>규칙</th><th>측정값</th></tr></thead><tbody>'
+            '<table><thead><tr><th>페이지 ID</th><th>관측 조건</th><th>근거 ID</th><th>측정값</th></tr></thead><tbody>'
             + (body or '<tr><td colspan="4">측정값 미기록</td></tr>') + '</tbody></table>')
 
 
