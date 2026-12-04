@@ -22,3 +22,5 @@
 - `product/*` 브랜치 생성 **동일 작업 단위**에서 해총 `hibi89/hackathon-command-center-2026@kmong-productization`의 `docs/audits/FREELANCER_BRANCH_COMPLETION_REGISTRY_20261113.md`에 신규 상품/브랜치/최종완성률을 등록한다. 설계만 있어도 `UNASSESSED`로 즉시 등록하며, 공식 퍼센트 산정까지 기다리지 않는다.
 - 브랜치와 상품은 1:N 가능(ECHOHOME·PAWTALK처럼 한 브랜치 두 상품). 기존 원천 29종·판매 19종 및 등록완료 이력은 덮어쓰거나 중복 집계하지 않는다.
 - 이 지침은 **담당 GPT 작업 시 즉시 동기화하는 운영 규칙**이다. 별도 무인 이벤트 자동화는 교차 저장소 인증/권한/워크플로 검증 전까지 미구현이므로 무인 자동 등록 완료라고 주장하지 않는다.
+
+> **[OWNER_FRONTEND_METHOD_03_20261204]** 사용자 지정 제3 프론트엔드 방식은 [Direct Web Reference Implementation](docs/FRONTEND_METHOD_03_20261204.md). 중앙 정본 [방식 03](https://github.com/hibi89/hackathon-command-center-2026/blob/kmong-productization/docs/strategy/FRONTEND_METHOD_03_DIRECT_WEB_20261204.md), 등록 SHA e5faa30a8392879890a5cbf3c4c1e877be2ad490. 기존 1·2번 보존. 현재 AX Web Inspector 웹 UI에 적용하며 기존 BE·Tkinter·안전/승인/검증 게이트 보존.

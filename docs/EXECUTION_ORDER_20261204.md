@@ -60,3 +60,4 @@ Luna/Max 실행 및 가용성 미확인 MODEL_UNVERIFIED, 실행 NOT_RUN. 원본
 2026-12-04 KST — FE9 고배율 상태 버튼 결함 실제 재현·수정 7c9b96872e892774992e791db305cb079c529adb. 발췌 Tk 회귀 기존 1 FAIL→수정 1 PASS; 전체 GUI/Windows/EXE NOT_RUN. BE 7/8, FE 8/10, 전체 15/18 유지, 공식 UNASSESSED. 기존 문서 게이트 SUCCESS는 기능 PASS 아님. 다음 실환경 Luna 실행 요청(미실행/MODEL_UNVERIFIED), FE1/9 및 BE6 증거 수집. 상세 STATUS/HANDOFF.
 
 2026-12-04 KST — 사용자 레퍼런스 재구현 지시로 HTML/CSS/JS UI 병행 경로 개시. 실제 코드 0af152a2817e942a0041605e1be407228f346814, offline Chromium unittest 1/1 PASS, 실제 캡처. 기존 Tkinter/BE 보존. 기존 운영 집계 BE 7/8 FE 8/10 전체 15/18은 이전 경로 이력이며 새 웹 UI 진행률로 전용 금지. 새 웹 UI 및 공식 P1/P2 UNASSESSED. 실제 Python host/실행/결과/보고서/기록/Windows 연결 미완료. 다음 기존 안전 게이트 유지한 host+IPC 실제 연결. 상세 STATUS/HANDOFF 참조. RELEASE HOLD.
+2026-12-04 KST — 사용자 승인 프론트엔드 제3방식 [Direct Web Reference Implementation](FRONTEND_METHOD_03_20261204.md) 등록, 중앙 SHA e5faa30a8392879890a5cbf3c4c1e877be2ad490. 코드 변경 없음; 웹 UI BE 연결/검증은 이전 단계대로 진행. 기존 방식·공식 완성률·출시 HOLD 유지.
