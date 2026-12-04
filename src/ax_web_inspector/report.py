@@ -14,6 +14,7 @@ from .orchestrator_priority import improvement_plan
 from .orchestrator_score import attach_score
 from .checks.performance_report import clean_imported_evidence, clean_lab_runs
 from .checks.performance_status import metric_coverage
+from .checks.lab_findings import reconcile_lab_findings
 from .score_policy import LAB_TARGETS
 from .report_evidence import clean_evidence
 from .report_context import clean_context, context_html
@@ -118,6 +119,8 @@ def validate_result(result):
         clean_result['imported_lighthouse']=clean_imported_evidence(result['imported_lighthouse'],count)
     if mode in ('SCOPED_BROWSER_PARTIAL', 'SYNTHETIC_BROWSER_FIXTURE') and result['package'] in ('DELUXE', 'PREMIUM'):
         clean_result['lighthouse_runs'] = clean_lab_runs(result.get('lighthouse_runs'), count)
+        clean = reconcile_lab_findings(clean, clean_result['lighthouse_runs'])
+        clean_result['findings'] = clean
     elif 'lighthouse_runs' in result:
         raise ScopeError('LIGHTHOUSE_PACKAGE_DENIED')
     if result['package'] == 'PREMIUM':
@@ -178,6 +181,7 @@ def render_html(result):
             else:
                 performance += ('<p>정책 차단 '+e(run['blocked_requests'])+' · 자원 연결 오류 '
                                 +e(run['network_errors'])+' · 자원 HTTP 오류 '+e(run['http_errors'])+'</p>'
+                                + ('<p>자원 제한 있음: 아래 접근성 값은 원시 측정 상태이며 최종 판정은 검사 결과 표를 확인하십시오.</p>' if any(run[k] for k in ('blocked_requests','network_errors','http_errors')) else '')
                                 +_lighthouse_html(run['evidence'], e))
     priorities=''
     if 'improvement_plan' in r:
