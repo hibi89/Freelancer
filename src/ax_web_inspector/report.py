@@ -13,6 +13,7 @@ from .orchestrator_profile import require_package
 from .orchestrator_priority import improvement_plan
 from .checks.performance_report import clean_imported_evidence, clean_lab_runs
 from .report_evidence import clean_evidence
+from .report_context import clean_context, context_html
 from .report_layout import render_layout
 
 OUTCOMES = {'PASS','FAIL','WARN','NOT_RUN','ERROR'}
@@ -71,6 +72,8 @@ def validate_result(result):
     if 'http_evidence' in result:
         if mode=='SYNTHETIC_ONLY': raise ScopeError('EVIDENCE_MODE_DENIED')
         clean_result['http_evidence']=clean_evidence(result['http_evidence'],count,clean_result['coverage']['received'])
+    if 'scan_context' in result:
+        clean_result['scan_context'] = clean_context(result['scan_context'], count, mode)
     if 'imported_lighthouse' in result:
         if mode!='SCOPED_HTTP_PARTIAL' or result['package'] not in ('DELUXE','PREMIUM'):
             raise ScopeError('LIGHTHOUSE_PACKAGE_DENIED')
@@ -106,6 +109,8 @@ def render_html(result):
         provenance='<p>실행 근거 메타데이터 미제공 (이전 형식).</p>'
     if any(f['rule'].startswith('approved_resource_') for f in r['findings']):
         provenance += '<p>approved_resource_N은 승인 자원 입력 순서(0부터)입니다. GET/HEAD 관측 및 HTTP 상태, 정책 차단, 연결 실패를 구분하며 원문 주소는 저장하지 않습니다. 반복 렌더링이나 캐시 응답 재사용은 별도 네트워크 전송 횟수를 뜻하지 않습니다.</p>'
+    if 'scan_context' in r:
+        provenance += context_html(r['scan_context'])
     performance=''
     if 'imported_lighthouse' in r:
         performance='<h2>Lighthouse 가져온 자료 — 출처 미검증</h2><p>종합 점수와 개선 우선순위 산정에서 제외했습니다.</p>'+_lighthouse_html(r['imported_lighthouse'], e)

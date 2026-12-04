@@ -3,6 +3,7 @@ from .scope import ScanPlan, ScopeError, ScopedTransport
 from .orchestrator import PACKAGES, summarize
 from .orchestrator_profile import require_package, allowed_packages
 from .report_evidence import start_evidence, record_response, utc_now
+from .report_context import capture_context
 from .checks.behavior_resources import inspect_resources
 from .orchestrator_priority import improvement_plan
 
@@ -22,6 +23,7 @@ def inspect_http(package, plan, *, cancelled=lambda: False, lighthouse_path=None
             raise ScopeError('LIGHTHOUSE_FILE_UNREADABLE') from None
     transport = ScopedTransport(plan, cancelled=cancelled)
     evidence = start_evidence(plan)
+    context = capture_context(plan, "SCOPED_HTTP_PARTIAL")
     responses = {}
     failures = []
     for index, url in enumerate(plan.pages):
@@ -48,6 +50,7 @@ def inspect_http(package, plan, *, cancelled=lambda: False, lighthouse_path=None
                   coverage={'requested':len(plan.pages),'received':len(responses),'cancelled':bool(cancelled()),'failures':failures})
     evidence['finished_at']=utc_now()
     result['http_evidence']=evidence
+    result['scan_context']=context
     if imported is not None:
         result['imported_lighthouse']=imported
     # The report deliberately contains page indices, not raw URLs or bodies.
@@ -62,6 +65,7 @@ def inspect_browser(package, plan, *, executable_path=None, cancelled=lambda: Fa
     from .checks.performance_runner import unmeasured
 
     evidence = start_evidence(plan)
+    context = capture_context(plan, "SCOPED_BROWSER_PARTIAL")
     transport = ScopedTransport(plan, cancelled=cancelled)
     performance = package in ('DELUXE', 'PREMIUM')
     observations, responses, failures, audits = run_browser(
@@ -80,6 +84,7 @@ def inspect_browser(package, plan, *, executable_path=None, cancelled=lambda: Fa
                                'ENTITLEMENT_NOT_IMPLEMENTED'])
     evidence['finished_at'] = utc_now()
     result['http_evidence'] = evidence
+    result['scan_context'] = context
     if performance:
         result['lighthouse_runs'] = audits
     return result
