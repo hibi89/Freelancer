@@ -1,6 +1,5 @@
 """Bounded DOM candidate references, without site-provided selector text."""
 from html import escape
-import math
 
 RULES = {
     'overlapping_control_candidates': ('R07', 'overlapping_controls', 'control', 'overlapping_indices'),
@@ -26,7 +25,7 @@ def clean_elements(rule, items):
             raise ValueError('UI_EVIDENCE_INVALID')
         if contrast:
             ratio, threshold = item['ratio'], item['threshold']
-            if type(ratio) not in (int, float) or type(threshold) not in (int, float) or threshold not in (3, 4.5) or not math.isfinite(ratio) or not 1 <= ratio < threshold:
+            if type(ratio) not in (int, float) or type(threshold) not in (int, float) or threshold not in (3, 4.5) or not 1 <= ratio < threshold:
                 raise ValueError('UI_EVIDENCE_INVALID')
         seen.add(index)
         result.append(dict(item))
@@ -90,8 +89,10 @@ def element_detail(row):
 
 
 def ui_evidence_html(rows):
+    # Keep each row short enough for normal A4 pagination.
+    chunks = ({**r, 'elements': r['elements'][i:i+8]} for r in rows for i in range(0, len(r['elements']), 8))
     body = ''.join('<tr>' + ''.join('<td>' + escape(str(v), quote=True) + '</td>' for v in
-                   (r['page'], r['viewport'], r['rule'], element_detail(r))) + '</tr>' for r in rows)
+                   (r['page'], r['viewport'], r['rule'], element_detail(r))) + '</tr>' for r in chunks)
     return ('<h2>UI·접근성 요소별 후보 근거</h2><p>동일 페이지와 화면 크기에서 개발자 도구의 document.querySelectorAll(고정 검색 조건)[순번]으로 확인하십시오. DOM 변경 시 순번은 달라질 수 있습니다. 원문 요소 속성·본문은 기록하지 않으며 전문가 접근성 판정이 아닙니다.</p>'
             '<table><thead><tr><th>페이지 ID</th><th>화면</th><th>규칙</th><th>요소 재현 정보</th></tr></thead><tbody>'
             + (body or '<tr><td colspan="4">개별 근거 미기록 또는 후보 없음</td></tr>') + '</tbody></table>')
