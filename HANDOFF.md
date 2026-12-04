@@ -104,3 +104,11 @@
 8. NOT_RUN · 비Windows 플랫폼 가드, 제3자 실사이트, OS 수준 전 경로 격리, Windows 10/11 클린 설치·EXE, 전체 GitHub CI, 독립 기술·UX·라이선스 검수.
 9. 공식률 UNASSESSED, P1 0/10 완료 후보·P2 0/16 정식 수용, C1~C3 UNASSESSED, RELEASE HOLD. 고객 권리와 배포 적합성은 후속 수용 범위다.
 10. 복구 기준은 시작 HEAD다. 기존 CLI 정적 경로와 GUI `SCOPED_HTTP_PARTIAL`을 사용할 수 있다. 재진단 시 현재 URL과 자원 범위를 확인한 뒤 승인한다.
+\n## 2026-12-04 KST — Windows 개발 빌드 및 자체 회귀
+
+- 기준 HEAD `848456f221c5f4ae85e03bce757e28d0e40a0d1d`, 오류 처리 코드 `5eed27f0bb257f5b5aebaf1625b3d7450b0e5838`. 안전한 ScopeError 코드만 GUI 작업 결과에 표시하며 임의 오류 메시지는 가린다. RELEASE HOLD.
+- Windows 11, Python 3.11.9, Playwright 1.64.0, Chromium 156.0.8078.4, Node 24.22.3, Lighthouse 13.7.0, PyInstaller 6.22.3. STANDARD/DELUXE/PREMIUM onedir 개발 EXE 생성 및 각 합성 Chromium 검사·HTML/PDF/JSON·해시 PASS. PREMIUM은 별도 개발 빌드에서 3개 메뉴 실행 PASS, STANDARD/DELUXE의 PREMIUM 접근 거부 PASS. 로컬 기존 Chromium 사용.
+- EXE SHA-256 STANDARD `9caeea9311651731b8f4d6bb6f9248270cd5a09579450f1c10faaf93d4551bff`, DELUXE `dac6ed9e6addf1dec00715e9f2248cc5e30eeff3d6a20d5d5b118e339583bf4f`, PREMIUM `0f56e3d348c5ae36be5ba5d95df1cf4d7989327f9e0d97bb57ce508612c9b795`. EXE는 브라우저·Node·Lighthouse를 포함한 완전 독립 배포물은 아니다.
+- 자체 전체 회귀 최초 73건 중 71 PASS/1 FAIL/1 NOT_RUN. Lighthouse 지표 미수신 `LIGHTHOUSE_METRICS_UNAVAILABLE`. 단독 재검사 PASS, 빌드 종료 후 전체 재검사 72 PASS/0 FAIL/1 NOT_RUN, 179.310초. 최초 실패 원인은 미확정. 네트워크 경계·취소·패키지 제한·로컬 Lighthouse→보고서 검사는 소스 기반 테스트에서 수행. `compileall`, `git diff --check` PASS.
+- 확인된 라이선스 메타데이터는 Playwright·Lighthouse Apache-2.0, PyInstaller GPLv2 이상 및 배포 예외, pyee MIT, greenlet MIT 및 PSF-2.0. Lighthouse 최상위 설치 패키지 64종의 라이선스 필드 확인. Chromium, Node, 모든 하위 의존성·폰트의 재배포 조건 및 완전한 LICENSE/NOTICE 인벤토리는 NOT_RUN. C1~C3 UNASSESSED.
+- 미완료: 전체 백엔드·통합 완성, OS 수준 전체 egress 격리, 브라우저 EXE→Lighthouse→보고서 전 경로, Windows 10/11 깨끗한 환경 설치, 전체 CI, 승인된 실사이트, 독립 코드·보안·UX·권리 검수. 이들은 NOT_RUN 또는 부분 구현. SWU 완료 후보 0/10, 정식 REQ 수용 0/16, P1·P2 공식 가중률 UNASSESSED. 재실행 전 대상 범위 재승인. 복구 기준 `848456f221c5f4ae85e03bce757e28d0e40a0d1d`.
