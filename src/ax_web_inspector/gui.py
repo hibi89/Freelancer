@@ -17,6 +17,7 @@ from .report import export_report
 from .scope import ScanPlan, ScopeError
 from .static_scan import inspect_browser, inspect_http
 from .orchestrator_profile import allowed_packages, require_package
+from .gui_actions import HELP, report_folder, open_report_folder
 
 
 def preflight():
@@ -95,10 +96,14 @@ def _run_worker(events, cancelled, package, output, plan, mode, progress=lambda 
 class InspectorApp:
     def __init__(self, root):
         import tkinter as tk
-        from tkinter import ttk, filedialog
+        from tkinter import ttk, filedialog, messagebox
         from .gui_results import ResultDashboard
         self.root=root
         self.filedialog=filedialog
+        self.messagebox=messagebox
+        self.report_parent=None
+        self.saved_folder=None
+        self.saved_status=None
         self.events=queue.Queue()
         self.progress_events=queue.Queue()
         self.started=None
@@ -140,6 +145,8 @@ class InspectorApp:
         line=ttk.Frame(panel);line.pack(fill='x')
         self.start_button=ttk.Button(line,text='개발 진단 실행',command=self.start);self.start_button.pack(side='left')
         self.cancel_button=ttk.Button(line,text='취소 요청',command=self.cancel,state='disabled');self.cancel_button.pack(side='left',padx=8)
+        self.open_button=ttk.Button(line,text='보고서 폴더 열기',command=self.open_saved,state='disabled');self.open_button.pack(side='left',padx=4)
+        ttk.Button(line,text='도움말',command=self.show_help).pack(side='right')
         self.status=tk.StringVar(value='준비')
         ttk.Label(panel,textvariable=self.status).pack(anchor='w',pady=10)
         self.progress_text=tk.StringVar(value='실행 전')
@@ -165,8 +172,22 @@ class InspectorApp:
         path=self.filedialog.askdirectory()
         if path:self.output.set(path)
 
+    def show_help(self):
+        self.messagebox.showinfo("AX Web Inspector 도움말", HELP, parent=self.root)
+
+    def open_saved(self):
+        folder=report_folder(self.saved_folder,self.report_parent,self.saved_status)
+        if folder is None:
+            self.open_button.config(state="disabled")
+            self.messagebox.showerror("보고서", "저장된 보고서 폴더를 확인할 수 없습니다.", parent=self.root)
+            return
+        try:
+            open_report_folder(folder)
+        except OSError:
+            self.messagebox.showerror("보고서", "파일 관리자를 열 수 없습니다.", parent=self.root)
+
     def start(self):
-        if self.worker and self.worker.is_alive():return
+        if self.worker is not None:return
         package,output=self.package.get(),self.output.get()
         if not output or not Path(output).is_dir():
             self.status.set('저장 폴더를 선택하십시오');return
@@ -186,6 +207,10 @@ class InspectorApp:
         if plan is not None:
             self.approved.set(False);self.terms_checked.set(False)
         self.cancelled.clear()
+        self.report_parent=Path(output).resolve()
+        self.saved_folder=None
+        self.saved_status=None
+        self.open_button.config(state="disabled")
         self.dashboard.set_result(None)
         self.started=time.monotonic()
         self.stage='준비'
@@ -217,6 +242,9 @@ class InspectorApp:
             self.root.destroy();return
         result=message['result']
         self.dashboard.set_result(result)
+        self.saved_status=message["status"]
+        self.saved_folder=report_folder(message["folder"],self.report_parent,self.saved_status)
+        self.open_button.config(state="normal" if self.saved_folder else "disabled")
         self.progress_text.set(f'실행 종료 · 경과 {elapsed}초')
         self.started=None
         self.status.set(message['status']+(' | '+message['folder'] if message['folder'] else ''))

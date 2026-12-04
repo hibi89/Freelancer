@@ -143,3 +143,9 @@
 - 기준 HEAD `da1f1c437b0da3ebfe7287856f020dd897413be4`, 중앙 `ff2f1072cac859e1fbc74c11eb772be2d46ba7b4`. UI_EXTRA_SCRIPT→fixture/scoped Chromium observation→ui_findings→GUI/보고서/PREMIUM 개선 안내 연결. 화면 조작 요소 겹침·잘림 및 단색 배경 글자 대비 후보 탐지. 각각 DOM 최대 200개 표본, 복잡한 배경/미관측/상한 초과 NOT_RUN, 원문 텍스트/selector 미저장. 기존 R07/R08 규칙 보존, 별도 네트워크 요청 없음, 전체 WCAG/가려짐/개별 요소 위치 검증 아님. 표본 PASS를 전체 적합성으로 간주하지 않도록 보고서 제한 명시.
 - 실제 Linux Chromium 오프라인 합성 DOM 신규 2/2 PASS(겹침·잘림·저대비·복잡 배경 및 정상 표본, 비정상 입력), 신규 모듈/테스트 compileall PASS. 로컬 blob ui_extra.py 18e8157badb7879d00cc27b5b225156b37c6c795, test_ui_extra.py 6a9c1a1eb1e800fca70f72ec516778b509b53d68. 변경 호출자·전체 repo/Windows 통합/독립 검수 NOT_RUN.
 - P1 부분 10/10·완료 후보 0/10, P2 0/16, 공식 UNASSESSED. SWU-01/02/06/10 및 R13/R14 잔여 차단 유지, 다음 READY GUI 필수 사용자 동선 및 R13 근거 계약. R12 점수 가중치 미승인. Codex 사용 없음, RELEASE HOLD, 비용/권한/운영 변경 없음. 복구 기준 이전 HEAD.
+
+## 2026-12-04 KST — SWU-09/R14 보고서 열기·도움말 사용자 동선
+
+- 기준 HEAD `45870fcfd0e4be27c7831ad5d8e005da48cb4d95`, 중앙 기준 `ff2f1072cac859e1fbc74c11eb772be2d46ba7b4`. GUI worker 종료→보고서 저장 상태·manifest·출력 폴더·필수 파일 확인→사용자 명시 클릭으로 OS 파일 관리자 열기. 실패/취소/파일 누락/외부 폴더는 열기 비활성. 승인 당시 출력 경로 보존, 중복 worker 시작 차단, 사용 절차/부분 검사 한계 도움말 연결. manifest 형식·파일 존재 검사이며 파일 내용 해시 재검증은 아님. 자동 열기·외부 웹 접속·쉘 명령 없음.
+- Linux Python 3.13/Xvfb 실제 Tk 신규 3/3 및 기존 대시보드·진행 4/4 PASS, compileall PASS. 기존 미변경 진단·보고서 백엔드와 파일 관리자 호출은 통제 대역, 실제 Windows 파일 관리자/전체 repo/EXE/독립 UX NOT_RUN. 로컬 정확 blob gui.py 45022952dd741ba43d22e79020badf90c0ad0177, gui_actions.py 21e1bc5a75bfad22c9668b92f087b57971ceaf93, test_gui_actions.py 3a8cc4b5fc0ddac1ec073f592935089abb915df0.
+- P1 부분 구현 10/10, 완료 후보 0/10, P2 0/16, 공식률 UNASSESSED. GUI 작은 화면·런타임 사전점검 표시·실제 페이지별 진행과 최종 디자인, R13 근거 계약, 안전/런타임·클린 설치/권리 차단 및 R12 가중치 승인 잔존. Codex 사용 없음, RELEASE HOLD, 기존 가격/범위/비용/권한/운영 변경 없음. 복구 기준 이전 HEAD.
