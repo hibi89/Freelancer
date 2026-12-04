@@ -1,0 +1,103 @@
+"""Build isolated dev artifacts; no downloads, permissions, or sale approval."""
+import argparse
+import hashlib
+import importlib.metadata
+import json
+import os
+from pathlib import Path
+import platform
+import subprocess
+import sys
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def runtime_inventory():
+    versions = {}
+    for name in ('playwright', 'pyinstaller'):
+        try:
+            versions[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            versions[name] = None
+    return {'python': platform.python_version(), 'platform': platform.system(),
+            'dependencies': versions, 'release_approved': False}
+
+
+def _new_destination(parent, name):
+    path = Path(parent).resolve(strict=True)
+    if not path.is_dir():
+        raise ValueError('OUTPUT_PARENT_INVALID')
+    dest = path / name
+    # Exclusive directory prevents overwrite of existing artifacts.
+    dest.mkdir(exist_ok=False)
+    return dest
+
+
+def source_archive(parent):
+    dest = _new_destination(parent, 'axwi-dev-source')
+    path = dest / 'ax-web-inspector-dev.pyz'
+    sources = sorted((ROOT / 'src' / 'ax_web_inspector').rglob('*.py'))
+    if not sources:
+        raise ValueError('SOURCE_MISSING')
+    with zipfile.ZipFile(path, 'x', compression=zipfile.ZIP_DEFLATED) as archive:
+        directories = {p.parent.relative_to(ROOT / 'src').as_posix() + '/' for p in sources}
+        for directory in sorted(directories):
+            archive.writestr(directory, b'')
+        for source in sources:
+            archive.write(source, source.relative_to(ROOT / 'src').as_posix())
+        archive.write(ROOT / 'packaging' / 'launcher.py', '__main__.py')
+    manifest = {'kind': 'DEVELOPMENT_SOURCE_ARCHIVE', 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+                'runtime': runtime_inventory(), 'requires_installed_python_and_browser': True,
+                'release_approved': False}
+    (dest / 'manifest.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
+    return path
+
+
+def windows_build(parent):
+    if os.name != 'nt' or platform.machine().lower() not in ('amd64', 'x86_64'):
+        raise ValueError('WINDOWS_X64_REQUIRED')
+    inventory = runtime_inventory()
+    if not all(inventory['dependencies'].values()):
+        raise ValueError('APPROVED_LOCAL_DEPENDENCIES_REQUIRED')
+    dest = _new_destination(parent, 'axwi-dev-windows')
+    command = [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--onedir', '--console',
+               '--name', 'AXWebInspector-DEV', '--paths', str(ROOT/'src'),
+               '--collect-all', 'playwright', '--distpath', str(dest/'dist'),
+               '--workpath', str(dest/'work'), '--specpath', str(dest),
+               str(ROOT/'packaging'/'launcher.py')]
+    try:
+        subprocess.run(command, cwd=str(ROOT), check=True, timeout=600)
+        exe = dest/'dist'/'AXWebInspector-DEV'/'AXWebInspector-DEV.exe'
+        if not exe.is_file() or exe.stat().st_size < 2:
+            raise ValueError('EXE_MISSING')
+        with exe.open('rb') as f:
+            if f.read(2) != b'MZ':
+                raise ValueError('EXE_INVALID')
+        # This is a build candidate, not clean-machine or licensing proof.
+        manifest = {'kind':'DEVELOPMENT_WINDOWS_BUILD', 'runtime':inventory,
+                    'exe_sha256':hashlib.sha256(exe.read_bytes()).hexdigest(),
+                    'release_approved':False,'clean_install_verified':False}
+    except (OSError, ValueError, subprocess.SubprocessError):
+        (dest/'manifest.json').write_text(json.dumps({'status':'BUILD_FAILED','release_approved':False}),encoding='utf-8')
+        raise
+    (dest/'manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
+    return exe
+
+
+def main(argv=None):
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('mode',choices=['inventory','source','windows'])
+    parser.add_argument('--output')
+    args=parser.parse_args(argv)
+    try:
+        if args.mode=='inventory':
+            print(json.dumps(runtime_inventory(),indent=2));return 0
+        if not args.output:parser.error('--output required')
+        path=source_archive(args.output) if args.mode=='source' else windows_build(args.output)
+        print(json.dumps({'artifact':str(path),'release_approved':False}));return 0
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        print(json.dumps({'status':'BUILD_FAILED','reason':type(exc).__name__,'release_approved':False}));return 2
+
+if __name__=='__main__':
+    raise SystemExit(main())
