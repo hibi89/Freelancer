@@ -25,6 +25,18 @@ class LayoutTests(unittest.TestCase):
         self.assertIn('&lt;unsafe&gt;', html)
         self.assertIn("default-src 'none'", html)
 
+    def test_score_headline_respects_package_and_evidence(self):
+        r = sample()
+        r.update(mode='SCOPED_BROWSER_PARTIAL', score_readiness=dict(status='MEASURED_CANDIDATE', score=87.5))
+        self.assertIn('87.50 / 100', render_layout(r, '부분 진단'))
+        for package in ('STANDARD', 'DELUXE'):
+            markup = render_layout(dict(r, package=package), '부분 진단')
+            self.assertIn('PREMIUM 전용', markup)
+            self.assertNotIn('87.50 / 100', markup)
+        for variant in (dict(r, mode='SYNTHETIC_ONLY'), dict(r, score_readiness=dict(status='INCOMPLETE', score=87.5)),
+                        dict(r, score_readiness=dict(status='MEASURED_CANDIDATE', score=float('nan')))):
+            self.assertIn('종합 점수: INCOMPLETE', render_layout(variant, '부분 진단'))
+
     @unittest.skipUnless(os.environ.get('AX_CHROMIUM') or shutil.which('chromium'), 'Chromium unavailable')
     def test_actual_offline_print(self):
         from playwright.sync_api import sync_playwright
@@ -44,6 +56,12 @@ class LayoutTests(unittest.TestCase):
                 page.set_content(markup, wait_until='load')
                 self.assertEqual(page.locator('.findings tbody tr').count(), 80)
                 self.assertEqual(page.locator('.metric').count(), 5)
+                for width in (1280, 390):
+                    page.set_viewport_size({'width': width, 'height': 780})
+                    self.assertTrue(page.locator('.metric').last.is_visible())
+                    self.assertLessEqual(page.locator('table.findings').bounding_box()['width'], width)
+                    self.assertEqual(page.locator('script').count(), 0)
+                page.set_viewport_size({'width': 1280, 'height': 780})
                 target = Path(directory) / 'report.pdf'
                 page.pdf(path=str(target), format='A4', print_background=True, prefer_css_page_size=True)
                 self.assertTrue(target.read_bytes().startswith(b'%PDF-'))
