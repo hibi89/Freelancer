@@ -13,6 +13,8 @@ from .orchestrator_profile import require_package
 from .orchestrator_priority import improvement_plan
 from .orchestrator_score import attach_score
 from .checks.performance_report import clean_imported_evidence, clean_lab_runs
+from .checks.performance_status import metric_coverage
+from .score_policy import LAB_TARGETS
 from .report_evidence import clean_evidence
 from .report_context import clean_context, context_html
 from .report_layout import render_layout
@@ -132,7 +134,10 @@ def render_html(result):
                        '승인된 응답을 재사용한 모바일 시뮬레이션입니다. 원본 네트워크 지연과 실사용자 지표는 측정 범위 밖입니다.')
         performance = '<h2>Lighthouse 로컬 실험실 측정</h2><p>'+e(description)+'</p>'
         for run in r['lighthouse_runs']:
-            performance += '<h3>페이지 '+e(run['page'])+' · '+e(run['status'])+'</h3>'
+            measured = metric_coverage(run)
+            complete = len(measured) == len(LAB_TARGETS) and not any(run[k] for k in ('blocked_requests','network_errors','http_errors'))
+            label = 'FULL_METRICS' if complete else 'PARTIAL_METRICS' if measured else run['status']
+            performance += '<h3>페이지 '+e(run['page'])+' · '+e(label)+'</h3><p>성능 지표 측정 '+e(len(measured))+' / '+e(len(LAB_TARGETS))+' · 미측정: '+e(', '.join(key for key in LAB_TARGETS if key not in measured) or '없음')+' · 측정 완료는 성능 품질 통과를 뜻하지 않습니다.</p>'
             if run['evidence'] is None:
                 performance += '<p>'+e(run['reason'])+'</p>'
             else:
