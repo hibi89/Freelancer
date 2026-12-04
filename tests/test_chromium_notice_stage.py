@@ -21,6 +21,13 @@ class ChromiumNoticeTests(unittest.TestCase):
             p = patch.object(stage, name, value)
             p.start(); self.addCleanup(p.stop)
 
+    def test_validate_only_does_not_write_source(self):
+        self.assertFalse(stage.stage_chromium_notice(self.root, self.source, validate_only=True)['copied'])
+        self.assertFalse((self.root / 'LICENSE').exists())
+        (self.source / 'chromium.LICENSE').write_bytes(b'changed')
+        with self.assertRaisesRegex(ValueError, 'HASH_MISMATCH'):
+            stage.stage_chromium_notice(self.root, self.source, validate_only=True)
+
     def test_stage_and_repeat(self):
         self.assertTrue(stage.stage_chromium_notice(self.root, self.source)['copied'])
         self.assertFalse(stage.stage_chromium_notice(self.root, self.source)['copied'])
