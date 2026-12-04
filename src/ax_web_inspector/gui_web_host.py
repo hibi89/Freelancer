@@ -5,6 +5,7 @@ from pathlib import Path
 import queue
 import re
 import threading
+import time
 
 from .gui import _run_worker, preflight
 from .gui_actions import report_folder, open_report_folder, status_text
@@ -36,6 +37,9 @@ class Session:
         if not self.output.is_dir():
             raise ScopeError('OUTPUT_PARENT_INVALID')
         self.events = queue.Queue()
+        self.progress = queue.Queue()
+        self.stage = '준비'
+        self.started = None
         self.cancelled = threading.Event()
         self.worker = None
         self.folder = None
@@ -44,6 +48,11 @@ class Session:
         self.count = 0
 
     def poll(self):
+        while True:
+            try:
+                self.stage = self.progress.get_nowait()
+            except queue.Empty:
+                break
         if self.worker is not None:
             try:
                 message = self.events.get_nowait()
@@ -56,12 +65,12 @@ class Session:
             result = message['result']
             if result is not None:
                 self.count += 1
-                counts = Counter(row['status'] for row in result['findings'])
-                self.summary = {'package': result['package'], 'mode': result['mode'], 'page_count': result['page_count'], 'counts': dict(counts)}
+                counts = Counter(row['outcome'] for row in result['findings'])
+                self.summary = {'package': result['package'], 'mode': result['mode'], 'page_count': result['page_count'], 'counts': dict(counts), 'findings': result['findings'][:100], 'total_findings': len(result['findings'])}
         return self.snapshot()
 
     def snapshot(self):
-        return {'busy': self.worker is not None, 'status': self.status, 'message': '취소 처리 중' if self.worker and self.cancelled.is_set() else '진단 및 보고서 생성 중' if self.worker else '실행 대기' if self.status == 'IDLE' else status_text(self.status, bool(self.folder)), 'summary': self.summary, 'count': self.count, 'report_ready': self.folder is not None}
+        return {'busy': self.worker is not None, 'status': self.status, 'stage': self.stage if self.worker else '', 'elapsed': int(time.monotonic() - self.started) if self.worker and self.started is not None else 0, 'message': '취소 처리 중' if self.worker and self.cancelled.is_set() else '진단 및 보고서 생성 중' if self.worker else '실행 대기' if self.status == 'IDLE' else status_text(self.status, bool(self.folder)), 'summary': self.summary, 'count': self.count, 'report_ready': self.folder is not None}
 
     def command(self, action, data=None):
         if action == 'state' and data is None:
@@ -86,7 +95,10 @@ class Session:
         self.folder = None
         self.summary = None
         self.status = 'RUNNING'
-        self.worker = threading.Thread(target=_run_worker, args=(self.events, self.cancelled, package, self.output, plan, mode), daemon=False)
+        self.stage = '준비'
+        self.started = time.monotonic()
+        self.progress = queue.Queue()
+        self.worker = threading.Thread(target=_run_worker, args=(self.events, self.cancelled, package, self.output, plan, mode, self.progress.put), daemon=False)
         try:
             self.worker.start()
         except (RuntimeError, OSError):
@@ -121,7 +133,7 @@ def main(argv=None):
     parser.add_argument('--output', required=True, help='Existing local output folder')
     args = parser.parse_args(argv)
     session = Session(args.output)
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import Error, sync_playwright
     try:
         html = (Path(__file__).parent / 'gui_web' / 'index.html').read_text(encoding='utf-8')
         with sync_playwright() as pw:
@@ -134,7 +146,12 @@ def main(argv=None):
                 attach(page, session)
                 page.set_content(html, wait_until='load')
                 while not page.is_closed() and browser.is_connected():
-                    page.wait_for_timeout(100)
+                    try:
+                        page.wait_for_timeout(100)
+                    except Error:
+                        if not page.is_closed() and browser.is_connected():
+                            raise
+                        break
             finally:
                 session.close()
                 browser.close()
