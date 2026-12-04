@@ -112,3 +112,22 @@ class BackendIntegrationTests(unittest.TestCase):
                     for filename, digest in manifest['files'].items():
                         self.assertEqual(hashlib.sha256((folder / filename).read_bytes()).hexdigest(), digest)
                     self.assertEqual(validate_result(json.loads((folder / 'result.json').read_text(encoding='utf8'))), validate_result(self.result(package)))
+
+    @unittest.skipUnless(os.environ.get('AX_CHROMIUM'), 'explicit local Chromium required')
+    def test_actual_offline_dom_to_report_all_packages(self):
+        from ax_web_inspector.browser import FixtureResource
+        from ax_web_inspector.orchestrator import inspect_fixture
+        plan = ScanPlan('https://fixture.test/', True, True)
+        fixture = FixtureResource(b'<html><head><title>fixture</title></head><body><h1>one</h1><div style="width:1000px">large</div><button></button><script>throw new Error("fixture")</script></body></html>')
+        for package in PACKAGES:
+            with self.subTest(package=package), tempfile.TemporaryDirectory() as directory:
+                result = validate_result(inspect_fixture(package, plan, {plan.start: fixture}, executable_path=os.environ['AX_CHROMIUM']))
+                self.assertEqual(len(result['findings']), len(result['check_trace']))
+                if package in ('STANDARD', 'PREMIUM'):
+                    self.assertTrue(any(r['rule'] == 'javascript_exception' and r['outcome'] == 'WARN' for r in result['findings']))
+                if package in ('DELUXE', 'PREMIUM'):
+                    self.assertTrue(any(r['rule'] == 'horizontal_overflow' and r['outcome'] == 'WARN' for r in result['findings']))
+                folder, manifest = export_report(result, directory, executable_path=os.environ['AX_CHROMIUM'])
+                self.assertEqual(manifest['status'], 'PARTIAL_SYNTHETIC_REPORT_SAVED')
+                self.assertEqual((folder / 'report.pdf').read_bytes()[:5], b'%PDF-')
+                self.assertTrue(all(hashlib.sha256((folder / n).read_bytes()).hexdigest() == digest for n, digest in manifest['files'].items()))
