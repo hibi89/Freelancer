@@ -165,3 +165,9 @@
 - 기준 HEAD `69fa95bc1326f1082b50aac1055395e7bf97ca48`, 중앙 정책 `ff2f1072cac859e1fbc74c11eb772be2d46ba7b4`. 기존 GUI worker 및 CLI preflight가 실제 Chromium 실행 파일 존재 여부를 확인한다. 명시 AX_CHROMIUM 우선, frozen 동봉 Chromium 다음, 시스템 chromium 또는 Playwright 드라이버 설치 경로 확인. 기존에 누락 경로를 None으로 반환해 HTTP 요청 이후 PDF 단계에서 발견하던 문제를 사전 거부로 변경. GUI에 안전한 오류별 해결 안내 표시. 자동 설치/다운로드/외부 요청 없음. Lighthouse 전체 사전점검 및 실제 브라우저 기동 적합성·권리 검수는 별도 잔존.
 - Linux Python 3.13.5/Xvfb, 신규 3/3 및 기존 GUI 국소 7/7 PASS, compileall PASS. 실제 Tk와 통제 백엔드/드라이버 대역, 기존 scope 발췌 기반. 전체 repo/Windows EXE/클린 설치/독립 검수 NOT_RUN. 로컬 정확 blob gui.py 6163826c729ab2c80421c8bff40a672059a0e995, gui_runtime.py f6c70755c9617644d913381fb440d05572c2eb05, test_gui_runtime.py d662f4938a1aeafab8154d0e9a24b6c587f24593.
 - P1 부분 10/10, 완료 후보 0/10, P2 정식 수용 0/16, 공식률 UNASSESSED. 안전/EXE Lighthouse/권리/클린 설치 차단 유지. Codex 사용 없음. RELEASE HOLD, 비용/권한/운영 변경 없음. 복구 기준 이전 HEAD. 다음: GUI 작은 화면과 스타일, 페이지별 진단 진행, 통합 실행·권리 검토 및 R12 가중치 결정.
+
+## 2026-12-04 KST — SWU-09/R14 작은 화면용 GUI 개선
+
+- 기준 HEAD `f37a63e3a745c659f043728a74a42b80a2c43076`, 중앙 정책 `ff2f1072cac859e1fbc74c11eb772be2d46ba7b4`. 실제 Tk 진단 설정/결과 탭, 설정 세로 스크롤과 키보드 포커스 위치 자동 노출, 실행 버튼/상태 공통 배치, 시작 시 결과 탭 전환, 기본 색상·행 높이·타이포그래피 정리. 기존 승인·권한·진단 기능 유지, 외부 폰트/이미지/의존성 추가 없음.
+- Linux Python 3.13.5/Xvfb 신규 작은 화면 720x500 테스트 1/1 PASS, 기존 국소 10/10 PASS, compileall PASS. 최초 after_idle 종료 콜백 경고는 동기 등록으로 수정 후 재검사 경고 없음. 실제 Tk/통제 backend, 전체 저장소 회귀/Windows 디스플레이 배율·실기기 UX/독립 검수 NOT_RUN. 정확 local blob gui.py 2fbd7ce495e45e7cc367fbd4de192d3154a00df0, gui_style.py 759d278b3930587cb71200444eab866a7e669725, test_gui_style.py 8878311392863d599e4d439ed65228ae64d27e0c.
+- P1 부분 구현 10/10·완료 후보 0/10, P2 0/16, 공식 UNASSESSED. 실제 페이지별 진행·Lighthouse 사전점검·R12 점수 가중치 승인 및 전체 통합/안전/권리/클린 설치 등 잔여. Codex 사용 없음, RELEASE HOLD, 비용/권한/운영 변경 없음. 복구 기준 이전 HEAD.
