@@ -1,9 +1,11 @@
+import os
 import tkinter as tk
 from tkinter import ttk
 import unittest
 from ax_web_inspector.gui_shell import reserve_footer, mount_tabs, adaptive_wrap
 
 
+@unittest.skipUnless(os.environ.get('DISPLAY') or os.name == 'nt', 'display unavailable')
 class ShellTests(unittest.TestCase):
     def test_footer_and_notebook_remain_visible(self):
         root = tk.Tk()
