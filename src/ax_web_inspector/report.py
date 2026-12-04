@@ -20,6 +20,7 @@ from .report_context import clean_context, context_html
 from .report_layout import render_layout
 from .report_trace import check_trace
 from .link_evidence import clean_links, link_html
+from .ui_evidence import clean_ui_evidence, ui_evidence_html
 
 OUTCOMES = {'PASS','FAIL','WARN','NOT_RUN','ERROR'}
 SEVERITIES = {'HIGH','MEDIUM','INFO'}
@@ -93,6 +94,13 @@ def validate_result(result):
         if result['package'] == 'PREMIUM' and {(x['source'], x['target']) for x in links} != {tuple(x) for x in edges}:
             raise ScopeError('LINK_EVIDENCE_GRAPH_CONFLICT')
         clean_result['link_evidence'] = links
+    if 'ui_evidence' in result:
+        if result['package'] not in ('DELUXE', 'PREMIUM'):
+            raise ScopeError('UI_EVIDENCE_PACKAGE_DENIED')
+        try:
+            clean_result['ui_evidence'] = clean_ui_evidence(result['ui_evidence'], count, clean)
+        except ValueError as exc:
+            raise ScopeError(str(exc)) from None
     if 'scan_context' in result:
         if mode == 'SYNTHETIC_BROWSER_FIXTURE': raise ScopeError('SCAN_CONTEXT_INVALID')
         clean_result['scan_context'] = clean_context(result['scan_context'], count, mode)
@@ -138,6 +146,8 @@ def render_html(result):
         provenance += context_html(r['scan_context'])
     if 'link_evidence' in r:
         provenance += link_html(r['link_evidence'])
+    if 'ui_evidence' in r:
+        provenance += ui_evidence_html(r['ui_evidence'])
     performance=''
     if 'imported_lighthouse' in r:
         performance='<h2>Lighthouse 가져온 자료 — 출처 미검증</h2><p>종합 점수와 개선 우선순위 산정에서 제외했습니다.</p>'+_lighthouse_html(r['imported_lighthouse'], e)
