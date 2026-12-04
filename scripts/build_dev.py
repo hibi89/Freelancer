@@ -15,10 +15,12 @@ if __package__:
     from .bundle_manifest import check_source, file_digest, verify_manifest, write_manifest
     from .license_inventory import write_inventory
     from .npm_notice_stage import stage_npm_notices
+    from .chromium_notice_stage import stage_chromium_notice
 else:
     from bundle_manifest import check_source, file_digest, verify_manifest, write_manifest
     from license_inventory import write_inventory
     from npm_notice_stage import stage_npm_notices
+    from chromium_notice_stage import stage_chromium_notice
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = ('DEVELOPMENT', 'STANDARD', 'DELUXE', 'PREMIUM')
@@ -76,7 +78,7 @@ def source_archive(parent, profile='DEVELOPMENT'):
     return path
 
 
-def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=None, lighthouse_root=None, notice_dir=None):
+def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=None, lighthouse_root=None, notice_dir=None, chromium_notice_dir=None):
     profile_text = profile_source(profile)
     if os.name != 'nt' or platform.machine().lower() not in ('amd64', 'x86_64'):
         raise ValueError('WINDOWS_X64_REQUIRED')
@@ -84,7 +86,7 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
     if not all(inventory['dependencies'].values()):
         raise ValueError('APPROVED_LOCAL_DEPENDENCIES_REQUIRED')
     supplied = (chromium_dir, node_exe, lighthouse_root)
-    if notice_dir is not None and not all(supplied):
+    if (notice_dir is not None or chromium_notice_dir is not None) and not all(supplied):
         raise ValueError('NOTICE_RUNTIME_INPUTS_REQUIRED')
     if any(supplied) and not all(supplied):
         raise ValueError('RUNTIME_INPUTS_INCOMPLETE')
@@ -140,6 +142,8 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
             shutil.copytree('\\\\?\\' + source_modules, '\\\\?\\' + target_modules)
         notice_stage = (stage_npm_notices(exe.parent / 'runtime' / 'lighthouse' / 'node_modules', notice_dir)
                         if notice_dir is not None else None)
+        chromium_notice = (stage_chromium_notice(exe.parent / 'runtime' / 'chromium', chromium_notice_dir)
+                           if chromium_notice_dir is not None else None)
         license_summary = write_inventory(exe.parent)
         integrity = write_manifest(exe.parent)
         # This is a build candidate, not clean-machine or licensing proof.
@@ -149,7 +153,7 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
                     'release_approved':False,'clean_install_verified':False,
                     'runtime_inputs_copied':bool(all(supplied)),
                     'bundle_integrity':integrity, 'license_evidence':license_summary,
-                    'npm_notice_stage':notice_stage}
+                    'npm_notice_stage':notice_stage, 'chromium_notice_stage':chromium_notice}
     except (OSError, ValueError, subprocess.SubprocessError):
         (dest/'manifest.json').write_text(json.dumps({'status':'BUILD_FAILED','release_approved':False}),encoding='utf-8')
         raise
@@ -166,11 +170,12 @@ def main(argv=None):
     parser.add_argument('--node-exe')
     parser.add_argument('--lighthouse-root')
     parser.add_argument('--notice-dir', help='Local directory containing the three exact-version npm LICENSE files')
+    parser.add_argument('--chromium-notice-dir', help='Local directory containing pinned chromium.LICENSE')
     parser.add_argument('--bundle', help='Existing onedir bundle to verify')
     parser.add_argument('--manifest-sha256', help='Optional expected hash from the separate build manifest')
     args=parser.parse_args(argv)
-    if args.notice_dir and args.mode != 'windows':
-        parser.error('--notice-dir requires windows mode')
+    if (args.notice_dir or args.chromium_notice_dir) and args.mode != 'windows':
+        parser.error('notice directory options require windows mode')
     try:
         if args.mode=='inventory':
             print(json.dumps(runtime_inventory(),indent=2));return 0
@@ -181,7 +186,8 @@ def main(argv=None):
         if not args.output:parser.error('--output required')
         path=source_archive(args.output,args.profile) if args.mode=='source' else windows_build(
             args.output,args.profile,chromium_dir=args.chromium_dir,node_exe=args.node_exe,
-            lighthouse_root=args.lighthouse_root, notice_dir=args.notice_dir)
+            lighthouse_root=args.lighthouse_root, notice_dir=args.notice_dir,
+            chromium_notice_dir=args.chromium_notice_dir)
         print(json.dumps({'artifact':str(path),'release_approved':False}));return 0
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         print(json.dumps({'status':'BUILD_FAILED','reason':type(exc).__name__,'release_approved':False}));return 2
