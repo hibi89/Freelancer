@@ -1,15 +1,12 @@
 """Local development inspection UI. Full customer scanning remains locked."""
 import argparse
-import importlib.util
 import json
 import os
 from pathlib import Path
 import queue
 import re
-import shutil
 import threading
 import time
-import sys
 
 from .browser import FixtureResource
 from .orchestrator import PACKAGES, inspect_fixture
@@ -18,20 +15,11 @@ from .scope import ScanPlan, ScopeError
 from .static_scan import inspect_browser, inspect_http
 from .orchestrator_profile import allowed_packages, require_package
 from .gui_actions import HELP, report_folder, open_report_folder
+from .gui_runtime import REMEDIES, locate_chromium
 
 
 def preflight():
-    if importlib.util.find_spec('playwright') is None:
-        raise ScopeError('PLAYWRIGHT_MISSING')
-    executable = os.environ.get('AX_CHROMIUM') or shutil.which('chromium')
-    if not executable and getattr(sys, 'frozen', False):
-        bundled = Path(sys.executable).resolve().parent / 'runtime' / 'chromium' / 'chrome.exe'
-        if bundled.is_file():
-            executable = str(bundled)
-    if executable and not Path(executable).is_file():
-        raise ScopeError('CHROMIUM_PATH_INVALID')
-    # No downloads or installations. Bundled Playwright Chromium may be used.
-    return executable
+    return locate_chromium()
 
 
 def run_demo(package, output, cancelled=lambda:False, *, progress=lambda _:None):
@@ -148,7 +136,9 @@ class InspectorApp:
         self.open_button=ttk.Button(line,text='보고서 폴더 열기',command=self.open_saved,state='disabled');self.open_button.pack(side='left',padx=4)
         ttk.Button(line,text='도움말',command=self.show_help).pack(side='right')
         self.status=tk.StringVar(value='준비')
-        ttk.Label(panel,textvariable=self.status).pack(anchor='w',pady=10)
+        ttk.Label(panel,textvariable=self.status,wraplength=780).pack(anchor='w',pady=(6,2))
+        self.runtime_hint=tk.StringVar(value='실행 전에 로컬 Chromium 설치 여부를 확인합니다. 자동 설치하지 않습니다.')
+        ttk.Label(panel,textvariable=self.runtime_hint,wraplength=780).pack(anchor='w',pady=(0,4))
         self.progress_text=tk.StringVar(value='실행 전')
         ttk.Label(panel,textvariable=self.progress_text).pack(anchor='w',pady=(0,5))
         self.dashboard=ResultDashboard(panel)
@@ -216,6 +206,7 @@ class InspectorApp:
         self.stage='준비'
         self.progress_text.set('준비 · 0초')
         self.start_button.config(state='disabled');self.cancel_button.config(state='normal')
+        self.runtime_hint.set('로컬 런타임 사전 점검 및 진단을 수행합니다.')
         self.status.set('개발 진단 및 보고서 생성 중')
         self.worker=threading.Thread(target=_run_worker,args=(self.events,self.cancelled,package,output,plan,mode,self.progress_events.put),daemon=False);self.worker.start()
         self.root.after(100,self.poll)
@@ -248,6 +239,7 @@ class InspectorApp:
         self.progress_text.set(f'실행 종료 · 경과 {elapsed}초')
         self.started=None
         self.status.set(message['status']+(' | '+message['folder'] if message['folder'] else ''))
+        self.runtime_hint.set(REMEDIES.get(message['status'], '진단 결과의 미측정·오류 및 제한 사항을 확인하십시오.'))
         self.start_button.config(state='normal');self.cancel_button.config(state='disabled')
 
     def close(self):

@@ -1,0 +1,52 @@
+"""Local Chromium resolution before any approved-site transport begins."""
+import importlib.util
+import os
+from pathlib import Path
+import shutil
+import sys
+
+from .scope import ScopeError
+
+
+REMEDIES = {
+    'PLAYWRIGHT_MISSING': '공식 설치 안내에 따라 Playwright 런타임을 준비하십시오.',
+    'CHROMIUM_PATH_INVALID': 'AX_CHROMIUM 설정 또는 설치된 Chromium 파일을 확인하십시오.',
+    'CHROMIUM_RUNTIME_MISSING': 'Chromium 런타임을 설치하거나 완전한 배포 폴더를 복원하십시오.',
+    'PLAYWRIGHT_RUNTIME_UNAVAILABLE': 'Playwright 드라이버와 설치 파일을 확인하십시오.',
+    'LIGHTHOUSE_RUNTIME_MISSING': 'Node와 Lighthouse 런타임을 확인하십시오. 성능 검사는 미측정일 수 있습니다.',
+}
+
+
+def explicit_chromium():
+    # Preserve the user's explicit override. Otherwise prefer the shipped
+    # runtime over a system executable in a frozen distribution.
+    value = os.environ.get('AX_CHROMIUM')
+    if value:
+        return Path(value)
+    if getattr(sys, 'frozen', False):
+        bundled = Path(sys.executable).resolve().parent / 'runtime' / 'chromium' / 'chrome.exe'
+        if bundled.is_file():
+            return bundled
+    value = shutil.which('chromium')
+    return Path(value) if value else None
+
+
+def locate_chromium():
+    if importlib.util.find_spec('playwright') is None:
+        raise ScopeError('PLAYWRIGHT_MISSING')
+    candidate = explicit_chromium()
+    if candidate is not None:
+        if not candidate.is_file():
+            raise ScopeError('CHROMIUM_PATH_INVALID')
+        return str(candidate.resolve())
+    # The driver only resolves its installed executable; no download or
+    # website navigation is performed. A missing file is not a ready runtime.
+    from playwright.sync_api import sync_playwright, Error
+    try:
+        with sync_playwright() as pw:
+            candidate = Path(pw.chromium.executable_path)
+    except (Error, OSError, ValueError):
+        raise ScopeError('PLAYWRIGHT_RUNTIME_UNAVAILABLE') from None
+    if not candidate.is_file():
+        raise ScopeError('CHROMIUM_RUNTIME_MISSING')
+    return str(candidate.resolve())

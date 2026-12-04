@@ -149,3 +149,9 @@
 - 기준 HEAD `45870fcfd0e4be27c7831ad5d8e005da48cb4d95`, 중앙 기준 `ff2f1072cac859e1fbc74c11eb772be2d46ba7b4`. GUI worker 종료→보고서 저장 상태·manifest·출력 폴더·필수 파일 확인→사용자 명시 클릭으로 OS 파일 관리자 열기. 실패/취소/파일 누락/외부 폴더는 열기 비활성. 승인 당시 출력 경로 보존, 중복 worker 시작 차단, 사용 절차/부분 검사 한계 도움말 연결. manifest 형식·파일 존재 검사이며 파일 내용 해시 재검증은 아님. 자동 열기·외부 웹 접속·쉘 명령 없음.
 - Linux Python 3.13/Xvfb 실제 Tk 신규 3/3 및 기존 대시보드·진행 4/4 PASS, compileall PASS. 기존 미변경 진단·보고서 백엔드와 파일 관리자 호출은 통제 대역, 실제 Windows 파일 관리자/전체 repo/EXE/독립 UX NOT_RUN. 로컬 정확 blob gui.py 45022952dd741ba43d22e79020badf90c0ad0177, gui_actions.py 21e1bc5a75bfad22c9668b92f087b57971ceaf93, test_gui_actions.py 3a8cc4b5fc0ddac1ec073f592935089abb915df0.
 - P1 부분 구현 10/10, 완료 후보 0/10, P2 0/16, 공식률 UNASSESSED. GUI 작은 화면·런타임 사전점검 표시·실제 페이지별 진행과 최종 디자인, R13 근거 계약, 안전/런타임·클린 설치/권리 차단 및 R12 가중치 승인 잔존. Codex 사용 없음, RELEASE HOLD, 기존 가격/범위/비용/권한/운영 변경 없음. 복구 기준 이전 HEAD.
+
+## 2026-12-04 KST — SWU-09/10 R14·R15 Chromium 런타임 사전점검
+
+- 기준 HEAD `69fa95bc1326f1082b50aac1055395e7bf97ca48`, 중앙 정책 `ff2f1072cac859e1fbc74c11eb772be2d46ba7b4`. 기존 GUI worker 및 CLI preflight가 실제 Chromium 실행 파일 존재 여부를 확인한다. 명시 AX_CHROMIUM 우선, frozen 동봉 Chromium 다음, 시스템 chromium 또는 Playwright 드라이버 설치 경로 확인. 기존에 누락 경로를 None으로 반환해 HTTP 요청 이후 PDF 단계에서 발견하던 문제를 사전 거부로 변경. GUI에 안전한 오류별 해결 안내 표시. 자동 설치/다운로드/외부 요청 없음. Lighthouse 전체 사전점검 및 실제 브라우저 기동 적합성·권리 검수는 별도 잔존.
+- Linux Python 3.13.5/Xvfb, 신규 3/3 및 기존 GUI 국소 7/7 PASS, compileall PASS. 실제 Tk와 통제 백엔드/드라이버 대역, 기존 scope 발췌 기반. 전체 repo/Windows EXE/클린 설치/독립 검수 NOT_RUN. 로컬 정확 blob gui.py 6163826c729ab2c80421c8bff40a672059a0e995, gui_runtime.py f6c70755c9617644d913381fb440d05572c2eb05, test_gui_runtime.py d662f4938a1aeafab8154d0e9a24b6c587f24593.
+- P1 부분 10/10, 완료 후보 0/10, P2 정식 수용 0/16, 공식률 UNASSESSED. 안전/EXE Lighthouse/권리/클린 설치 차단 유지. Codex 사용 없음. RELEASE HOLD, 비용/권한/운영 변경 없음. 복구 기준 이전 HEAD. 다음: GUI 작은 화면과 스타일, 페이지별 진단 진행, 통합 실행·권리 검토 및 R12 가중치 결정.
