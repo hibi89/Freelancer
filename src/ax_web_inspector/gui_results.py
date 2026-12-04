@@ -2,7 +2,8 @@
 import tkinter as tk
 from tkinter import ttk
 from .gui_insights import open_insights
-from .gui_visuals import OutcomeStrip, mount_detail, outcome_counts
+from .gui_visuals import OutcomeStrip, mount_detail, outcome_counts, metric_rows
+from .gui_overview import OverviewCards, responsive_filters
 from .gui_style import scrollable_settings, bind_settings_focus, STATUS_COLORS
 from .orchestrator_priority import ADVICE
 from .link_evidence import link_detail
@@ -61,6 +62,8 @@ class ResultDashboard(ttk.Frame):
         self.insights_button = ttk.Button(header, text='상세 진단', command=self.show_insights, state='disabled')
         self.insights_button.pack(side='right', padx=(4, 0))
         ttk.Label(header, textvariable=self.overview, wraplength=500).pack(side='left', fill='x', expand=True)
+        self.cards = OverviewCards(content, metric_rows)
+        self.cards.pack(fill='x', pady=(4, 2))
         self.outcomes = OutcomeStrip(content, self.select_outcome)
         self.outcomes.pack(fill='x', pady=(2, 3))
         ttk.Label(content, textvariable=self.summary, wraplength=780).pack(anchor='w', pady=(0, 5))
@@ -68,20 +71,21 @@ class ResultDashboard(ttk.Frame):
         filters.pack(fill='x')
         self.filters = {}
         self.boxes = {}
-        for index, (key, label, values) in enumerate((
+        pairs = []
+        for key, label, values in (
             ('outcome', '결과', OUTCOMES), ('severity', '중요도', SEVERITIES),
             ('page', '페이지 ID', ()), ('req', '검사 종류', ()),
             ('viewport', '화면', ('1280x720', '390x844')),
-        )):
-            line, col = divmod(index, 3)
-            ttk.Label(filters, text=label).grid(row=line, column=col*2, sticky='w', padx=(0, 3))
+        ):
+            title = ttk.Label(filters, text=label)
             variable = tk.StringVar(value=ALL)
             box = ttk.Combobox(filters, textvariable=variable, values=(ALL, *values), width=10, state='readonly')
-            box.grid(row=line, column=col*2+1, sticky='w', padx=(0, 8), pady=2)
+            pairs.append((title, box))
             box.bind('<<ComboboxSelected>>', self.refresh)
             self.filters[key] = variable
             self.boxes[key] = box
-        ttk.Button(filters, text='필터 초기화', command=self.reset_filters).grid(row=1, column=4, columnspan=2, sticky='w')
+        reset = ttk.Button(filters, text='필터 초기화', command=self.reset_filters)
+        responsive_filters(filters, pairs, reset)
         holder = ttk.Frame(content)
         holder.pack(fill='both', expand=True, pady=(5, 0))
         self.rows = ttk.Treeview(holder, columns=COLUMNS, show='headings', selectmode='browse', height=7)
@@ -129,6 +133,7 @@ class ResultDashboard(ttk.Frame):
         if len(self.traces) != len(self.findings):
             self.traces = []
         self.overview.set(result_summary(result))
+        self.cards.set_result(result)
         self.outcomes.update_counts(self.findings, result is not None)
         self.boxes['page'].configure(values=(ALL, *sorted({str(r['page']) for r in self.findings}, key=int)))
         self.boxes['req'].configure(values=(ALL, *sorted({r['req'] for r in self.findings})))
