@@ -13,6 +13,7 @@ from .orchestrator_profile import require_package
 from .orchestrator_priority import improvement_plan
 from .checks.performance_report import clean_imported_evidence, clean_lab_runs
 from .report_evidence import clean_evidence
+from .report_layout import render_layout
 
 OUTCOMES = {'PASS','FAIL','WARN','NOT_RUN','ERROR'}
 SEVERITIES = {'HIGH','MEDIUM','INFO'}
@@ -93,10 +94,6 @@ def _lighthouse_html(lr, e):
 def render_html(result):
     r=validate_result(result)
     e=lambda x:html.escape(str(x),quote=True)
-    rows=''.join('<tr>'+''.join('<td>'+e(f[k])+'</td>' for k in ('req','rule','page','viewport','outcome','severity','count'))+'</tr>' for f in r['findings'])
-    edges=', '.join(e(a)+' → '+e(b) for a,b in r['edges']) or '없음 또는 미측정'
-    counts=' · '.join(e(k)+': '+str(sum(f['outcome']==k for f in r['findings'])) for k in ('PASS','FAIL','WARN','NOT_RUN','ERROR'))
-    limitations=''.join('<li>'+e(x)+'</li>' for x in r['limitations'])
     warning=MODES[r['mode']][2]
     provenance=''
     if 'http_evidence' in r:
@@ -127,7 +124,7 @@ def render_html(result):
     if 'coverage' in r:
         c=r['coverage']
         coverage='<p>HTTP 응답: '+e(c['received'])+' / '+e(c['requested'])+' · 취소: '+e(c['cancelled'])+'</p><ul>'+''.join('<li>페이지 '+e(f['page'])+': '+e(f['reason'])+'</li>' for f in c['failures'])+'</ul>'
-    return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><title>AX Web Inspector</title><style>@page{size:A4;margin:14mm}body{font:13px sans-serif;color:#192536;margin:24px}h1{font-size:24px}table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px solid #b9c6d3;padding:6px;overflow-wrap:anywhere}th{background:#edf2f7}tr{break-inside:avoid}thead{display:table-header-group}.warning{padding:10px;border:1px solid #b55;color:#922}</style></head><body><h1>AX Web Inspector</h1><p class="warning">'+e(warning)+' 종합 점수: INCOMPLETE</p><h2>'+e(r['package'])+'</h2><p>'+counts+'</p><p>페이지 수: '+str(r['page_count'])+' / 상태: PARTIAL</p>'+coverage+provenance+priorities+performance+'<h2>검사 결과</h2><table><thead><tr><th>REQ</th><th>검사 규칙</th><th>페이지 ID(0부터)</th><th>화면</th><th>결과</th><th>중요도</th><th>건수</th></tr></thead><tbody>'+rows+'</tbody></table><h2>관찰된 링크 관계(0부터)</h2><p>'+edges+'</p><h2>제한</h2><ul>'+limitations+'</ul></body></html>'
+    return render_layout(r, warning, coverage=coverage, provenance=provenance, priorities=priorities, performance=performance)
 
 
 def _pdf(markup, path, executable_path):
