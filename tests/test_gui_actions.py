@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from ax_web_inspector.gui_actions import report_folder
+from ax_web_inspector.gui_actions import HELP, report_folder
 from ax_web_inspector.gui import InspectorApp
 
 STATUS = 'PARTIAL_SYNTHETIC_REPORT_SAVED'
@@ -58,8 +58,33 @@ class ReportFolderTests(unittest.TestCase):
                 app.poll()
                 self.assertEqual(str(app.open_button['state']),'disabled')
                 self.assertIn('실행 문맥 없음', app.progress_text.get())
-                with patch.object(app.messagebox,'showinfo') as info:
-                    app.show_help()
-                    info.assert_called_once()
+                # The current help contract is a real, reusable, read-only
+                # Toplevel, not the former messagebox implementation.
+                from tkinter import ttk
+
+                def descendants(widget):
+                    for child in widget.winfo_children():
+                        yield child
+                        yield from descendants(child)
+
+                with patch.object(app.messagebox, 'showinfo') as legacy:
+                    app.help_button.invoke()
+                    root.update_idletasks()
+                    window = app.help_window
+                    self.assertIsInstance(window, tk.Toplevel)
+                    self.assertTrue(window.winfo_exists())
+                    self.assertEqual(window.title(), 'AX Web Inspector — 사용 안내')
+                    body = next(w for w in descendants(window) if isinstance(w, tk.Text))
+                    self.assertEqual(body.cget('state'), 'disabled')
+                    self.assertEqual(body.get('1.0', 'end-1c'), HELP)
+                    app.help_button.invoke()
+                    self.assertIs(app.help_window, window)
+                    close = next(w for w in descendants(window) if isinstance(w, ttk.Button) and w.cget('text') == '닫기')
+                    close.invoke()
+                    self.assertFalse(window.winfo_exists())
+                    app.help_button.invoke()
+                    self.assertIsNot(app.help_window, window)
+                    self.assertTrue(app.help_window.winfo_exists())
+                    legacy.assert_not_called()
         finally:
             root.destroy()
