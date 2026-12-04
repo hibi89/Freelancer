@@ -1,6 +1,5 @@
 """Offline reference UI host; the existing engine owns all site transport."""
 import argparse
-from collections import Counter
 from pathlib import Path
 import queue
 import re
@@ -8,6 +7,7 @@ import threading
 import time
 
 from .gui import _run_worker, preflight
+from .gui_web_summary import dashboard_summary
 from .gui_actions import report_folder, open_report_folder, status_text
 from .orchestrator_profile import allowed_packages, require_package
 from .scope import ScanPlan, ScopeError
@@ -65,8 +65,7 @@ class Session:
             result = message['result']
             if result is not None:
                 self.count += 1
-                counts = Counter(row['outcome'] for row in result['findings'])
-                self.summary = {'package': result['package'], 'mode': result['mode'], 'page_count': result['page_count'], 'counts': dict(counts), 'findings': result['findings'][:100], 'total_findings': len(result['findings'])}
+                self.summary = dashboard_summary(result)
         return self.snapshot()
 
     def snapshot(self):
