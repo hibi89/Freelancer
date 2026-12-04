@@ -86,3 +86,11 @@
 - 신규 국소 5/5 PASS, 기존 scope 관련 14/14 PASS. 실제 loopback fixture HTTP 요청 3회 공유 예산 소진→추가 자원 요청 미발생 확인(테스트에서만 IP/포트 모의, 제품 코드 예외 없음). 전체 `xvfb-run -a env PYTHONPATH=src python -m unittest discover -s tests -v` 62/62 PASS, 0 FAIL/0 SKIP, 26.250초. compileall src tests scripts packaging PASS. 실제 GUI 전체 회귀 포함, 새 자원 입력 자체의 별도 GUI E2E는 NOT_RUN. 실사이트 Chromium/Lighthouse/Windows EXE/전체 CI/독립검수 NOT_RUN. 환경 기존 무료 로컬 도구 사용; 비용·권한·Production·타상품 변경 없음.
 - P1 완료 후보 0/10, 부분 구현 10/10; P2 수용 0/16, P2_LOCKED, 공식 가중률 UNASSESSED. C1~C3 UNASSESSED, RELEASE HOLD, 크몽 미등록, 기존 가격/REQ/SWU/이력 불변. 자원 전송 경계 구현은 실브라우저 안전 증명의 일부일 뿐 전체 SWU 완료 아님.
 - CPAA 다음 임계경로 SWU-01/02/06 실 Chromium/Lighthouse 격리·자동 실행 및 SWU-10 Windows 실제 빌드. 현재 Linux 환경 Chromium 존재, Lighthouse/PyInstaller/Windows 실행 환경 없음. 브라우저 관리자 정책 우회 금지. Codex 직접 실행/모델 미확인 NOT_RUN; 전문지원 요청 후보의 기준 코드 SHA를 e7d9ecb89308626d5d2f29548a082e45a2067807로 갱신. 승인된 환경에서 실제 격리·실행 검증 필요. 부분 기능 무한 추가하지 않으며 저녁 등록 목표 보장 불가.
+
+## 2026-12-04 KST — SWU-01/02/06 승인 범위 Chromium 및 Lighthouse
+
+- 시작 HEAD `6734439ba34c8d0fa5578c04458fb7580a216595`, 구현 및 시험 소스 `48a71ab1b9483b162fad54e1644088c861738f9f`. 중앙 브랜치 읽기 기준 `ff2f1072cac859e1fbc74c11eb772be2d46ba7b4`.
+- SWU-01/02 · R01~R03. Chromium의 HTTP/HTTPS 프록시 동작을 로컬에서 확인한 뒤 승인된 GET/HEAD만 기존 DNS·실제 peer·TLS·robots·공유 예산이 적용된 전송 계층으로 보낸다. 승인된 페이지 리디렉션마다 다시 검사한다. 원본 보안 헤더와 읽기 전용 제한을 적용하고, 정책 차단을 리소스 결함과 구분한다. CLI/GUI에서 PC·모바일 실제 DOM, JS·콘솔, 리소스 HTTP 오류를 확인한다.
+- SWU-06 · R09. DELUXE/PREMIUM에서 Node의 Lighthouse 13.7.0을 실행하고 같은 경계의 Chromium에 연결한다. 자동 실행으로 얻은 LCP·FCP·TBT·Speed Index·CLS 및 지원 접근성 진단을 기존 결과와 HTML/PDF/JSON에 반영한다. 승인 응답 재사용을 포함한 모바일 390×844 시뮬레이션 조건, 엔진·시각, 오류 및 미측정 상태를 기록한다. 정적 진단과 출처 미검증 LHR 가져오기 경로도 회귀 검사했다.
+- Windows 11 Pro · Python 3.11.9 · Playwright 1.64.0 · Chromium 156.0.8078.4 · Node.js 24.22.3. 최종 로컬 unittest 72건 중 **71 PASS / 0 FAIL / 1 NOT_RUN**(177.640초). 신규 10/10 PASS, Python `compileall`, Node 문법 검사와 `git diff --check` PASS. 테스트 전용 루프백 TLS에서 SNI·호스트명·신뢰 검증, 오류 인증서 거부 및 서비스 워커의 요청 미도달을 확인했다. Windows 소켓 읽기 취소 지연과 Lighthouse 실행 후 프로필 정리 오류 수정 후 재검사 PASS.
+- NOT_RUN · 비Windows 플랫폼 가드 1건, 제3자 실사이트, OS 수준 전 경로 격리, Windows 10/11 클린 설치·EXE, 전체 GitHub CI, 독립 기술·UX·라이선스 검수. 공식률 UNASSESSED, P1 완료 후보 0/10·P2 0/16, C1~C3 UNASSESSED, RELEASE HOLD.

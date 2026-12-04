@@ -91,3 +91,16 @@
 - 신규 국소 5/5 PASS, 기존 scope 관련 14/14 PASS. 실제 loopback fixture HTTP 요청 3회 공유 예산 소진→추가 자원 요청 미발생 확인(테스트에서만 IP/포트 모의, 제품 코드 예외 없음). 전체 `xvfb-run -a env PYTHONPATH=src python -m unittest discover -s tests -v` 62/62 PASS, 0 FAIL/0 SKIP, 26.250초. compileall src tests scripts packaging PASS. 실제 GUI 전체 회귀 포함, 새 자원 입력 자체의 별도 GUI E2E는 NOT_RUN. 실사이트 Chromium/Lighthouse/Windows EXE/전체 CI/독립검수 NOT_RUN. 환경 기존 무료 로컬 도구 사용; 비용·권한·Production·타상품 변경 없음.
 - P1 완료 후보 0/10, 부분 구현 10/10; P2 수용 0/16, P2_LOCKED, 공식 가중률 UNASSESSED. C1~C3 UNASSESSED, RELEASE HOLD, 크몽 미등록, 기존 가격/REQ/SWU/이력 불변. 자원 전송 경계 구현은 실브라우저 안전 증명의 일부일 뿐 전체 SWU 완료 아님.
 - CPAA 다음 임계경로 SWU-01/02/06 실 Chromium/Lighthouse 격리·자동 실행 및 SWU-10 Windows 실제 빌드. 현재 Linux 환경 Chromium 존재, Lighthouse/PyInstaller/Windows 실행 환경 없음. 브라우저 관리자 정책 우회 금지. Codex 직접 실행/모델 미확인 NOT_RUN; 전문지원 요청 후보의 기준 코드 SHA를 e7d9ecb89308626d5d2f29548a082e45a2067807로 갱신. 승인된 환경에서 실제 격리·실행 검증 필요. 부분 기능 무한 추가하지 않으며 저녁 등록 목표 보장 불가.
+
+## 2026-12-04 KST — Chromium 네트워크 경계와 Lighthouse 자동 실행 인계
+
+1. 대상은 `hibi89/Freelancer@product/ax-web-inspector`. 기준 HEAD `6734439ba34c8d0fa5578c04458fb7580a216595`, 구현 SHA `48a71ab1b9483b162fad54e1644088c861738f9f`. 중앙 정책 기준 `ff2f1072cac859e1fbc74c11eb772be2d46ba7b4`.
+2. 범위는 SWU-01/02/06, R01~R03/R09 및 결과 연동 R13/R14. CLI `--browser`, GUI `SCOPED_BROWSER_PARTIAL`로 실행한다. DELUXE/PREMIUM에서 Lighthouse를 자동 실행한다. [런타임 및 입력 안내](README.md)
+3. 로컬 프록시와 OS 수준 네트워크 제어를 비교했다. OS 제어에는 환경별 권한·설정과 별도 인수가 필요하다. 로컬 프록시 방식을 채택해 외부 전송은 기존 무료 전송 계층 한 곳에서 제한한다. Chromium DOM과 성능 수치는 승인 응답을 재사용한 조건을 따른다.
+4. 사이트 승인, 공인 DNS 및 실제 peer, TLS, robots, 요청 간격, 시간·바이트·횟수 예산을 공유한다. 각 페이지 리디렉션을 검사한다. 하위 자원 리디렉션, 비승인 자원, 상태 변경 요청을 차단한다. 프록시 확인에 실패하면 진단 요청 전에 중단한다.
+5. 자동 Lighthouse는 승인 응답을 받는 별도 임시 Chromium과 Node 프로세스를 사용한다. 실행 결과, 성능 지표·접근성 결과, 엔진·실험실 조건을 기존 결과와 HTML/PDF/JSON에 남긴다. 종합 점수는 INCOMPLETE이며 가져온 LHR의 출처 상태는 기존 계약을 따른다.
+6. 최종 Windows 11 로컬 `python -m unittest discover -s tests -v` 72건 중 71 PASS, 0 FAIL, 1 NOT_RUN. 신규 Chromium/Lighthouse·GUI 검사 10/10 PASS. Python `compileall`, Node 문법 검사, Git 공백 검사 PASS.
+7. 실제 루프백 HTTP/TLS에서 승인·거부, 리디렉션, 요청·바이트 예산, TLS SNI·인증서·호스트명, POST·WebSocket·WebRTC UDP·서비스 워커 차단을 확인했다. Windows 응답 읽기 취소 지연과 Lighthouse 실행 후 Chromium 임시 프로필 정리 오류를 수정한 뒤 재검사했다.
+8. NOT_RUN · 비Windows 플랫폼 가드, 제3자 실사이트, OS 수준 전 경로 격리, Windows 10/11 클린 설치·EXE, 전체 GitHub CI, 독립 기술·UX·라이선스 검수.
+9. 공식률 UNASSESSED, P1 0/10 완료 후보·P2 0/16 정식 수용, C1~C3 UNASSESSED, RELEASE HOLD. 고객 권리와 배포 적합성은 후속 수용 범위다.
+10. 복구 기준은 시작 HEAD다. 기존 CLI 정적 경로와 GUI `SCOPED_HTTP_PARTIAL`을 사용할 수 있다. 재진단 시 현재 URL과 자원 범위를 확인한 뒤 승인한다.
