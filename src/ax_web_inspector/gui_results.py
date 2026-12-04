@@ -2,6 +2,7 @@
 import tkinter as tk
 from tkinter import ttk
 from .gui_insights import open_insights
+from .link_evidence import link_detail
 
 OUTCOMES = ('PASS', 'FAIL', 'WARN', 'NOT_RUN', 'ERROR')
 SEVERITIES = ('HIGH', 'MEDIUM', 'INFO')
@@ -140,4 +141,8 @@ class ResultDashboard(ttk.Frame):
         check = trace.get('check_id') or '미기록'
         stamp = trace.get('observed_at') or '미기록'
         evidence = ', '.join(trace.get('evidence_ids', ())) or '미기록'
+        if req == 'R04' and rule.startswith('link_http_'):
+            targets = link_detail((self.result or {}).get('link_evidence', []), int(page), outcome)
+            if targets:
+                caveat += '\n같은 출발 페이지·결과 그룹의 대상: ' + targets
         self.detail.set(f'{req} · {rule} | 페이지 ID {page} | 화면 {viewport or "공통"}\n결과 {outcome} · 중요도 {severity} · 관측 건수 {count}\n검사 ID {check} | 근거 {evidence} | 관측 시각 {stamp}\n{caveat}')
