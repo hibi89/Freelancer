@@ -32,7 +32,9 @@ class LicenseReviewTests(unittest.TestCase):
                 code = main(['--bundle', str(root)])
             self.assertEqual(code, 2)
             self.assertEqual(marker.read_bytes(), b'original')
-            self.assertEqual(json.loads(output.getvalue())['rights_status'], 'UNASSESSED')
+            result = json.loads(output.getvalue())
+            self.assertEqual(result['rights_status'], 'UNASSESSED')
+            self.assertEqual(result['notices'], [])
 
     def test_no_issues_is_not_release_approval(self):
         with tempfile.TemporaryDirectory() as d:
