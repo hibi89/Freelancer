@@ -3,6 +3,8 @@
 Source execution defaults to all development menus. The generated profile is
 part of a development artifact, never obtained from environment variables.
 """
+import sys
+import zipimport
 from .scope import ScopeError
 
 try:
@@ -10,6 +12,8 @@ try:
 except ModuleNotFoundError as exc:
     if exc.name != __package__ + '.build_profile':
         raise
+    if getattr(sys, 'frozen', False) or isinstance(__loader__, zipimport.zipimporter):
+        raise ScopeError('BUILD_PROFILE_MISSING') from None
     PROFILE = 'DEVELOPMENT'
 
 PROFILES = {

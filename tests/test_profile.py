@@ -3,6 +3,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from unittest.mock import patch
 from ax_web_inspector.scope import ScanPlan, ScopeError
@@ -52,3 +53,15 @@ class ProfileTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             with self.assertRaisesRegex(ValueError,'BUILD_PROFILE_INVALID'):source_archive(d,'INVALID')
             self.assertEqual(list(Path(d).iterdir()),[])
+
+    def test_packaged_missing_profile_denied(self):
+        with tempfile.TemporaryDirectory() as d:
+            source=source_archive(d,'STANDARD')
+            broken=Path(d)/'broken.pyz'
+            with zipfile.ZipFile(source) as src, zipfile.ZipFile(broken,'x') as dst:
+                for info in src.infolist():
+                    if info.filename!='ax_web_inspector/build_profile.py':
+                        dst.writestr(info,src.read(info.filename))
+            r=subprocess.run([sys.executable,str(broken),'--help'],capture_output=True,text=True,timeout=15,cwd=d)
+            self.assertNotEqual(r.returncode,0)
+            self.assertIn('BUILD_PROFILE_MISSING',r.stderr)
