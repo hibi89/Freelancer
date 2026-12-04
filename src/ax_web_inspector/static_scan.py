@@ -116,6 +116,9 @@ def main(argv=None):
             from .gui import preflight
             executable = preflight()
         if args.browser:
+            if args.package in ('DELUXE', 'PREMIUM'):
+                from .checks.performance_runner import preflight_lighthouse
+                preflight_lighthouse()
             result = inspect_browser(args.package, plan, executable_path=executable)
         else:
             result = inspect_http(args.package, plan, lighthouse_path=args.lighthouse_json)
