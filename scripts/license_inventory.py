@@ -73,6 +73,8 @@ def inventory(directory):
     for path in paths:
         relative = path.relative_to(root)
         name = relative.as_posix()
+        if name == OUTPUT:
+            continue  # Do not count our generated inventory as an upstream notice.
         if _notice(path.name):
             try:
                 raw = _bounded(path, MAX_NOTICE)
