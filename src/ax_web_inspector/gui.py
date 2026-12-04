@@ -8,6 +8,7 @@ import queue
 import re
 import shutil
 import threading
+import time
 import sys
 
 from .browser import FixtureResource
@@ -32,16 +33,19 @@ def preflight():
     return executable
 
 
-def run_demo(package, output, cancelled=lambda:False):
+def run_demo(package, output, cancelled=lambda:False, *, progress=lambda _:None):
     if package not in PACKAGES:
         raise ScopeError('PACKAGE_DENIED')
     require_package(package)
+    progress('런타임 사전 점검')
     exe=preflight()
     plan=ScanPlan('https://fixture.test/',True,True)
     fixture=b'<html><head><title>AX synthetic fixture</title></head><body><h1>Fixture</h1><div style="width:700px">overflow</div><img src="data:image/png;base64,AAAA"><script>throw new Error("fixture")</script></body></html>'
+    progress('합성 Chromium 진단')
     result=inspect_fixture(package,plan,{plan.start:FixtureResource(fixture)},executable_path=exe,cancelled=cancelled)
     if cancelled():
         return {'status':'CANCELLED','result':None,'folder':None}
+    progress('HTML / PDF / JSON 생성')
     folder,manifest=export_report(result,output,executable_path=exe)
     if cancelled():
         return {'status':'CANCELLED_AFTER_EXPORT','result':None,'folder':str(folder)}
@@ -52,30 +56,33 @@ def run_http_partial(package, output, plan, cancelled=lambda:False):
     return _run_scoped(package, output, plan, cancelled, browser=False)
 
 
-def _run_scoped(package, output, plan, cancelled, *, browser):
+def _run_scoped(package, output, plan, cancelled, *, browser, progress=lambda _:None):
     require_package(package)
     if cancelled():
         return {'status':'CANCELLED','result':None,'folder':None}
+    progress('런타임 사전 점검')
     exe=preflight()
+    progress('승인 범위 Chromium 진단' if browser else '승인 범위 HTTP 진단')
     if browser:
         result = inspect_browser(package, plan, executable_path=exe, cancelled=cancelled)
     else:
         result = inspect_http(package, plan, cancelled=cancelled)
     if result['coverage']['cancelled'] or cancelled():
         return {'status':'CANCELLED','result':None,'folder':None}
+    progress('HTML / PDF / JSON 생성')
     folder,manifest=export_report(result,output,executable_path=exe)
     if cancelled():
         return {'status':'CANCELLED_AFTER_EXPORT','result':None,'folder':str(folder)}
     return {'status':manifest['status'],'result':result,'folder':str(folder)}
 
 
-def _run_worker(events, cancelled, package, output, plan, mode):
+def _run_worker(events, cancelled, package, output, plan, mode, progress=lambda _:None):
     """Worker holds only data and synchronization objects, never Tk widgets."""
     try:
         if plan:
-            result = _run_scoped(package, output, plan, cancelled.is_set, browser=mode == 'SCOPED_BROWSER_PARTIAL')
+            result = _run_scoped(package, output, plan, cancelled.is_set, browser=mode == 'SCOPED_BROWSER_PARTIAL', progress=progress)
         else:
-            result = run_demo(package, output, cancelled.is_set)
+            result = run_demo(package, output, cancelled.is_set, progress=progress)
     except ScopeError as exc:
         reason = str(exc)
         status = reason if re.fullmatch(r'[A-Z_]{1,64}', reason) else 'EXECUTION_FAILED'
@@ -89,14 +96,18 @@ class InspectorApp:
     def __init__(self, root):
         import tkinter as tk
         from tkinter import ttk, filedialog
+        from .gui_results import ResultDashboard
         self.root=root
         self.filedialog=filedialog
         self.events=queue.Queue()
+        self.progress_events=queue.Queue()
+        self.started=None
+        self.stage='준비'
         self.cancelled=threading.Event()
         self.worker=None
         self.closed=False
         root.title('AX Web Inspector — 개발 검증')
-        root.geometry('850x780')
+        root.geometry('900x850')
         panel=ttk.Frame(root,padding=16)
         panel.pack(fill='both',expand=True)
         ttk.Label(panel,text='AX Web Inspector',font=('TkDefaultFont',18,'bold')).pack(anchor='w')
@@ -131,10 +142,11 @@ class InspectorApp:
         self.cancel_button=ttk.Button(line,text='취소 요청',command=self.cancel,state='disabled');self.cancel_button.pack(side='left',padx=8)
         self.status=tk.StringVar(value='준비')
         ttk.Label(panel,textvariable=self.status).pack(anchor='w',pady=10)
-        self.rows=ttk.Treeview(panel,columns=('req','rule','outcome','count'),show='headings')
-        for col,title,width in [('req','REQ',70),('rule','검사 규칙',360),('outcome','결과',100),('count','건수',60)]:
-            self.rows.heading(col,text=title);self.rows.column(col,width=width)
-        self.rows.pack(fill='both',expand=True)
+        self.progress_text=tk.StringVar(value='실행 전')
+        ttk.Label(panel,textvariable=self.progress_text).pack(anchor='w',pady=(0,5))
+        self.dashboard=ResultDashboard(panel)
+        self.dashboard.pack(fill='both',expand=True)
+        self.rows=self.dashboard.rows
         root.protocol('WM_DELETE_WINDOW',self.close)
 
     def scope_changed(self,*_):
@@ -174,16 +186,25 @@ class InspectorApp:
         if plan is not None:
             self.approved.set(False);self.terms_checked.set(False)
         self.cancelled.clear()
-        self.rows.delete(*self.rows.get_children())
+        self.dashboard.set_result(None)
+        self.started=time.monotonic()
+        self.stage='준비'
+        self.progress_text.set('준비 · 0초')
         self.start_button.config(state='disabled');self.cancel_button.config(state='normal')
         self.status.set('개발 진단 및 보고서 생성 중')
-        self.worker=threading.Thread(target=_run_worker,args=(self.events,self.cancelled,package,output,plan,mode),daemon=False);self.worker.start()
+        self.worker=threading.Thread(target=_run_worker,args=(self.events,self.cancelled,package,output,plan,mode,self.progress_events.put),daemon=False);self.worker.start()
         self.root.after(100,self.poll)
 
     def cancel(self):
         self.cancelled.set();self.status.set('취소 요청됨 — 현재 브라우저 작업 종료 후 처리')
 
     def poll(self):
+        while True:
+            try:self.stage=self.progress_events.get_nowait()
+            except queue.Empty:break
+        elapsed=max(0,int(time.monotonic()-self.started)) if self.started is not None else 0
+        stage='취소 처리 중' if self.cancelled.is_set() else self.stage
+        self.progress_text.set(f'{stage} · 경과 {elapsed}초')
         try:message=self.events.get_nowait()
         except queue.Empty:
             self.root.after(100,self.poll);return
@@ -195,9 +216,9 @@ class InspectorApp:
         if self.closed:
             self.root.destroy();return
         result=message['result']
-        if result:
-            for f in result['findings']:
-                self.rows.insert('', 'end',values=(f['req'],f['rule'],f['outcome'],f['count']))
+        self.dashboard.set_result(result)
+        self.progress_text.set(f'실행 종료 · 경과 {elapsed}초')
+        self.started=None
         self.status.set(message['status']+(' | '+message['folder'] if message['folder'] else ''))
         self.start_button.config(state='normal');self.cancel_button.config(state='disabled')
 
