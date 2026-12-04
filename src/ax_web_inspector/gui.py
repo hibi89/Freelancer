@@ -10,7 +10,7 @@ import time
 
 from .browser import FixtureResource
 from .orchestrator import PACKAGES, inspect_fixture
-from .report import export_report
+from .report import export_report, validate_result
 from .scope import ScanPlan, ScopeError
 from .static_scan import inspect_browser, inspect_http, inspect_synthetic_browser
 from .orchestrator_profile import allowed_packages, require_package
@@ -35,6 +35,7 @@ def run_demo(package, output, cancelled=lambda:False, *, progress=lambda _:None)
     if cancelled():
         return {'status':'CANCELLED','result':None,'folder':None}
     progress('HTML / PDF / JSON 생성')
+    result=validate_result(result)
     folder,manifest=export_report(result,output,executable_path=exe)
     if cancelled():
         return {'status':'CANCELLED_AFTER_EXPORT','result':None,'folder':str(folder)}
@@ -54,6 +55,7 @@ def run_full_demo(package, output, *, progress=lambda _:None):
     progress('외부 요청 없는 합성 Chromium 진단')
     result=inspect_synthetic_browser(package, executable_path=exe, progress=progress)
     progress('HTML / PDF / JSON 생성')
+    result=validate_result(result)
     folder,manifest=export_report(result,output,executable_path=exe)
     return {'status':manifest['status'],'result':result,'folder':str(folder),'manifest':manifest}
 
@@ -81,6 +83,7 @@ def _run_scoped(package, output, plan, cancelled, *, browser, progress=lambda _:
     if result['coverage']['cancelled'] or cancelled():
         return {'status':'CANCELLED','result':None,'folder':None}
     progress('HTML / PDF / JSON 생성')
+    result=validate_result(result)
     folder,manifest=export_report(result,output,executable_path=exe)
     if cancelled():
         return {'status':'CANCELLED_AFTER_EXPORT','result':None,'folder':str(folder)}
