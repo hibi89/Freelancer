@@ -36,3 +36,10 @@ class UIEvidenceTests(unittest.TestCase):
         rows = capture_ui_evidence([self.obs], findings)
         self.assertEqual(rows, clean_ui_evidence(rows, 1, findings))
         self.assertIn('3, 8', element_detail(rows[0]))
+
+    def test_large_ratio_and_pagination(self):
+        rows = capture_ui_evidence([self.obs], self.findings)
+        with self.assertRaises(ValueError):
+            clean_ui_evidence([dict(rows[0], elements=[{'index': 0, 'ratio': 10**1000, 'threshold': 3}])], 1, self.findings)
+        rows[0]['elements'] = [{'index': i, 'ratio': 2, 'threshold': 3} for i in range(200)]
+        self.assertEqual(ui_evidence_html(rows).count('<tr>'), 26)
