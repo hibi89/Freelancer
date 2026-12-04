@@ -47,6 +47,8 @@ def behavior(observation):
         result.append(Finding("R05", "browser_requests_blocked", p, "NOT_RUN", "INFO", observation.blocked_requests, vp))
     if observation.failed_requests:
         result.append(Finding("R05", "browser_resource_network_error", p, "WARN", "MEDIUM", observation.failed_requests, vp))
+    from .behavior_request import request_findings
+    result.extend(request_findings(observation))
     for status in sorted(set(observation.http_errors)):
         outcome = "FAIL" if status in (404, 410) else "WARN"
         result.append(Finding("R05", f"browser_resource_http_{status}", p, outcome, "MEDIUM",

@@ -102,6 +102,8 @@ def render_html(result):
         provenance='<h2>HTTP 실행 근거</h2><p>실행 ID: '+e(ev['run_id'])+' · '+e(ev['engine'])+'</p><p>시작: '+e(ev['started_at'])+' / 종료: '+e(ev['finished_at'])+'</p><p>페이지 ID는 승인 입력 순서(0부터)입니다. URL 원문 대신 SHA-256 식별값을 기록합니다. 이 값은 익명성 또는 외부 검증을 보장하지 않습니다.</p><table><thead><tr><th>페이지</th><th>URL 식별값</th><th>HTTP 상태</th><th>최종 페이지 ID</th><th>관측 시각</th></tr></thead><tbody>'+evidence_rows+'</tbody></table>'
     elif r['mode']!='SYNTHETIC_ONLY':
         provenance='<p>실행 근거 메타데이터 미제공 (이전 형식).</p>'
+    if any(f['rule'].startswith('approved_resource_') for f in r['findings']):
+        provenance += '<p>approved_resource_N은 승인 자원 입력 순서(0부터)입니다. GET/HEAD 관측 및 HTTP 상태, 정책 차단, 연결 실패를 구분하며 원문 주소는 저장하지 않습니다. 반복 렌더링이나 캐시 응답 재사용은 별도 네트워크 전송 횟수를 뜻하지 않습니다.</p>'
     performance=''
     if 'imported_lighthouse' in r:
         performance='<h2>Lighthouse 가져온 자료 — 출처 미검증</h2><p>종합 점수와 개선 우선순위 산정에서 제외했습니다.</p>'+_lighthouse_html(r['imported_lighthouse'], e)

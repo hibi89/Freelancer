@@ -3,6 +3,7 @@ import asyncio
 from contextlib import asynccontextmanager, suppress
 
 from .scope import REDIRECTS, ScopeError, normalize_url
+from .checks.behavior_request import ResourceEvidence
 
 
 _POLICY = ("sandbox allow-scripts allow-same-origin; object-src 'none'; "
@@ -135,6 +136,7 @@ class PageRoutes:
         self.blocked = 0
         self.network_error = 0
         self.http_errors = []
+        self.resource_evidence = ResourceEvidence(network.plan.resources)
 
     async def install(self, context):
         if not hasattr(context, "route_web_socket"):
@@ -152,6 +154,7 @@ class PageRoutes:
 
         request = route.request
         main = False
+        target = None
         try:
             if not self.active or self.network.transport.cancelled():
                 await route.abort()
@@ -176,6 +179,7 @@ class PageRoutes:
                     # Playwright routes only the first hop of a browser redirect.
                     # Do not emit a Location or replay a resource under a different URL.
                     self.blocked += 1
+                    self.resource_evidence.record(target, request.method, 'blocked')
                 await route.abort("aborted")
                 return
             if main:
@@ -187,14 +191,19 @@ class PageRoutes:
             if not 200 <= response.status <= 599:
                 raise ScopeError("BROWSER_STATUS_UNSUPPORTED")
             await route.fulfill(status=response.status, body=response.body, headers=_headers(response))
+            if not main:
+                self.resource_evidence.record(target, request.method, 'http', response.status)
         except ScopeError as exc:
             reason = str(exc)
             if main:
                 self.error = reason
             if reason in _BLOCKED:
                 self.blocked += 1
+                if not main:
+                    self.resource_evidence.record(target, request.method, 'blocked')
             elif reason == "NETWORK_FAILED" and not main:
                 self.network_error += 1
+                self.resource_evidence.record(target, request.method, 'network_error')
             elif reason not in ("BROWSER_DOCUMENT_UNSUPPORTED", "BROWSER_STATUS_UNSUPPORTED", "CANCELLED"):
                 self.network.failure = reason
             with suppress(Error):

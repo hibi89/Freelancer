@@ -89,6 +89,7 @@ async def _observe(page, routes, index, viewport):
             raise ScopeError(routes.error or routes.network.failure)
         if normalize_url(page.url) != routes.target:
             raise ScopeError("BROWSER_LOCATION_CHANGED")
+        dom['resource_evidence'] = routes.resource_evidence.snapshot()
         return Observation(index, viewport, routes.response.status, page_errors, console_errors,
                            routes.network_error, routes.blocked, tuple(routes.http_errors), dom,
                            "OBSERVED_SCOPED")
