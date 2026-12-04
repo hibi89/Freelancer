@@ -41,3 +41,14 @@ class CoverageTests(unittest.TestCase):
     def test_missing_run_evidence(self):
         self.assertEqual(metric_coverage(dict(status='ERROR', evidence=None)), ())
         self.assertFalse(complete_lab_runs([dict(page=0,status='ERROR',evidence=None)], 1))
+
+    def test_safe_unavailable_reason(self):
+        from ax_web_inspector.checks.performance_status import unavailable_reason
+        self.assertEqual(unavailable_reason({}), 'LIGHTHOUSE_METRICS_UNAVAILABLE_MISSING')
+        for fields, suffix in (({'errorMessage':'private URL'}, 'AUDIT_ERROR'),
+                               ({'scoreDisplayMode':'error'}, 'FORMAT'),
+                               ({'scoreDisplayMode':'numeric'}, 'VALUE')):
+            audits = {key:dict(numericUnit=unit, **fields) for key,(unit,_) in LAB_TARGETS.items()}
+            self.assertEqual(unavailable_reason(audits), 'LIGHTHOUSE_METRICS_UNAVAILABLE_'+suffix)
+        self.assertEqual(unavailable_reason({'largest-contentful-paint':{'errorMessage':'private URL'}}),
+                         'LIGHTHOUSE_METRICS_UNAVAILABLE')
