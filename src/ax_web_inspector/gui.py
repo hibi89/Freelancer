@@ -56,6 +56,15 @@ def run_http_partial(package, output, plan, cancelled=lambda:False):
     return {'status':manifest['status'],'result':result,'folder':str(folder)}
 
 
+def _run_worker(events, cancelled, package, output, plan):
+    """Worker holds only data and synchronization objects, never Tk widgets."""
+    try:
+        result = run_http_partial(package, output, plan, cancelled.is_set) if plan else run_demo(package, output, cancelled.is_set)
+    except Exception:
+        result = {'status':'EXECUTION_FAILED','result':None,'folder':None}
+    events.put(result)
+
+
 class InspectorApp:
     def __init__(self, root):
         import tkinter as tk
@@ -124,11 +133,7 @@ class InspectorApp:
         self.rows.delete(*self.rows.get_children())
         self.start_button.config(state='disabled');self.cancel_button.config(state='normal')
         self.status.set('개발 진단 및 보고서 생성 중')
-        def work():
-            try:
-                self.events.put(run_http_partial(package,output,plan,self.cancelled.is_set) if plan else run_demo(package,output,self.cancelled.is_set))
-            except Exception:self.events.put({'status':'EXECUTION_FAILED','result':None,'folder':None})
-        self.worker=threading.Thread(target=work,daemon=False);self.worker.start()
+        self.worker=threading.Thread(target=_run_worker,args=(self.events,self.cancelled,package,output,plan),daemon=False);self.worker.start()
         self.root.after(100,self.poll)
 
     def cancel(self):
@@ -138,6 +143,11 @@ class InspectorApp:
         try:message=self.events.get_nowait()
         except queue.Empty:
             self.root.after(100,self.poll);return
+        # The result is queued as the worker's final operation. Join before
+        # releasing or destroying any GUI state.
+        if self.worker is not None:
+            self.worker.join()
+            self.worker=None
         if self.closed:
             self.root.destroy();return
         result=message['result']

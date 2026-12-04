@@ -1,4 +1,5 @@
 import os
+import gc
 import shutil
 import tempfile
 import time
@@ -31,6 +32,8 @@ class GuiTests(unittest.TestCase):
         finally:
             if app.worker:app.worker.join(timeout=30)
             root.destroy()
+            del app, root
+            gc.collect()
 
     @unittest.skipUnless(os.environ.get('DISPLAY') or os.name=='nt','display unavailable')
     def test_http_gui_consent_and_partial_report(self):
@@ -56,3 +59,5 @@ class GuiTests(unittest.TestCase):
         finally:
             if app.worker:app.worker.join(timeout=30)
             root.destroy()
+            del app, root
+            gc.collect()
