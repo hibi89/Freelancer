@@ -108,6 +108,12 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
             raise ValueError('LIGHTHOUSE_RUNTIME_INVALID') from None
         if not isinstance(package, dict) or package.get('version') != '13.7.0':
             raise ValueError('LIGHTHOUSE_VERSION_UNSUPPORTED')
+        # Detect exact-version/hash conflicts before expensive build work.
+        # Validation is read-only here; repeat against the newly copied bundle.
+        if notice_dir is not None:
+            stage_npm_notices(lighthouse_root / 'node_modules', notice_dir, validate_only=True)
+        if chromium_notice_dir is not None:
+            stage_chromium_notice(chromium_dir, chromium_notice_dir, validate_only=True)
     dest = _new_destination(parent, 'axwi-dev-windows')
     staging = dest / 'src' / 'ax_web_inspector'
     shutil.copytree(ROOT / 'src' / 'ax_web_inspector', staging, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
