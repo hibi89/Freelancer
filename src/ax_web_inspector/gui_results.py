@@ -3,6 +3,7 @@ import tkinter as tk
 from tkinter import ttk
 from .gui_insights import open_insights
 from .gui_visuals import OutcomeStrip, mount_detail, outcome_counts
+from .gui_style import scrollable_settings, bind_settings_focus
 from .orchestrator_priority import ADVICE
 from .link_evidence import link_detail
 from .ui_evidence import element_detail
@@ -52,15 +53,18 @@ class ResultDashboard(ttk.Frame):
         self.summary = tk.StringVar(value='진단 결과 없음')
         self.detail = tk.StringVar(value='결과를 선택하면 관측 근거가 표시됩니다.')
         self.overview = tk.StringVar(value='진단 결과 없음')
-        header = ttk.Frame(self)
+        # The result body may exceed the available height on Windows DPI.
+        # Keep all controls and the table reachable without shrinking to zero.
+        self.canvas, content = scrollable_settings(self)
+        header = ttk.Frame(content)
         header.pack(fill='x', pady=(0, 3))
         self.insights_button = ttk.Button(header, text='상세 진단', command=self.show_insights, state='disabled')
         self.insights_button.pack(side='right', padx=(4, 0))
         ttk.Label(header, textvariable=self.overview, wraplength=500).pack(side='left', fill='x', expand=True)
-        self.outcomes = OutcomeStrip(self, self.select_outcome)
+        self.outcomes = OutcomeStrip(content, self.select_outcome)
         self.outcomes.pack(fill='x', pady=(2, 3))
-        ttk.Label(self, textvariable=self.summary, wraplength=780).pack(anchor='w', pady=(0, 5))
-        filters = ttk.Frame(self)
+        ttk.Label(content, textvariable=self.summary, wraplength=780).pack(anchor='w', pady=(0, 5))
+        filters = ttk.Frame(content)
         filters.pack(fill='x')
         self.filters = {}
         self.boxes = {}
@@ -78,8 +82,7 @@ class ResultDashboard(ttk.Frame):
             self.filters[key] = variable
             self.boxes[key] = box
         ttk.Button(filters, text='필터 초기화', command=self.reset_filters).grid(row=1, column=4, columnspan=2, sticky='w')
-        self.detail_body = mount_detail(self, self.detail)
-        holder = ttk.Frame(self)
+        holder = ttk.Frame(content)
         holder.pack(fill='both', expand=True, pady=(5, 0))
         self.rows = ttk.Treeview(holder, columns=COLUMNS, show='headings', selectmode='browse', height=7)
         for col, title, width in zip(COLUMNS, ('REQ', '검사 규칙', '페이지', '화면', '결과', '중요도', '건수'), (55, 240, 55, 85, 85, 80, 60)):
@@ -93,6 +96,8 @@ class ResultDashboard(ttk.Frame):
         holder.rowconfigure(0, weight=1)
         holder.columnconfigure(0, weight=1)
         self.rows.configure(yscrollcommand=y.set, xscrollcommand=x.set)
+        self.detail_body = mount_detail(content, self.detail)
+        bind_settings_focus(self.canvas, content)
         self.rows.bind('<<TreeviewSelect>>', self.show_detail)
         for key, color in (('FAIL','#a21c30'), ('WARN','#805200'), ('ERROR','#82334b'), ('NOT_RUN','#536575')):
             self.rows.tag_configure(key, foreground=color)
