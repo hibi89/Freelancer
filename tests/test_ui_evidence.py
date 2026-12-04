@@ -43,3 +43,13 @@ class UIEvidenceTests(unittest.TestCase):
             clean_ui_evidence([dict(rows[0], elements=[{'index': 0, 'ratio': 10**1000, 'threshold': 3}])], 1, self.findings)
         rows[0]['elements'] = [{'index': i, 'ratio': 2, 'threshold': 3} for i in range(200)]
         self.assertEqual(ui_evidence_html(rows).count('<tr>'), 26)
+
+    def test_trace_reference_without_fake_timestamp(self):
+        from ax_web_inspector.report_trace import check_trace
+        rows = capture_ui_evidence([self.obs], self.findings)
+        result = {'findings': [*self.findings, dict(self.findings[0], outcome='NOT_RUN')], 'ui_evidence': rows}
+        traces = check_trace(result)
+        self.assertIsNone(traces[0]['observed_at'])
+        self.assertEqual(len(traces[0]['evidence_ids']), 1)
+        self.assertIn(traces[0]['evidence_ids'][0], ui_evidence_html(rows))
+        self.assertEqual(traces[1]['evidence_ids'], [])
