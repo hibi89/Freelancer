@@ -1,5 +1,6 @@
 """Coverage of the five required lab metrics; not a site quality grade."""
 from ..score_policy import LAB_TARGETS
+from .performance_diagnostics import audit_failure_suffix
 
 
 def metric_coverage(run):
@@ -49,6 +50,8 @@ def unavailable_reason(audits):
             kinds.add('FORMAT')
         else:
             kinds.add('VALUE')
+    if kinds == {'AUDIT_ERROR'}:
+        return 'LIGHTHOUSE_METRICS_UNAVAILABLE_' + audit_failure_suffix([audits[key] for key in LAB_TARGETS])
     if len(kinds) == 1:
         return 'LIGHTHOUSE_METRICS_UNAVAILABLE_' + next(iter(kinds))
     return 'LIGHTHOUSE_METRICS_UNAVAILABLE'
