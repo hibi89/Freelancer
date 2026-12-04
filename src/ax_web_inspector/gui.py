@@ -8,6 +8,7 @@ import queue
 import re
 import shutil
 import threading
+import sys
 
 from .browser import FixtureResource
 from .orchestrator import PACKAGES, inspect_fixture
@@ -21,6 +22,10 @@ def preflight():
     if importlib.util.find_spec('playwright') is None:
         raise ScopeError('PLAYWRIGHT_MISSING')
     executable = os.environ.get('AX_CHROMIUM') or shutil.which('chromium')
+    if not executable and getattr(sys, 'frozen', False):
+        bundled = Path(sys.executable).resolve().parent / 'runtime' / 'chromium' / 'chrome.exe'
+        if bundled.is_file():
+            executable = str(bundled)
     if executable and not Path(executable).is_file():
         raise ScopeError('CHROMIUM_PATH_INVALID')
     # No downloads or installations. Bundled Playwright Chromium may be used.

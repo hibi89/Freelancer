@@ -7,11 +7,34 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 from scripts.build_dev import source_archive, windows_build, runtime_inventory
 
 
 class PackagingTests(unittest.TestCase):
+    def test_incomplete_bundle_rejected_before_output(self):
+        if os.name != 'nt':
+            self.skipTest('Windows builder')
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaisesRegex(ValueError, 'RUNTIME_INPUTS_INCOMPLETE'):
+                windows_build(d, chromium_dir=d)
+            self.assertEqual(list(Path(d).iterdir()), [])
+
+    def test_frozen_runtime_discovery(self):
+        from ax_web_inspector.checks.performance_runner import _runtime
+        with tempfile.TemporaryDirectory() as d:
+            runtime = Path(d) / 'runtime'
+            (runtime / 'node').mkdir(parents=True)
+            (runtime / 'node' / 'node.exe').touch()
+            package = runtime / 'lighthouse' / 'node_modules' / 'lighthouse'
+            package.mkdir(parents=True)
+            (package / 'package.json').write_text('{"version":"13.7.0"}')
+            with patch.dict(os.environ, {'AX_LIGHTHOUSE_ROOT': ''}), patch.object(sys, 'frozen', True, create=True), patch.object(sys, 'executable', str(Path(d) / 'app.exe')):
+                node, root = _runtime()
+            self.assertEqual(Path(node), runtime / 'node' / 'node.exe')
+            self.assertEqual(root, runtime / 'lighthouse')
+
     def test_source_archive_actual_launch(self):
         with tempfile.TemporaryDirectory() as d:
             p=source_archive(d)

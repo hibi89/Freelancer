@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import sys
 
 from ..browser_live import CONTEXT_OPTIONS, within_stage
 from ..browser_scope import PageRoutes
@@ -73,6 +74,14 @@ try {
 def _runtime():
     root = os.environ.get("AX_LIGHTHOUSE_ROOT")
     node = shutil.which("node")
+    if getattr(sys, "frozen", False):
+        runtime = Path(sys.executable).resolve().parent / "runtime"
+        bundled_node = runtime / "node" / "node.exe"
+        bundled_root = runtime / "lighthouse"
+        if not root and (bundled_root / "node_modules" / "lighthouse" / "package.json").is_file():
+            root = str(bundled_root)
+        if bundled_node.is_file():
+            node = str(bundled_node)
     if not root or not node:
         raise ScopeError("LIGHTHOUSE_RUNTIME_MISSING")
     root = Path(root).resolve()
