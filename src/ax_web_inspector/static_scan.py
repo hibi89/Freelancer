@@ -6,6 +6,7 @@ from .report_evidence import start_evidence, record_response, utc_now
 from .report_context import capture_context
 from .checks.behavior_resources import inspect_resources
 from .orchestrator_priority import improvement_plan
+from .orchestrator_score import attach_score
 
 
 def inspect_http(package, plan, *, cancelled=lambda: False, lighthouse_path=None, progress=lambda _: None):
@@ -54,7 +55,7 @@ def inspect_http(package, plan, *, cancelled=lambda: False, lighthouse_path=None
     if imported is not None:
         result['imported_lighthouse']=imported
     # The report deliberately contains page indices, not raw URLs or bodies.
-    return result
+    return attach_score(result)
 
 
 def _inspect_browser(package, plan, transport, *, mode, executable_path=None,
@@ -90,7 +91,7 @@ def _inspect_browser(package, plan, transport, *, mode, executable_path=None,
         result['scan_context'] = context
     if performance:
         result['lighthouse_runs'] = audits
-    return result
+    return attach_score(result)
 
 
 def inspect_browser(package, plan, *, executable_path=None, cancelled=lambda: False, progress=lambda _: None):
