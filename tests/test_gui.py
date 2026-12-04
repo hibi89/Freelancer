@@ -41,9 +41,12 @@ class GuiTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as d:
                 app.output.set(d);app.package.set('STANDARD');app.start_button.invoke()
                 until=time.monotonic()+30
-                while not app.status.get().startswith(('PARTIAL_SYNTHETIC_REPORT_SAVED','EXECUTION_FAILED','REPORT_EXPORT_FAILED')) and time.monotonic()<until:
+                while app.worker is not None and time.monotonic()<until:
                     root.update();time.sleep(.03)
-                self.assertTrue(app.status.get().startswith('PARTIAL_SYNTHETIC_REPORT_SAVED'),app.status.get())
+                self.assertIsNone(app.worker)
+                self.assertEqual(app.saved_status,'PARTIAL_SYNTHETIC_REPORT_SAVED')
+                self.assertIsNotNone(app.saved_folder)
+                self.assertIn('저장 완료',app.status.get())
                 self.assertGreater(len(app.rows.get_children()),0)
                 self.assertEqual(len(list(Path(d).glob('axwi-*/report.pdf'))),1)
         finally:
@@ -67,9 +70,12 @@ class GuiTests(unittest.TestCase):
                 fetch.assert_not_called()
                 app.approved.set(True);app.terms_checked.set(True);app.start_button.invoke()
                 until=time.monotonic()+30
-                while not app.status.get().startswith(('PARTIAL_HTTP_REPORT_SAVED','EXECUTION_FAILED','REPORT_EXPORT_FAILED')) and time.monotonic()<until:
+                while app.worker is not None and time.monotonic()<until:
                     root.update();time.sleep(.03)
-                self.assertTrue(app.status.get().startswith('PARTIAL_HTTP_REPORT_SAVED'),app.status.get())
+                self.assertIsNone(app.worker)
+                self.assertEqual(app.saved_status,'PARTIAL_HTTP_REPORT_SAVED')
+                self.assertIsNotNone(app.saved_folder)
+                self.assertIn('저장 완료',app.status.get())
                 self.assertEqual(fetch.call_count,1)
                 self.assertGreater(len(app.rows.get_children()),0)
                 self.assertEqual(len(list(Path(d).glob('axwi-*/report.pdf'))),1)
@@ -100,9 +106,12 @@ class GuiTests(unittest.TestCase):
                 app.additional_pages.set('https://example.com/about https://example.com/help')
                 app.approved.set(True);app.terms_checked.set(True);app.start_button.invoke()
                 until=time.monotonic()+30
-                while not app.status.get().startswith(('PARTIAL_HTTP_REPORT_SAVED','EXECUTION_FAILED','REPORT_EXPORT_FAILED')) and time.monotonic()<until:
+                while app.worker is not None and time.monotonic()<until:
                     root.update();time.sleep(.03)
-                self.assertTrue(app.status.get().startswith('PARTIAL_HTTP_REPORT_SAVED'),app.status.get())
+                self.assertIsNone(app.worker)
+                self.assertEqual(app.saved_status,'PARTIAL_HTTP_REPORT_SAVED')
+                self.assertIsNotNone(app.saved_folder)
+                self.assertIn('저장 완료',app.status.get())
                 self.assertEqual(fetch.call_count,3)
                 self.assertFalse(app.approved.get());self.assertFalse(app.terms_checked.get())
         finally:
