@@ -13,8 +13,10 @@ import zipfile
 
 if __package__:
     from .bundle_manifest import check_source, file_digest, verify_manifest, write_manifest
+    from .license_inventory import write_inventory
 else:
     from bundle_manifest import check_source, file_digest, verify_manifest, write_manifest
+    from license_inventory import write_inventory
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = ('DEVELOPMENT', 'STANDARD', 'DELUXE', 'PREMIUM')
@@ -106,7 +108,7 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
     (staging / 'build_profile.py').write_text(profile_text, encoding='utf-8')
     command = [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--onedir', '--console',
                '--name', 'AXWebInspector-DEV', '--paths', str(dest/'src'),
-               '--collect-all', 'playwright', '--hidden-import', 'ax_web_inspector.build_profile', '--distpath', str(dest/'dist'),
+               '--collect-all', 'playwright', '--recursive-copy-metadata', 'playwright', '--hidden-import', 'ax_web_inspector.build_profile', '--distpath', str(dest/'dist'),
                '--workpath', str(dest/'work'), '--specpath', str(dest),
                str(ROOT/'packaging'/'launcher.py')]
     try:
@@ -122,10 +124,17 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
             shutil.copytree(chromium_dir, runtime / 'chromium')
             (runtime / 'node').mkdir(parents=True)
             shutil.copy2(node_exe, runtime / 'node' / 'node.exe')
+            # Preserve available upstream notices without inventing rights approval.
+            for name in ('LICENSE', 'LICENSE.txt', 'LICENSE.md', 'NOTICE', 'NOTICE.txt'):
+                notice = node_exe.parent / name
+                if notice.exists() or notice.is_symlink():
+                    file_digest(notice)
+                    shutil.copy2(notice, runtime / 'node' / name)
             # Windows' extended-length paths allow deeply nested npm packages.
             source_modules = str(lighthouse_root / 'node_modules')
             target_modules = str((runtime / 'lighthouse' / 'node_modules').resolve())
             shutil.copytree('\\\\?\\' + source_modules, '\\\\?\\' + target_modules)
+        license_summary = write_inventory(exe.parent)
         integrity = write_manifest(exe.parent)
         # This is a build candidate, not clean-machine or licensing proof.
         manifest = {'kind':'DEVELOPMENT_WINDOWS_BUILD', 'runtime':inventory,
@@ -133,7 +142,7 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
                     'profile':profile,'purchase_verified':False,
                     'release_approved':False,'clean_install_verified':False,
                     'runtime_inputs_copied':bool(all(supplied)),
-                    'bundle_integrity':integrity}
+                    'bundle_integrity':integrity, 'license_evidence':license_summary}
     except (OSError, ValueError, subprocess.SubprocessError):
         (dest/'manifest.json').write_text(json.dumps({'status':'BUILD_FAILED','release_approved':False}),encoding='utf-8')
         raise
