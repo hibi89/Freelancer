@@ -13,7 +13,11 @@ REMEDIES = {
     'CHROMIUM_PATH_INVALID': 'AX_CHROMIUM 설정 또는 설치된 Chromium 파일을 확인하십시오.',
     'CHROMIUM_RUNTIME_MISSING': 'Chromium 런타임을 설치하거나 완전한 배포 폴더를 복원하십시오.',
     'PLAYWRIGHT_RUNTIME_UNAVAILABLE': 'Playwright 드라이버와 설치 파일을 확인하십시오.',
-    'LIGHTHOUSE_RUNTIME_MISSING': 'Node와 Lighthouse 런타임을 확인하십시오. 성능 검사는 미측정일 수 있습니다.',
+    'LIGHTHOUSE_RUNTIME_MISSING': 'Node와 Lighthouse 런타임을 설치하거나 완전한 배포 폴더를 복원하십시오.',
+    'LIGHTHOUSE_VERSION_UNSUPPORTED': '지원되는 Lighthouse 13.7.0 런타임을 복원하십시오.',
+    'LIGHTHOUSE_NODE_UNSUPPORTED': 'Node 22.19 이상 지원 버전을 확인하십시오.',
+    'LIGHTHOUSE_DEPENDENCIES_UNAVAILABLE': 'Lighthouse 및 Puppeteer 의존성이 포함된 완전한 배포 폴더를 복원하십시오.',
+    'LIGHTHOUSE_PREFLIGHT_TIMEOUT': '로컬 런타임 초기화가 지연되었습니다. 설치 상태를 확인한 뒤 다시 실행하십시오.',
 }
 
 
