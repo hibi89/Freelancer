@@ -6,6 +6,8 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from contextlib import redirect_stdout
+from io import StringIO
 from ax_web_inspector.scope import ScanPlan, ScopeError
 from ax_web_inspector.checks.performance import parse_lighthouse, load_lighthouse, main
 
@@ -55,9 +57,11 @@ class PerformanceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / 'report.json'; path.write_bytes(self.raw())
             self.assertFalse(load_lighthouse(path, self.plan)['sale_approved'])
-            with patch('ax_web_inspector.orchestrator_profile.PROFILE','STANDARD'), patch('ax_web_inspector.checks.performance.load_lighthouse') as load:
+            output = StringIO()
+            with patch('ax_web_inspector.orchestrator_profile.PROFILE','STANDARD'), patch('ax_web_inspector.checks.performance.load_lighthouse') as load, redirect_stdout(output):
                 self.assertEqual(main(['--input',str(path),'--url',self.plan.start,'--package','DELUXE','--authorized','--terms-checked']),2)
                 load.assert_not_called()
+            self.assertEqual(json.loads(output.getvalue()), {'status':'IMPORT_REJECTED','sale_approved':False})
             path.write_bytes(b'x' * (8*1024*1024 + 1))
             with self.assertRaises(ScopeError): load_lighthouse(path, self.plan)
         with self.assertRaises(ScopeError): parse_lighthouse(b'{"a":1,"a":2}', self.plan)
