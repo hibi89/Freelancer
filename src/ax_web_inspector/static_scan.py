@@ -7,10 +7,19 @@ from .orchestrator import PACKAGES, summarize
 from .orchestrator_profile import require_package, allowed_packages
 
 
-def inspect_http(package, plan, *, cancelled=lambda: False):
+def inspect_http(package, plan, *, cancelled=lambda: False, lighthouse_path=None):
     if package not in PACKAGES or type(plan) is not ScanPlan:
         raise ScopeError('PACKAGE_OR_PLAN_DENIED')
     require_package(package)
+    imported = None
+    if lighthouse_path is not None:
+        if package not in ('DELUXE','PREMIUM'):
+            raise ScopeError('LIGHTHOUSE_PACKAGE_DENIED')
+        from .checks.performance import load_lighthouse
+        try:
+            imported = load_lighthouse(lighthouse_path, plan)
+        except OSError:
+            raise ScopeError('LIGHTHOUSE_FILE_UNREADABLE') from None
     transport = ScopedTransport(plan, cancelled=cancelled)
     responses = {}
     failures = []
@@ -33,6 +42,8 @@ def inspect_http(package, plan, *, cancelled=lambda: False):
     result.update(mode='SCOPED_HTTP_PARTIAL', status='PARTIAL', score=None,
                   limitations=['LIVE_BROWSER_HOLD','HTTP_ONLY_NO_JS','FULL_ACCESSIBILITY_NOT_RUN','LIGHTHOUSE_NOT_RUN','ENTITLEMENT_NOT_IMPLEMENTED'],
                   coverage={'requested':len(plan.pages),'received':len(responses),'cancelled':bool(cancelled()),'failures':failures})
+    if imported is not None:
+        result['imported_lighthouse']=imported
     # The report deliberately contains page indices, not raw URLs or bodies.
     return result
 
@@ -46,12 +57,13 @@ def main(argv=None):
     parser.add_argument('--package', choices=allowed_packages(), required=True)
     parser.add_argument('--authorized', action='store_true')
     parser.add_argument('--terms-checked', action='store_true')
+    parser.add_argument('--lighthouse-json', help='Optional unverified local LHR for the starting URL')
     parser.add_argument('--output', help='Existing local output directory for partial HTML/PDF reports')
     parser.add_argument('--development-partial', action='store_true', required=True)
     args = parser.parse_args(argv)
     try:
         plan = ScanPlan(args.url,args.authorized,args.terms_checked,tuple(args.page))
-        result = inspect_http(args.package,plan)
+        result = inspect_http(args.package,plan,lighthouse_path=args.lighthouse_json)
     except ScopeError as exc:
         print(json.dumps({'status':'REJECTED','reason':str(exc),'sale_approved':False}))
         return 2

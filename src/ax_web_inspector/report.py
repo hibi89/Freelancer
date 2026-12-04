@@ -10,6 +10,7 @@ from .scope import ScopeError
 from .orchestrator import PACKAGES
 from .orchestrator_profile import require_package
 from .orchestrator_priority import improvement_plan
+from .checks.performance_report import clean_imported_evidence
 
 OUTCOMES = {'PASS','FAIL','WARN','NOT_RUN','ERROR'}
 SEVERITIES = {'HIGH','MEDIUM','INFO'}
@@ -49,6 +50,10 @@ def validate_result(result):
                 raise ScopeError('RESULT_FAILURE')
             failures.append(dict(f))
         clean_result['coverage']={'requested':count,'received':c['received'],'cancelled':c['cancelled'],'failures':failures}
+    if 'imported_lighthouse' in result:
+        if mode!='SCOPED_HTTP_PARTIAL' or result['package'] not in ('DELUXE','PREMIUM'):
+            raise ScopeError('LIGHTHOUSE_PACKAGE_DENIED')
+        clean_result['imported_lighthouse']=clean_imported_evidence(result['imported_lighthouse'],count)
     if result['package'] == 'PREMIUM':
         clean_result['improvement_plan'] = improvement_plan(clean)
     return clean_result
@@ -62,6 +67,12 @@ def render_html(result):
     counts=' · '.join(e(k)+': '+str(sum(f['outcome']==k for f in r['findings'])) for k in ('PASS','FAIL','WARN','NOT_RUN','ERROR'))
     limitations=''.join('<li>'+e(x)+'</li>' for x in r['limitations'])
     warning='합성 검증 전용 — 실제 고객 사이트 진단 보고서가 아닙니다.' if r['mode']=='SYNTHETIC_ONLY' else 'HTTP 정적 부분 진단 — 브라우저·성능·전체 접근성 미검증. 판매용 완성 결과가 아닙니다.'
+    imported=''
+    if 'imported_lighthouse' in r:
+        lr=r['imported_lighthouse']
+        metric_rows=''.join('<tr><td>'+e(m['id'])+'</td><td>'+e(m['value'] if m['value'] is not None else '미측정')+'</td><td>'+e(m['unit'])+'</td><td>'+e(m['status'])+'</td></tr>' for m in lr['metrics'])
+        audit_rows=''.join('<li>'+e(a['id'])+': '+e(a['status'])+'</li>' for a in lr['accessibility'])
+        imported='<h2>Lighthouse 가져온 자료 — 출처 미검증</h2><p>자동 실행 결과가 아니며 종합 점수나 개선 우선순위에 반영하지 않습니다. 페이지 ID '+e(lr['page'])+' · 버전 '+e(lr['version'])+' · '+e(lr['observed_at'])+' · '+e(lr['form_factor'])+' / '+e(lr['throttling_method'])+'</p><table><thead><tr><th>지표</th><th>값</th><th>단위</th><th>상태</th></tr></thead><tbody>'+metric_rows+'</tbody></table><ul>'+audit_rows+'</ul>'
     priorities=''
     if 'improvement_plan' in r:
         plan=r['improvement_plan']
@@ -71,7 +82,7 @@ def render_html(result):
     if 'coverage' in r:
         c=r['coverage']
         coverage='<p>HTTP 응답: '+e(c['received'])+' / '+e(c['requested'])+' · 취소: '+e(c['cancelled'])+'</p><ul>'+''.join('<li>페이지 '+e(f['page'])+': '+e(f['reason'])+'</li>' for f in c['failures'])+'</ul>'
-    return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><title>AX Web Inspector</title><style>@page{size:A4;margin:14mm}body{font:13px sans-serif;color:#192536;margin:24px}h1{font-size:24px}table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px solid #b9c6d3;padding:6px;overflow-wrap:anywhere}th{background:#edf2f7}tr{break-inside:avoid}thead{display:table-header-group}.warning{padding:10px;border:1px solid #b55;color:#922}</style></head><body><h1>AX Web Inspector</h1><p class="warning">'+e(warning)+' 종합 점수: INCOMPLETE</p><h2>'+e(r['package'])+'</h2><p>'+counts+'</p><p>페이지 수: '+str(r['page_count'])+' / 상태: PARTIAL</p>'+coverage+priorities+'<h2>검사 결과</h2><table><thead><tr><th>REQ</th><th>검사 규칙</th><th>페이지 ID(0부터)</th><th>화면</th><th>결과</th><th>중요도</th><th>건수</th></tr></thead><tbody>'+rows+'</tbody></table><h2>관찰된 링크 관계(0부터)</h2><p>'+edges+'</p><h2>제한</h2><ul>'+limitations+'</ul></body></html>'
+    return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><title>AX Web Inspector</title><style>@page{size:A4;margin:14mm}body{font:13px sans-serif;color:#192536;margin:24px}h1{font-size:24px}table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px solid #b9c6d3;padding:6px;overflow-wrap:anywhere}th{background:#edf2f7}tr{break-inside:avoid}thead{display:table-header-group}.warning{padding:10px;border:1px solid #b55;color:#922}</style></head><body><h1>AX Web Inspector</h1><p class="warning">'+e(warning)+' 종합 점수: INCOMPLETE</p><h2>'+e(r['package'])+'</h2><p>'+counts+'</p><p>페이지 수: '+str(r['page_count'])+' / 상태: PARTIAL</p>'+coverage+priorities+imported+'<h2>검사 결과</h2><table><thead><tr><th>REQ</th><th>검사 규칙</th><th>페이지 ID(0부터)</th><th>화면</th><th>결과</th><th>중요도</th><th>건수</th></tr></thead><tbody>'+rows+'</tbody></table><h2>관찰된 링크 관계(0부터)</h2><p>'+edges+'</p><h2>제한</h2><ul>'+limitations+'</ul></body></html>'
 
 
 def _pdf(markup, path, executable_path):
