@@ -11,6 +11,7 @@ class SummaryTests(unittest.TestCase):
         result['score_readiness'] = {'status': 'MEASURED_CANDIDATE', 'score': 100}
         summary = dashboard_summary(result)
         self.assertIsNone(summary['score'])
+        self.assertEqual(summary['score_status'],'INCOMPLETE')
         self.assertTrue(all(m['value'] is None for m in summary['metrics']))
         self.assertEqual(summary['counts'], {'FAIL': 1})
 

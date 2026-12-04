@@ -25,7 +25,7 @@ def dashboard_summary(result):
     return {'package': result['package'], 'mode': result['mode'], 'page_count': result['page_count'],
             'counts': dict(Counter(r['outcome'] for r in rows)), 'findings': rows[:100], 'total_findings': len(rows),
             'score': readiness.get('score') if eligible else None,
-            'score_status': readiness.get('status', 'INCOMPLETE') if result['package'] == 'PREMIUM' else 'NOT_APPLICABLE',
+            'score_status': ('MEASURED_CANDIDATE' if eligible else 'INCOMPLETE') if result['package'] == 'PREMIUM' else 'NOT_APPLICABLE',
             'score_reasons': readiness.get('reasons', []) if result['package'] == 'PREMIUM' else [],
             'domains': [{'req': key, 'score': domains[key]['score'] if eligible else None,
                          'measured': domains[key]['measured'], 'expected': domains[key]['expected']} for key in DOMAINS if key in domains],
