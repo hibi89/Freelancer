@@ -110,7 +110,10 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
             shutil.copytree(chromium_dir, runtime / 'chromium')
             (runtime / 'node').mkdir(parents=True)
             shutil.copy2(node_exe, runtime / 'node' / 'node.exe')
-            shutil.copytree(lighthouse_root / 'node_modules', runtime / 'lighthouse' / 'node_modules')
+            # Windows' extended-length paths allow deeply nested npm packages.
+            source_modules = str(lighthouse_root / 'node_modules')
+            target_modules = str((runtime / 'lighthouse' / 'node_modules').resolve())
+            shutil.copytree('\\\\?\\' + source_modules, '\\\\?\\' + target_modules)
         # This is a build candidate, not clean-machine or licensing proof.
         manifest = {'kind':'DEVELOPMENT_WINDOWS_BUILD', 'runtime':inventory,
                     'exe_sha256':hashlib.sha256(exe.read_bytes()).hexdigest(),
