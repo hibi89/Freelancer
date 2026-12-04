@@ -1,14 +1,17 @@
 """Explicit local GUI actions; never open a path automatically."""
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import subprocess
 
 
-SAVED = frozenset(('PARTIAL_SYNTHETIC_REPORT_SAVED', 'PARTIAL_HTTP_REPORT_SAVED', 'PARTIAL_BROWSER_REPORT_SAVED'))
+SAVED = frozenset(('PARTIAL_SYNTHETIC_REPORT_SAVED', 'PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED', 'PARTIAL_HTTP_REPORT_SAVED', 'PARTIAL_BROWSER_REPORT_SAVED'))
 FILES = frozenset(('index.html', 'result.json', 'report.pdf'))
+MAX_REPORT_BYTES = 128 * 1024 * 1024
 HELP = ('1. 패키지와 진단 모드를 선택합니다. 합성 모드는 외부 사이트에 요청하지 않습니다.\n\n'
         '2. 실제 사이트는 검사 권한과 서비스 약관을 확인하고 승인 URL 및 자원을 입력합니다. 범위를 바꾸면 다시 승인해야 합니다.\n\n'
         '3. 로컬 저장 폴더를 선택하고 진단을 시작합니다. 취소는 현재 작업 종료 후 처리됩니다.\n\n'
@@ -16,17 +19,44 @@ HELP = ('1. 패키지와 진단 모드를 선택합니다. 합성 모드는 외�
         '개발 검증용 부분 진단이며 전체 접근성·실사용자 성능·판매 가능성을 보증하지 않습니다.')
 
 
+def _plain(path, *, directory=False):
+    info = path.lstat()
+    expected = stat.S_ISDIR if directory else stat.S_ISREG
+    if not expected(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400:
+        raise ValueError('REPORT_PATH_INVALID')
+    return info
+
+
+def _report_digest(path):
+    info = _plain(path)
+    if not 0 < info.st_size <= MAX_REPORT_BYTES:
+        raise ValueError('REPORT_FILE_SIZE')
+    digest = hashlib.sha256()
+    total = 0
+    with path.open('rb') as source:
+        while chunk := source.read(1024 * 1024):
+            total += len(chunk)
+            if total > MAX_REPORT_BYTES:
+                raise ValueError('REPORT_FILE_SIZE')
+            digest.update(chunk)
+    if total != info.st_size:
+        raise ValueError('REPORT_FILE_CHANGED')
+    return digest.hexdigest()
+
+
 def report_folder(folder, parent, status):
-    """Return a completed local run directory only, or None."""
+    """Return a completed local run directory only after checking actual hashes."""
     if status not in SAVED or not folder or not parent:
         return None
     try:
         root = Path(parent).resolve(strict=True)
-        run = Path(folder).resolve(strict=True)
-        if not run.is_dir() or run.parent != root or not re.fullmatch(r'axwi-[0-9a-f]{32}', run.name):
+        original = Path(folder)
+        _plain(original, directory=True)
+        run = original.resolve(strict=True)
+        if run.parent != root or not re.fullmatch(r'axwi-[0-9a-f]{32}', run.name):
             return None
         manifest = run / 'manifest.json'
-        if manifest.is_symlink() or not manifest.is_file() or manifest.stat().st_size > 16384:
+        if _plain(manifest).st_size > 16384:
             return None
         data = json.loads(manifest.read_text(encoding='utf-8'))
         if not isinstance(data, dict) or data.get('status') != status or data.get('sale_approved') is not False:
@@ -35,8 +65,7 @@ def report_folder(folder, parent, status):
         if not isinstance(files, dict) or set(files) != FILES:
             return None
         for name, digest in files.items():
-            path = run / name
-            if not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest) or path.is_symlink() or not path.is_file():
+            if not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest) or _report_digest(run / name) != digest:
                 return None
         return run
     except (OSError, ValueError, RuntimeError, RecursionError):
