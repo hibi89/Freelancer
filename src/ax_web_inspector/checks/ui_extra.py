@@ -5,13 +5,14 @@ UI_EXTRA_SCRIPT = r"""() => {
   const LIMIT = 200;
   const visible = e => { const r=e.getBoundingClientRect(), s=getComputedStyle(e); return r.width>0 && r.height>0 && s.visibility==='visible' && s.display!=='none'; };
   const controls = document.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea');
-  const sample = Array.from({length:Math.min(controls.length,LIMIT)},(_,i)=>controls[i]).filter(visible);
+  const indices = Array.from({length:Math.min(controls.length,LIMIT)},(_,i)=>i).filter(i=>visible(controls[i]));
+  const sample = indices.map(i=>controls[i]);
   const rects = sample.map(e=>e.getBoundingClientRect());
   const overlaps = new Set();
-  let clipped = 0;
+  const clipped = [];
   for(let i=0;i<sample.length;i++) {
     const e=sample[i], r=rects[i], s=getComputedStyle(e);
-    if ((['hidden','clip'].includes(s.overflowX) && e.scrollWidth>e.clientWidth+1) || (['hidden','clip'].includes(s.overflowY) && e.scrollHeight>e.clientHeight+1)) clipped++;
+    if ((['hidden','clip'].includes(s.overflowX) && e.scrollWidth>e.clientWidth+1) || (['hidden','clip'].includes(s.overflowY) && e.scrollHeight>e.clientHeight+1)) clipped.push({index:indices[i]});
     for(let j=i+1;j<sample.length;j++) {
       if(e.contains(sample[j]) || sample[j].contains(e)) continue;
       const t=rects[j], w=Math.min(r.right,t.right)-Math.max(r.left,t.left), h=Math.min(r.bottom,t.bottom)-Math.max(r.top,t.top);
@@ -22,6 +23,7 @@ UI_EXTRA_SCRIPT = r"""() => {
   const lum = rgb => rgb.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
   const text = document.querySelectorAll('p,span,a,button,label,h1,h2,h3,h4,h5,h6,li,td,th,div');
   let measured=0, low=0, unknown=0;
+  const contrastDetails = [];
   for(let i=0;i<Math.min(text.length,LIMIT);i++) {
     const e=text[i];
     if(!visible(e) || !Array.from(e.childNodes).some(n=>n.nodeType===3 && n.textContent.trim())) continue;
@@ -36,9 +38,9 @@ UI_EXTRA_SCRIPT = r"""() => {
     const f=lum(fg), b=lum(bg), ratio=(Math.max(f,b)+.05)/(Math.min(f,b)+.05);
     const size=parseFloat(s.fontSize), weight=parseFloat(s.fontWeight);
     const threshold=(size>=24 || (size>=18.6667 && weight>=700))?3:4.5;
-    measured++; if(ratio<threshold) low++;
+    measured++; if(ratio<threshold) {low++; contrastDetails.push({index:i, ratio, threshold});}
   }
-  return {control_sample:sample.length, control_omitted:Math.max(0,controls.length-LIMIT), overlapping_controls:overlaps.size, clipped_controls:clipped, contrast_measured:measured, low_contrast:low, contrast_unknown:unknown+Math.max(0,text.length-LIMIT)};
+  return {control_sample:sample.length, control_omitted:Math.max(0,controls.length-LIMIT), overlapping_controls:overlaps.size, clipped_controls:clipped.length, contrast_measured:measured, low_contrast:low, contrast_unknown:unknown+Math.max(0,text.length-LIMIT), overlapping_indices:Array.from(overlaps,i=>({index:indices[i]})), clipped_indices:clipped, contrast_details:contrastDetails};
 }"""
 
 
