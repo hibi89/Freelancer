@@ -31,7 +31,13 @@ class GateTests(unittest.TestCase):
         self.assertTrue(s['weights_approved'])
         self.assertFalse(s['sale_approved'])
         self.assertEqual(s['weight_denominator'], 7)
-        next(x for x in r['findings'] if x['rule'] == 'http_status')['outcome'] = 'WARN'
+        row = next(x for x in r['findings'] if x['rule'] == 'http_status')
+        row['outcome'] = 'WARN'
+        self.assertIsNone(score_result(r)['score'])
+        self.assertIn('SCORE_HTTP_EVIDENCE_CONFLICT', score_result(r)['reasons'])
+        # Arithmetic fixture: align rule and recorded status, not just outcome.
+        row['rule'] = 'http_server_error'
+        r['http_evidence']['pages'][0]['status'] = 503
         self.assertEqual(score_result(r)['score'], 92.86)
 
     def test_modes_cancel_missing_measurement_and_evidence(self):
@@ -61,7 +67,14 @@ class GateTests(unittest.TestCase):
         r['edges'] = [(0,0)]
         self.assertIsNone(score_result(r)['score'])
         r['findings'].append(dict(req='R04', rule='link_http_missing', page=0, viewport='', outcome='FAIL'))
-        self.assertEqual(score_result(r)['score'], 92.86)
+        self.assertIsNone(score_result(r)['score'])
+        r['link_evidence'] = [dict(source=0, target=0, status=404)]
+        self.assertIn('SCORE_LINK_EVIDENCE_CONFLICT', score_result(r)['reasons'])
+        self.assertIsNone(score_result(r)['score'])
+        # The observed self-link targets the same HTTP 200 page.
+        r['link_evidence'][0]['status'] = 200
+        r['findings'][-1].update(rule='link_http_status', outcome='PASS')
+        self.assertEqual(score_result(r)['score'], 100.0)
 
     def test_duplicate_conflict_blocks_score(self):
         r = fixture()
