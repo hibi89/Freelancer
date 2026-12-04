@@ -1,8 +1,11 @@
 # AX Web Inspector STATUS — 2026-12-04 KST
-- 상품 방향·3개 제안가 사용자 승인, 설계 초안/작업 큐 작성. 원본 기준 main 4982ce06cc0e74cbb45fc161b03051b8e0fe2db7, 중앙 정책 기준 20c88e3af60248e931f80ebab391535b5bb44ae4.
-- P1 0/10 SWU 구현 후보, P2 0/16 REQ 검증 (제안 분모, 공식 가중률 UNASSESSED). 코드 구현/실제 검사 NOT_RUN, C1/C2/C3 UNASSESSED, RELEASE HOLD, 크몽 미등록.
-- 다음 READY: SWU-01 (네트워크 범위 안전). 후속 의존 큐 docs/SWU_QUEUE.md. REA_WEB/FFAX 실제 소스·권리 검토 필요. 신규 독립 개발 repo 생성·상용 배포·비용·권한 변경 없음.
-- 정본 docs/FINAL_BLUEPRINT.md; 실행 대상 이 상품 branch, 기존 main/다른 product 브랜치 불변.
+- 최신 원격 기준 `product/ax-web-inspector@c12bea88a7e00294ba6108fd23e2ac1cdb9bd8ac`; 중앙 정책 `kmong-productization@1e312b53c35ce405c9eb6b905054036bad1bb65e`. Windows 로컬 실행 전용 검증 변경을 구현하고 브랜치에 반영한다. main·다른 product·권한·보안 설정은 변경하지 않는다.
+- `--self-test-full`이 실제 packaged Chromium→Lighthouse→HTML/PDF/JSON을 메모리 합성 입력으로 실행한다. Windows x64 onedir 개발 EXE에서 STANDARD·DELUXE·PREMIUM 보고서 저장 PASS; DELUXE/PREMIUM 각 Lighthouse 13.7.0에서 5개 지표 수신. `sale_approved=false`, RELEASE HOLD.
+- Python 3.11.9, PyInstaller 6.22.3, Playwright 1.64.0, Chromium 156.0.8078.4, Node 24.22.3. 전체 자체 unittest 132 PASS / 0 FAIL / 5 SKIP(133.260초), compileall PASS. 상세 수용 범위·최초 재현 오류는 HANDOFF 최신 기록 참조.
+- 개발 EXE는 6,773 파일/778,923,005 bytes, 무결성 `BUNDLE_INTEGRITY_PASS`; EXE SHA256 `83a5c31caebb425fcc7bf0c1c4b915ea7b98dc791fde147de83c7c0fc8ed33a0`. 실제 사용자 clean PC, Windows 10/11 각각, 독립 검수 NOT_RUN.
+- 라이선스 인벤토리 77 패키지/93 고지 파일/4 미확인 항목; Node LICENSE 포함. Chromium LICENSE/NOTICE 1건과 npm 3개 패키지별 고지가 미발견, 재배포 권리 UNASSESSED. C1~C3 UNASSESSED.
+- P1 완료 후보 0/10 (부분 구현 10/10), P2 정식 수용 0/16, 공식 완성·검증률 UNASSESSED. 중앙/상품 RELEASE HOLD 유지, 크몽 미등록. 가격·기능 범위 유지.
+- 정본 `docs/FINAL_BLUEPRINT.md`; 상세 누적 이력 아래 보존. 다음 필수 차단: 재배포 LICENSE/NOTICE 보완 및 권리 확인, 일회 Lighthouse 지표 미수신 원인 확정 또는 미재현 기록, 독립 검수, clean Windows 고객환경·전체 제품 P2 수용.
 
 ## 2026-12-04 상세설계 및 판매가격 보강
 - 설계 v1.1과 [판매가격·납품 정책](docs/COMMERCIAL_PRICING.md) 저장. 75,000 / 125,000 / 225,000원 유지. 기존 16 REQ·10 SWU 보존, 분모/상태 불변.

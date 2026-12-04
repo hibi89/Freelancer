@@ -1,5 +1,5 @@
 """Development inspection entry point for approved HTTP and Chromium scans."""
-from .scope import ScanPlan, ScopeError, ScopedTransport
+from .scope import ScanPlan, ScopeError, ScopedTransport, Response
 from .orchestrator import PACKAGES, summarize
 from .orchestrator_profile import require_package, allowed_packages
 from .report_evidence import start_evidence, record_response, utc_now
@@ -57,7 +57,8 @@ def inspect_http(package, plan, *, cancelled=lambda: False, lighthouse_path=None
     return result
 
 
-def inspect_browser(package, plan, *, executable_path=None, cancelled=lambda: False, progress=lambda _: None):
+def _inspect_browser(package, plan, transport, *, mode, executable_path=None,
+                     cancelled=lambda: False, progress=lambda _: None):
     if package not in PACKAGES or type(plan) is not ScanPlan:
         raise ScopeError('PACKAGE_OR_PLAN_DENIED')
     require_package(package)
@@ -66,7 +67,6 @@ def inspect_browser(package, plan, *, executable_path=None, cancelled=lambda: Fa
 
     evidence = start_evidence(plan)
     context = capture_context(plan, "SCOPED_BROWSER_PARTIAL")
-    transport = ScopedTransport(plan, cancelled=cancelled)
     performance = package in ('DELUXE', 'PREMIUM')
     observations, responses, failures, audits = run_browser(
         transport, executable_path=executable_path, lighthouse=performance,
@@ -77,17 +77,54 @@ def inspect_browser(package, plan, *, executable_path=None, cancelled=lambda: Fa
         reason = 'CANCELLED' if was_cancelled else 'BROWSER_INSPECTION_INCOMPLETE'
         audits = [unmeasured(index, 'NOT_RUN', reason) for index in range(len(plan.pages))]
     result = summarize(package, plan, responses, observations, lighthouse=audits if performance else None)
-    result.update(mode='SCOPED_BROWSER_PARTIAL',
+    limitations = ['FULL_ACCESSIBILITY_NOT_RUN', 'ENTITLEMENT_NOT_IMPLEMENTED']
+    limitations.append('IN_MEMORY_SYNTHETIC_RESPONSES_NO_SITE_ACCESS' if mode == 'SYNTHETIC_BROWSER_FIXTURE'
+                       else 'APPROVED_SCOPED_RESPONSES')
+    result.update(mode=mode,
                   coverage={'requested': len(plan.pages), 'received': len(responses),
                             'cancelled': was_cancelled, 'failures': failures},
-                  limitations=['APPROVED_SCOPED_RESPONSES', 'FULL_ACCESSIBILITY_NOT_RUN',
-                               'ENTITLEMENT_NOT_IMPLEMENTED'])
+                  limitations=limitations)
     evidence['finished_at'] = utc_now()
-    result['http_evidence'] = evidence
-    result['scan_context'] = context
+    if mode == 'SCOPED_BROWSER_PARTIAL':
+        result['http_evidence'] = evidence
+        result['scan_context'] = context
     if performance:
         result['lighthouse_runs'] = audits
     return result
+
+
+def inspect_browser(package, plan, *, executable_path=None, cancelled=lambda: False, progress=lambda _: None):
+    transport = ScopedTransport(plan, cancelled=cancelled)
+    return _inspect_browser(package, plan, transport, mode='SCOPED_BROWSER_PARTIAL',
+                            executable_path=executable_path, cancelled=cancelled, progress=progress)
+
+
+_SYNTHETIC_PAGE = b'''<!doctype html><html lang="en"><head><title>Offline AXWI fixture</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"></head><body>
+<h1>Offline browser and Lighthouse fixture</h1><p>All responses are in memory.</p>
+<button></button></body></html>'''
+
+
+class _SyntheticScopedTransport(ScopedTransport):
+    """Keep the real URL, robots, browser, and Lighthouse logic on memory-only data."""
+    def _request(self, url, method='GET', *, robots=False, resource=False):
+        self._check_cancelled()
+        target = self.plan.authorize(url, method, robots=robots, resource=resource)
+        self.budget.reserve()
+        if robots:
+            return Response(200, b'User-agent: *\nAllow: /\n', None, 'text/plain')
+        if resource or target not in self.plan.pages:
+            raise ScopeError('PAGE_NOT_APPROVED')
+        return Response(200, _SYNTHETIC_PAGE, None, 'text/html; charset=utf-8')
+
+
+def inspect_synthetic_browser(package, *, executable_path=None, cancelled=lambda: False,
+                              progress=lambda _: None):
+    """Run the production browser/Lighthouse/report input path without a site request."""
+    plan = ScanPlan('https://fixture.test/', True, True)
+    transport = _SyntheticScopedTransport(plan, cancelled=cancelled)
+    return _inspect_browser(package, plan, transport, mode='SYNTHETIC_BROWSER_FIXTURE',
+                            executable_path=executable_path, cancelled=cancelled, progress=progress)
 
 
 def main(argv=None):

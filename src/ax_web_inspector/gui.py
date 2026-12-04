@@ -12,7 +12,7 @@ from .browser import FixtureResource
 from .orchestrator import PACKAGES, inspect_fixture
 from .report import export_report
 from .scope import ScanPlan, ScopeError
-from .static_scan import inspect_browser, inspect_http
+from .static_scan import inspect_browser, inspect_http, inspect_synthetic_browser
 from .orchestrator_profile import allowed_packages, require_package
 from .gui_actions import HELP, report_folder, open_report_folder
 from .gui_runtime import REMEDIES, locate_chromium
@@ -39,6 +39,23 @@ def run_demo(package, output, cancelled=lambda:False, *, progress=lambda _:None)
     if cancelled():
         return {'status':'CANCELLED_AFTER_EXPORT','result':None,'folder':str(folder)}
     return {'status':manifest['status'],'result':result,'folder':str(folder)}
+
+
+def run_full_demo(package, output, *, progress=lambda _:None):
+    """Exercise the frozen Chromium/Lighthouse/report path on memory-only HTML."""
+    require_package(package)
+    if not Path(output).is_dir():
+        raise ScopeError('OUTPUT_PARENT_INVALID')
+    progress('동봉 런타임 사전 점검')
+    exe=preflight()
+    if package in ('DELUXE', 'PREMIUM'):
+        from .checks.performance_runner import preflight_lighthouse
+        preflight_lighthouse()
+    progress('외부 요청 없는 합성 Chromium 진단')
+    result=inspect_synthetic_browser(package, executable_path=exe, progress=progress)
+    progress('HTML / PDF / JSON 생성')
+    folder,manifest=export_report(result,output,executable_path=exe)
+    return {'status':manifest['status'],'result':result,'folder':str(folder),'manifest':manifest}
 
 
 def run_http_partial(package, output, plan, cancelled=lambda:False):
@@ -269,10 +286,40 @@ class InspectorApp:
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description='AX Web Inspector synthetic development runner')
-    parser.add_argument('--self-test',action='store_true')
+    tests=parser.add_mutually_exclusive_group()
+    tests.add_argument('--self-test',action='store_true')
+    tests.add_argument('--self-test-full',action='store_true',
+                       help='Run bundled Chromium and Lighthouse on in-memory HTML; no site requests')
     parser.add_argument('--package',choices=allowed_packages(),default=allowed_packages()[-1])
     parser.add_argument('--output')
     args=parser.parse_args(argv)
+    if args.self_test_full:
+        if not args.output:parser.error('--output is required')
+        try:
+            result=run_full_demo(args.package,args.output)
+        except ScopeError as exc:
+            print(json.dumps({'status':str(exc),'sale_approved':False},ensure_ascii=False));return 2
+        except Exception:
+            print(json.dumps({'status':'EXECUTION_FAILED','sale_approved':False},ensure_ascii=False));return 2
+        scan=result['result']
+        runs=scan.get('lighthouse_runs',[])
+        measured=all(run['status']=='MEASURED' and
+                     any(metric['status']=='MEASURED' for metric in run['evidence']['metrics'])
+                     for run in runs) if args.package in ('DELUXE','PREMIUM') else True
+        report=result['manifest']
+        status=result['status']
+        payload={'status':status,'package':args.package,'mode':'SYNTHETIC_BROWSER_FIXTURE',
+                 'browser_failures':scan['coverage']['failures'],'lighthouse_runs':[
+                     {'status':run['status'],'reason':run['reason'],
+                      'version':run['evidence']['version'] if run['evidence'] else None,
+                      'chromium_version':run['evidence']['chromium_version'] if run['evidence'] else None,
+                      'measured_metrics':sum(metric['status']=='MEASURED' for metric in run['evidence']['metrics'])
+                      if run['evidence'] else 0} for run in runs],
+                 'report_files':report['files'],'folder':result['folder'],'sale_approved':False}
+        print(json.dumps(payload,ensure_ascii=False))
+        succeeded=(status=='PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED' and
+                   not scan['coverage']['failures'] and scan['coverage']['received']==1 and measured)
+        return 0 if succeeded else 2
     if args.self_test:
         if not args.output:parser.error('--output is required')
         try:result=run_demo(args.package,args.output)

@@ -23,6 +23,9 @@ SEVERITIES = {'HIGH','MEDIUM','INFO'}
 MODES = {
     'SYNTHETIC_ONLY': ('PARTIAL_SYNTHETIC_REPORT_SAVED', '합성 검증 전용',
                        '합성 검증 전용 — 실제 고객 사이트 진단 보고서가 아닙니다.'),
+    'SYNTHETIC_BROWSER_FIXTURE': ('PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED',
+                                  '메모리 합성 응답으로 Chromium 및 Lighthouse 실행; 외부 사이트에 접속하지 않았습니다.',
+                                  '오프라인 합성 Chromium/Lighthouse 검증 — 실제 고객 사이트 진단 보고서가 아닙니다.'),
     'SCOPED_HTTP_PARTIAL': ('PARTIAL_HTTP_REPORT_SAVED', '승인된 HTTP 정적 검사만 수행; 브라우저 동작 미측정',
                             'HTTP 정적 부분 진단 — 브라우저·성능·전체 접근성 미검증.'),
     'SCOPED_BROWSER_PARTIAL': ('PARTIAL_BROWSER_REPORT_SAVED', '승인된 응답으로 Chromium 동작 관측. 범위 밖 요청과 하위 자원 리디렉션은 차단.',
@@ -56,7 +59,9 @@ def validate_result(result):
     limitations = [MODES[mode][1], '전체 접근성 및 고객 구매 권한 미검증']
     if result['package'] in ('DELUXE', 'PREMIUM'):
         limitations.append('겹침·잘림·대비는 제한된 DOM 표본의 후보 검사이며 복잡한 배경, 화면 가림, 전체 WCAG 적합성을 판단하지 않습니다.')
-    if mode == 'SCOPED_BROWSER_PARTIAL':
+    if mode == 'SYNTHETIC_BROWSER_FIXTURE':
+        limitations.append('메모리 합성 응답만 사용; 실제 도메인·사이트에 요청하지 않았습니다.')
+    elif mode == 'SCOPED_BROWSER_PARTIAL':
         limitations.append('Chromium 프로세스 단위 네트워크 제어 적용. OS 수준 격리 미검증.')
     else:
         limitations.extend(['실사이트 브라우저 격리 미검증', 'Lighthouse 미실행'])
@@ -72,15 +77,17 @@ def validate_result(result):
             failures.append(dict(f))
         clean_result['coverage']={'requested':count,'received':c['received'],'cancelled':c['cancelled'],'failures':failures}
     if 'http_evidence' in result:
-        if mode=='SYNTHETIC_ONLY': raise ScopeError('EVIDENCE_MODE_DENIED')
+        if mode in ('SYNTHETIC_ONLY', 'SYNTHETIC_BROWSER_FIXTURE'):
+            raise ScopeError('EVIDENCE_MODE_DENIED')
         clean_result['http_evidence']=clean_evidence(result['http_evidence'],count,clean_result['coverage']['received'])
     if 'scan_context' in result:
+        if mode == 'SYNTHETIC_BROWSER_FIXTURE': raise ScopeError('SCAN_CONTEXT_INVALID')
         clean_result['scan_context'] = clean_context(result['scan_context'], count, mode)
     if 'imported_lighthouse' in result:
         if mode!='SCOPED_HTTP_PARTIAL' or result['package'] not in ('DELUXE','PREMIUM'):
             raise ScopeError('LIGHTHOUSE_PACKAGE_DENIED')
         clean_result['imported_lighthouse']=clean_imported_evidence(result['imported_lighthouse'],count)
-    if mode == 'SCOPED_BROWSER_PARTIAL' and result['package'] in ('DELUXE', 'PREMIUM'):
+    if mode in ('SCOPED_BROWSER_PARTIAL', 'SYNTHETIC_BROWSER_FIXTURE') and result['package'] in ('DELUXE', 'PREMIUM'):
         clean_result['lighthouse_runs'] = clean_lab_runs(result.get('lighthouse_runs'), count)
     elif 'lighthouse_runs' in result:
         raise ScopeError('LIGHTHOUSE_PACKAGE_DENIED')
@@ -120,7 +127,10 @@ def render_html(result):
     if 'imported_lighthouse' in r:
         performance='<h2>Lighthouse 가져온 자료 — 출처 미검증</h2><p>종합 점수와 개선 우선순위 산정에서 제외했습니다.</p>'+_lighthouse_html(r['imported_lighthouse'], e)
     if 'lighthouse_runs' in r:
-        performance = '<h2>Lighthouse 로컬 실험실 측정</h2><p>승인된 응답을 재사용한 모바일 시뮬레이션입니다. 원본 네트워크 지연과 실사용자 지표는 측정 범위 밖입니다.</p>'
+        description = ('메모리 합성 응답을 사용한 모바일 시뮬레이션입니다. 실제 사이트 요청과 원본 네트워크 지연은 없습니다.'
+                       if r['mode'] == 'SYNTHETIC_BROWSER_FIXTURE' else
+                       '승인된 응답을 재사용한 모바일 시뮬레이션입니다. 원본 네트워크 지연과 실사용자 지표는 측정 범위 밖입니다.')
+        performance = '<h2>Lighthouse 로컬 실험실 측정</h2><p>'+e(description)+'</p>'
         for run in r['lighthouse_runs']:
             performance += '<h3>페이지 '+e(run['page'])+' · '+e(run['status'])+'</h3>'
             if run['evidence'] is None:
@@ -144,7 +154,8 @@ def render_html(result):
     coverage=''
     if 'coverage' in r:
         c=r['coverage']
-        coverage='<p>HTTP 응답: '+e(c['received'])+' / '+e(c['requested'])+' · 취소: '+e(c['cancelled'])+'</p><ul>'+''.join('<li>페이지 '+e(f['page'])+': '+e(f['reason'])+'</li>' for f in c['failures'])+'</ul>'
+        label = '합성 응답' if r['mode'] == 'SYNTHETIC_BROWSER_FIXTURE' else 'HTTP 응답'
+        coverage='<p>'+e(label)+': '+e(c['received'])+' / '+e(c['requested'])+' · 취소: '+e(c['cancelled'])+'</p><ul>'+''.join('<li>페이지 '+e(f['page'])+': '+e(f['reason'])+'</li>' for f in c['failures'])+'</ul>'
     return render_layout(r, warning, coverage=coverage, provenance=provenance, priorities=priorities, performance=performance)
 
 

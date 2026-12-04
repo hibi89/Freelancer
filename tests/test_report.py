@@ -56,6 +56,29 @@ class ReportTests(unittest.TestCase):
         r['coverage']['failures'][0]['reason']='https://example.com/private'
         with self.assertRaises(ScopeError): render_html(r)
 
+    def test_synthetic_browser_mode_is_explicit_and_has_no_network_provenance(self):
+        plan=ScanPlan('https://fixture.test/',True,True)
+        result=summarize('STANDARD',plan,{},[])
+        result.update(mode='SYNTHETIC_BROWSER_FIXTURE',
+                      coverage={'requested':1,'received':1,'cancelled':False,'failures':[]})
+        safe=render_html(result)
+        self.assertIn('오프라인 합성 Chromium/Lighthouse 검증',safe)
+        self.assertIn('합성 응답: 1 / 1',safe)
+        self.assertIn('실제 도메인·사이트에 요청하지 않았습니다.',safe)
+        result['http_evidence']={'not':'synthetic evidence is never network provenance'}
+        with self.assertRaisesRegex(ScopeError,'EVIDENCE_MODE_DENIED'):
+            render_html(result)
+
+    def test_synthetic_transport_returns_memory_only_response(self):
+        from ax_web_inspector.static_scan import _SyntheticScopedTransport
+        plan=ScanPlan('https://fixture.test/',True,True)
+        transport=_SyntheticScopedTransport(plan)
+        with patch('ax_web_inspector.scope.resolve_public',side_effect=AssertionError('network access forbidden')):
+            response=transport.fetch_hop(plan.start)
+        self.assertEqual(response.status,200)
+        self.assertIn(b'All responses are in memory.',response.body)
+        self.assertEqual(transport.budget.requests,2)
+
     @unittest.skipUnless(os.environ.get('AX_CHROMIUM') or shutil.which('chromium'),'Chromium missing')
     def test_http_partial_real_pdf(self):
         from ax_web_inspector.static_scan import inspect_http
