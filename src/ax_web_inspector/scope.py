@@ -387,6 +387,8 @@ class ScopedTransport:
             if response is not None:
                 response.close()
             conn.close()
+            # Measure the next permitted request from retirement, not DNS start.
+            self._last_request = time.monotonic()
 
     def _robots_policy(self):
         if self._robots is None:
