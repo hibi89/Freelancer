@@ -12,11 +12,12 @@ from ..browser_live import CONTEXT_OPTIONS, within_stage
 from ..browser_scope import PageRoutes
 from ..scope import ScopeError
 from .runtime_probe import probe_runtime
+from .performance_diagnostics import NODE_AUDIT_DIAGNOSTICS
 from .performance import ACCESSIBILITY, LAB_HEIGHT, LAB_SCALE, LAB_WIDTH, LIGHTHOUSE_VERSION, METRICS, _parse
 
 
 _OUTPUT_LIMIT = 64 * 1024
-_NODE_RUNNER = r"""
+_NODE_RUNNER = NODE_AUDIT_DIAGNOSTICS + r"""
 import {createRequire} from 'node:module';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -62,6 +63,7 @@ try {
         numericValue: audit.numericValue, numericUnit: audit.numericUnit,
         score: audit.score, scoreDisplayMode: audit.scoreDisplayMode,
         errorMessage: Boolean(audit.errorMessage),
+        auditFailureKind: auditFailureKind(audit.errorMessage),
       };
     }
     process.stdout.write(JSON.stringify(safe));
