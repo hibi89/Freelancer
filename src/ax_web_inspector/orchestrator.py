@@ -23,8 +23,9 @@ def summarize(package, plan, responses, observations, *, lighthouse=None):
         raise ScopeError("PACKAGE_DENIED")
     require_package(package)
     rows = []
-    seo, edges = analyze_documents(plan, responses)
-    rendered, rendered_edges = analyze_rendered(observations)
+    seo_evidence = [] if package in ('DELUXE', 'PREMIUM') else None
+    seo, edges = analyze_documents(plan, responses, evidence=seo_evidence)
+    rendered, rendered_edges = analyze_rendered(observations, evidence=seo_evidence)
     edges = sorted(set(edges) | set(rendered_edges))
     if package in ("STANDARD", "PREMIUM"):
         rows.extend(http_finding(i, None if url not in responses else responses[url].status) for i, url in enumerate(plan.pages))
@@ -58,6 +59,7 @@ def summarize(package, plan, responses, observations, *, lighthouse=None):
         result["link_evidence"] = capture_links(edges, plan, responses)
     if package in ("DELUXE", "PREMIUM"):
         result["ui_evidence"] = capture_ui_evidence(observations, result["findings"])
+        result["seo_evidence"] = seo_evidence
     if package == "PREMIUM":
         result["improvement_plan"] = improvement_plan(result["findings"])
     return attach_score(result)
