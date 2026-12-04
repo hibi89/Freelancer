@@ -54,6 +54,8 @@ def run_full_demo(package, output, *, cancelled=lambda:False, progress=lambda _:
         return {'status':'CANCELLED','result':None,'folder':None}
     progress('동봉 런타임 사전 점검')
     exe=preflight()
+    if cancelled():
+        return {'status':'CANCELLED','result':None,'folder':None}
     if package in ('DELUXE', 'PREMIUM'):
         from .checks.performance_runner import preflight_lighthouse
         preflight_lighthouse()
@@ -329,6 +331,8 @@ def main(argv=None):
         except Exception:
             print(json.dumps({'status':'EXECUTION_FAILED','sale_approved':False},ensure_ascii=False));return 2
         scan=result['result']
+        if scan is None:
+            print(json.dumps({'status':result['status'],'sale_approved':False},ensure_ascii=False));return 2
         runs=scan.get('lighthouse_runs',[])
         from .checks.performance_status import complete_lab_runs, metric_coverage
         from .score_policy import LAB_TARGETS

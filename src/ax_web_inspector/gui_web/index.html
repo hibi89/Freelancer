@@ -23,7 +23,7 @@ document.querySelectorAll('[data-view]').forEach(el=>el.addEventListener('click'
 
 if(typeof window.axHost==='function'){
   const form=$('scan-form'), submit=form.querySelector('[type=submit]'), status=form.querySelector('.statusline'), cancel=$('cancel-scan'), report=$('open-report');
-  let packages=[], busy=false, pending=false, connected=false, cancelRequested=false, hasResult=false, findingOffset=0, findingMatched=0, findingPageSize=100;
+  let packages=[], busy=false, pending=false, connected=false, cancelRequested=false, reportReady=false, hasResult=false, findingOffset=0, findingMatched=0, findingPageSize=100;
   const filterIds=["filter-outcome","filter-severity","filter-req","filter-page"];
   function drawFindings(rows,matched,total,offset,pageSize){
     findingOffset=offset;findingMatched=matched;findingPageSize=pageSize;
@@ -44,6 +44,7 @@ if(typeof window.axHost==='function'){
     for(const el of $('scan-package').options)el.disabled=!packages.includes(el.value);
     for(const id of ['scan-package','mode','url','pages','resources','approved','terms','quick-url','quick-start'])$(id).disabled=busy||pending||!connected;
     submit.disabled=busy||pending||!connected;cancel.disabled=!busy||pending||cancelRequested;
+    report.disabled=busy||pending||!connected||!reportReady;
     $("choose-output").disabled=busy||pending||!connected;
     for(const id of [...filterIds,"filter-reset"])$(id).disabled=busy||pending||!connected||!hasResult;
     $("filter-prev").disabled=busy||pending||!connected||!hasResult||findingOffset===0;
@@ -62,7 +63,7 @@ if(typeof window.axHost==='function'){
     $('output-path').textContent=s.output;$('scan-output').textContent=s.output;
     $('settings-status').textContent=s.busy?'실행 중 설정 변경 불가':'현재 로컬 저장 위치';
     submit.textContent=busy?'검사 진행 중':'검사 시작';
-    report.disabled=!s.report_ready||busy;
+    reportReady=s.report_ready;
     const r=s.summary;
     const cards=document.querySelectorAll('.kpi');
     function card(i,value,detail){cards[i].querySelector('.value').textContent=value;cards[i].querySelector('.sub').textContent=detail}
@@ -119,7 +120,7 @@ if(typeof window.axHost==='function'){
     pending=true;controls();
     try{
       const s=await window.axHost(action,data===undefined?null:data);
-      if(s.error){status.textContent='실행 요청 거부 · '+s.error+(s.guidance?' · '+s.guidance:'');if(action==='choose_output')$('settings-status').textContent=status.textContent;if(action==='filter_findings'){drawFindings([],0,0,0,100);$('findings-limit').textContent=status.textContent}if(action==='load_history'||action==='refresh_history'){ $('history-status').textContent='기록 요청 실패 · '+s.error;$('reports-status').textContent='기록 요청 실패 · '+s.error;$('recent-status').textContent='기록 요청 실패 · '+s.error; }if(action==='cancel')cancelRequested=false;if(action==='open_report'){report.disabled=true;$('report-status').textContent='보고서 열기 실패 · '+s.error}return}
+      if(s.error){status.textContent='실행 요청 거부 · '+s.error+(s.guidance?' · '+s.guidance:'');if(action==='choose_output')$('settings-status').textContent=status.textContent;if(action==='filter_findings'){drawFindings([],0,0,0,100);$('findings-limit').textContent=status.textContent}if(action==='load_history'||action==='refresh_history'){ $('history-status').textContent='기록 요청 실패 · '+s.error;$('reports-status').textContent='기록 요청 실패 · '+s.error;$('recent-status').textContent='기록 요청 실패 · '+s.error; }if(action==='cancel')cancelRequested=false;if(action==='open_report'){reportReady=false;report.disabled=true;$('report-status').textContent='보고서 열기 실패 · '+s.error}return}
       if(action==='filter_findings'){const f=s.filter;drawFindings(f.rows,f.matched,f.total,f.offset,f.page_size);return}
       if(action==='start'||action==='choose_output')resetConsent();
       if(action==='load_history')view('dashboard');
