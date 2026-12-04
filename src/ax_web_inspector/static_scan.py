@@ -4,11 +4,13 @@ This is a development-only partial path; browser/Lighthouse/entitlement HOLD.
 """
 from .scope import ScanPlan, ScopeError, ScopedTransport
 from .orchestrator import PACKAGES, summarize
+from .orchestrator_profile import require_package, allowed_packages
 
 
 def inspect_http(package, plan, *, cancelled=lambda: False):
     if package not in PACKAGES or type(plan) is not ScanPlan:
         raise ScopeError('PACKAGE_OR_PLAN_DENIED')
+    require_package(package)
     transport = ScopedTransport(plan)
     responses = {}
     failures = []
@@ -41,7 +43,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description='AX Web Inspector development-only scoped HTTP partial inspection')
     parser.add_argument('--url', required=True)
     parser.add_argument('--page', action='append', default=[])
-    parser.add_argument('--package', choices=sorted(PACKAGES), required=True)
+    parser.add_argument('--package', choices=allowed_packages(), required=True)
     parser.add_argument('--authorized', action='store_true')
     parser.add_argument('--terms-checked', action='store_true')
     parser.add_argument('--output', help='Existing local output directory for partial HTML/PDF reports')

@@ -6,11 +6,19 @@ import json
 import os
 from pathlib import Path
 import platform
+import shutil
 import subprocess
 import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+PROFILES = ('DEVELOPMENT', 'STANDARD', 'DELUXE', 'PREMIUM')
+
+
+def profile_source(profile):
+    if profile not in PROFILES:
+        raise ValueError('BUILD_PROFILE_INVALID')
+    return f"PROFILE = {profile!r}\n"
 
 
 def runtime_inventory():
@@ -34,7 +42,8 @@ def _new_destination(parent, name):
     return dest
 
 
-def source_archive(parent):
+def source_archive(parent, profile='DEVELOPMENT'):
+    profile_text = profile_source(profile)
     dest = _new_destination(parent, 'axwi-dev-source')
     path = dest / 'ax-web-inspector-dev.pyz'
     sources = sorted((ROOT / 'src' / 'ax_web_inspector').rglob('*.py'))
@@ -45,25 +54,33 @@ def source_archive(parent):
         for directory in sorted(directories):
             archive.writestr(directory, b'')
         for source in sources:
+            if source.name == 'build_profile.py':
+                continue
             archive.write(source, source.relative_to(ROOT / 'src').as_posix())
+        archive.writestr('ax_web_inspector/build_profile.py', profile_text)
         archive.write(ROOT / 'packaging' / 'launcher.py', '__main__.py')
     manifest = {'kind': 'DEVELOPMENT_SOURCE_ARCHIVE', 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
                 'runtime': runtime_inventory(), 'requires_installed_python_and_browser': True,
+                'profile': profile, 'purchase_verified': False,
                 'release_approved': False}
     (dest / 'manifest.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
     return path
 
 
-def windows_build(parent):
+def windows_build(parent, profile='DEVELOPMENT'):
+    profile_text = profile_source(profile)
     if os.name != 'nt' or platform.machine().lower() not in ('amd64', 'x86_64'):
         raise ValueError('WINDOWS_X64_REQUIRED')
     inventory = runtime_inventory()
     if not all(inventory['dependencies'].values()):
         raise ValueError('APPROVED_LOCAL_DEPENDENCIES_REQUIRED')
     dest = _new_destination(parent, 'axwi-dev-windows')
+    staging = dest / 'src' / 'ax_web_inspector'
+    shutil.copytree(ROOT / 'src' / 'ax_web_inspector', staging, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+    (staging / 'build_profile.py').write_text(profile_text, encoding='utf-8')
     command = [sys.executable, '-m', 'PyInstaller', '--noconfirm', '--onedir', '--console',
-               '--name', 'AXWebInspector-DEV', '--paths', str(ROOT/'src'),
-               '--collect-all', 'playwright', '--distpath', str(dest/'dist'),
+               '--name', 'AXWebInspector-DEV', '--paths', str(dest/'src'),
+               '--collect-all', 'playwright', '--hidden-import', 'ax_web_inspector.build_profile', '--distpath', str(dest/'dist'),
                '--workpath', str(dest/'work'), '--specpath', str(dest),
                str(ROOT/'packaging'/'launcher.py')]
     try:
@@ -77,6 +94,7 @@ def windows_build(parent):
         # This is a build candidate, not clean-machine or licensing proof.
         manifest = {'kind':'DEVELOPMENT_WINDOWS_BUILD', 'runtime':inventory,
                     'exe_sha256':hashlib.sha256(exe.read_bytes()).hexdigest(),
+                    'profile':profile,'purchase_verified':False,
                     'release_approved':False,'clean_install_verified':False}
     except (OSError, ValueError, subprocess.SubprocessError):
         (dest/'manifest.json').write_text(json.dumps({'status':'BUILD_FAILED','release_approved':False}),encoding='utf-8')
@@ -89,12 +107,13 @@ def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('mode',choices=['inventory','source','windows'])
     parser.add_argument('--output')
+    parser.add_argument('--profile',choices=PROFILES,default='DEVELOPMENT')
     args=parser.parse_args(argv)
     try:
         if args.mode=='inventory':
             print(json.dumps(runtime_inventory(),indent=2));return 0
         if not args.output:parser.error('--output required')
-        path=source_archive(args.output) if args.mode=='source' else windows_build(args.output)
+        path=source_archive(args.output,args.profile) if args.mode=='source' else windows_build(args.output,args.profile)
         print(json.dumps({'artifact':str(path),'release_approved':False}));return 0
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         print(json.dumps({'status':'BUILD_FAILED','reason':type(exc).__name__,'release_approved':False}));return 2

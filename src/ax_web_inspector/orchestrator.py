@@ -2,6 +2,7 @@
 from dataclasses import asdict
 from .browser import observe_fixture
 from .scope import Response, ScopeError
+from .orchestrator_profile import require_package
 from .checks.behavior import Finding, behavior, http_finding
 from .checks.seo import analyze_documents, link_findings
 from .checks.ui import ui_findings
@@ -12,6 +13,7 @@ PACKAGES = {"STANDARD": {"R04", "R05"}, "DELUXE": {"R06", "R07", "R08", "R09", "
 def summarize(package, plan, responses, observations):
     if package not in PACKAGES:
         raise ScopeError("PACKAGE_DENIED")
+    require_package(package)
     rows = []
     seo, edges = analyze_documents(plan, responses)
     if package in ("STANDARD", "PREMIUM"):
@@ -38,6 +40,7 @@ def summarize(package, plan, responses, observations):
 def inspect_fixture(package, plan, resources, *, executable_path=None, cancelled=lambda:False):
     if package not in PACKAGES:
         raise ScopeError("PACKAGE_DENIED")
+    require_package(package)
     observations = observe_fixture(plan, resources, executable_path=executable_path, cancelled=cancelled)
     responses = {url:Response(r.status,r.body,None,r.content_type) for url,r in resources.items()}
     return summarize(package, plan, responses, observations)

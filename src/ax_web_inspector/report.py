@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from .scope import ScopeError
 from .orchestrator import PACKAGES
+from .orchestrator_profile import require_package
 
 OUTCOMES = {'PASS','FAIL','WARN','NOT_RUN','ERROR'}
 SEVERITIES = {'HIGH','MEDIUM','INFO'}
@@ -16,6 +17,7 @@ SEVERITIES = {'HIGH','MEDIUM','INFO'}
 def validate_result(result):
     if result.get('schema_version') != 1 or result.get('mode') not in ('SYNTHETIC_ONLY','SCOPED_HTTP_PARTIAL') or result.get('package') not in PACKAGES or result.get('status') != 'PARTIAL' or result.get('score') is not None:
         raise ScopeError('RESULT_NOT_SUPPORTED')
+    require_package(result['package'])
     count = result.get('page_count')
     if type(count) is not int or not 1 <= count <= 10:
         raise ScopeError('RESULT_PAGE_COUNT')

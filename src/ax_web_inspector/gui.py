@@ -13,6 +13,7 @@ from .orchestrator import PACKAGES, inspect_fixture
 from .report import export_report
 from .scope import ScanPlan, ScopeError
 from .static_scan import inspect_http
+from .orchestrator_profile import allowed_packages, require_package
 
 
 def preflight():
@@ -28,6 +29,7 @@ def preflight():
 def run_demo(package, output, cancelled=lambda:False):
     if package not in PACKAGES:
         raise ScopeError('PACKAGE_DENIED')
+    require_package(package)
     exe=preflight()
     plan=ScanPlan('https://fixture.test/',True,True)
     fixture=b'<html><head><title>AX synthetic fixture</title></head><body><h1>Fixture</h1><div style="width:700px">overflow</div><img src="data:image/png;base64,AAAA"><script>throw new Error("fixture")</script></body></html>'
@@ -41,6 +43,7 @@ def run_demo(package, output, cancelled=lambda:False):
 
 
 def run_http_partial(package, output, plan, cancelled=lambda:False):
+    require_package(package)
     if cancelled():
         return {'status':'CANCELLED','result':None,'folder':None}
     exe=preflight()
@@ -69,8 +72,8 @@ class InspectorApp:
         panel.pack(fill='both',expand=True)
         ttk.Label(panel,text='AX Web Inspector',font=('TkDefaultFont',18,'bold')).pack(anchor='w')
         ttk.Label(panel,text='개발 검증용 · 전체 웹 진단 및 판매 기능 보류').pack(anchor='w',pady=(4,12))
-        self.package=tk.StringVar(value='PREMIUM')
-        ttk.Combobox(panel,textvariable=self.package,values=list(PACKAGES),state='readonly').pack(anchor='w')
+        self.package=tk.StringVar(value=allowed_packages()[-1])
+        ttk.Combobox(panel,textvariable=self.package,values=allowed_packages(),state='readonly').pack(anchor='w')
         self.mode=tk.StringVar(value='SYNTHETIC_ONLY')
         self.url=tk.StringVar(value='')
         self.approved=tk.BooleanVar(value=False)
@@ -104,6 +107,10 @@ class InspectorApp:
         package,output=self.package.get(),self.output.get()
         if not output or not Path(output).is_dir():
             self.status.set('저장 폴더를 선택하십시오');return
+        try:
+            require_package(package)
+        except ScopeError as exc:
+            self.status.set(str(exc));return
         mode=self.mode.get()
         plan=None
         if mode=='SCOPED_HTTP_PARTIAL':
@@ -149,7 +156,7 @@ class InspectorApp:
 def main(argv=None):
     parser=argparse.ArgumentParser(description='AX Web Inspector synthetic development runner')
     parser.add_argument('--self-test',action='store_true')
-    parser.add_argument('--package',choices=list(PACKAGES),default='PREMIUM')
+    parser.add_argument('--package',choices=allowed_packages(),default=allowed_packages()[-1])
     parser.add_argument('--output')
     args=parser.parse_args(argv)
     if args.self_test:
