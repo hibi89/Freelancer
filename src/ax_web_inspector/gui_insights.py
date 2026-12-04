@@ -1,6 +1,7 @@
 """Read-only, scrollable diagnostic detail for a validated result."""
 import tkinter as tk
 from tkinter import ttk
+from .gui_visuals import mount_metric_chart, mount_domain_chart
 
 LABELS = {'R04':'접속·링크','R05':'리소스·JS','R06':'SEO','R07':'모바일·UI',
           'R08':'접근성','R09':'성능','R10':'사이트 구조'}
@@ -76,6 +77,10 @@ def open_insights(parent, result):
     tabs.pack(fill='both',expand=True,padx=12,pady=(12,0))
     for title, content in sections:
         tab=ttk.Frame(tabs); tabs.add(tab,text=title)
+        if title == '성능 측정':
+            mount_metric_chart(tab, result)
+        elif title == '분야별 점수 근거':
+            mount_domain_chart(tab, result)
         scroll=ttk.Scrollbar(tab); scroll.pack(side='right',fill='y')
         body=tk.Text(tab,wrap='word',height=10,padx=10,pady=10,yscrollcommand=scroll.set)
         body.pack(side='left',fill='both',expand=True)
