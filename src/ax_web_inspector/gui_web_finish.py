@@ -6,7 +6,7 @@ from .scope import ScopeError
 
 OUTCOMES = ('PASS', 'FAIL', 'WARN', 'NOT_RUN', 'ERROR')
 SEVERITIES = ('HIGH', 'MEDIUM', 'INFO')
-REQS = tuple('R%02d' % i for i in range(4, 11))
+REQS = tuple('R%02d' % i for i in range(4, 11)) + ('R12',)
 PAGE_SIZE = 100
 
 

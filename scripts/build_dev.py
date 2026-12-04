@@ -80,6 +80,7 @@ def source_archive(parent, profile='DEVELOPMENT'):
         raise ValueError('SOURCE_MISSING')
     with zipfile.ZipFile(path, 'x', compression=zipfile.ZIP_DEFLATED) as archive:
         directories = {p.parent.relative_to(ROOT / 'src').as_posix() + '/' for p in sources}
+        directories.add(WEB_ASSET.parent.as_posix() + '/')
         for directory in sorted(directories):
             archive.writestr(directory, b'')
         for source in sources:

@@ -19,7 +19,7 @@ from .gui_actions import report_folder, open_report_folder, status_text
 from .orchestrator_profile import allowed_packages, require_package
 from .scope import ScanPlan, ScopeError
 
-MODES = ('SYNTHETIC_ONLY', 'SCOPED_HTTP_PARTIAL', 'SCOPED_BROWSER_PARTIAL')
+MODES = ('SYNTHETIC_ONLY', 'SCOPED_HTTP_PARTIAL', 'SCOPED_BROWSER_PARTIAL', 'SYNTHETIC_BROWSER_FIXTURE')
 FIELDS = {'package', 'mode', 'url', 'pages', 'resources', 'approved', 'terms'}
 
 
@@ -34,7 +34,7 @@ def parse_start(data):
     mode = data['mode']
     if mode not in MODES:
         raise ScopeError('MODE_DENIED')
-    plan = None if mode == MODES[0] else ScanPlan(data['url'], data['approved'], data['terms'], tuple(data['pages'].split()), resources=tuple(data['resources'].split()))
+    plan = None if mode in ('SYNTHETIC_ONLY', 'SYNTHETIC_BROWSER_FIXTURE') else ScanPlan(data['url'], data['approved'], data['terms'], tuple(data['pages'].split()), resources=tuple(data['resources'].split()))
     return package, mode, plan
 
 

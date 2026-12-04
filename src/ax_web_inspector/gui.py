@@ -27,6 +27,8 @@ def run_demo(package, output, cancelled=lambda:False, *, progress=lambda _:None)
     if package not in PACKAGES:
         raise ScopeError('PACKAGE_DENIED')
     require_package(package)
+    if cancelled():
+        return {'status':'CANCELLED','result':None,'folder':None}
     progress('런타임 사전 점검')
     exe=preflight()
     plan=ScanPlan('https://fixture.test/',True,True)
@@ -43,21 +45,29 @@ def run_demo(package, output, cancelled=lambda:False, *, progress=lambda _:None)
     return {'status':manifest['status'],'result':result,'folder':str(folder)}
 
 
-def run_full_demo(package, output, *, progress=lambda _:None):
+def run_full_demo(package, output, *, cancelled=lambda:False, progress=lambda _:None):
     """Exercise the frozen Chromium/Lighthouse/report path on memory-only HTML."""
     require_package(package)
     if not Path(output).is_dir():
         raise ScopeError('OUTPUT_PARENT_INVALID')
+    if cancelled():
+        return {'status':'CANCELLED','result':None,'folder':None}
     progress('동봉 런타임 사전 점검')
     exe=preflight()
     if package in ('DELUXE', 'PREMIUM'):
         from .checks.performance_runner import preflight_lighthouse
         preflight_lighthouse()
+    if cancelled():
+        return {'status':'CANCELLED','result':None,'folder':None}
     progress('외부 요청 없는 합성 Chromium 진단')
-    result=inspect_synthetic_browser(package, executable_path=exe, progress=progress)
+    result=inspect_synthetic_browser(package, executable_path=exe, cancelled=cancelled, progress=progress)
+    if result['coverage']['cancelled'] or cancelled():
+        return {'status':'CANCELLED','result':None,'folder':None}
     progress('HTML / PDF / JSON 생성')
     result=validate_result(result)
     folder,manifest=export_report(result,output,executable_path=exe)
+    if cancelled():
+        return {'status':'CANCELLED_AFTER_EXPORT','result':None,'folder':str(folder)}
     return {'status':manifest['status'],'result':result,'folder':str(folder),'manifest':manifest}
 
 
@@ -96,6 +106,8 @@ def _run_worker(events, cancelled, package, output, plan, mode, progress=lambda 
     try:
         if plan:
             result = _run_scoped(package, output, plan, cancelled.is_set, browser=mode == 'SCOPED_BROWSER_PARTIAL', progress=progress)
+        elif mode == 'SYNTHETIC_BROWSER_FIXTURE':
+            result = run_full_demo(package, output, cancelled=cancelled.is_set, progress=progress)
         else:
             result = run_demo(package, output, cancelled.is_set, progress=progress)
     except ScopeError as exc:
