@@ -11,7 +11,7 @@ from .scope import ScopeError
 from .orchestrator import PACKAGES
 from .orchestrator_profile import require_package
 from .orchestrator_priority import improvement_plan
-from .score_policy import score_readiness
+from .orchestrator_score import attach_score
 from .checks.performance_report import clean_imported_evidence, clean_lab_runs
 from .report_evidence import clean_evidence
 from .report_context import clean_context, context_html
@@ -93,7 +93,7 @@ def validate_result(result):
         raise ScopeError('LIGHTHOUSE_PACKAGE_DENIED')
     if result['package'] == 'PREMIUM':
         clean_result['improvement_plan'] = improvement_plan(clean)
-        clean_result['score_readiness'] = score_readiness(clean, count, lighthouse_runs=clean_result.get('lighthouse_runs'))
+        attach_score(clean_result)
     # Recompute references from validated data, never accept supplied trace fields.
     clean_result['check_trace'] = check_trace(clean_result)
     return clean_result
@@ -146,11 +146,14 @@ def render_html(result):
         priorities='<h2>개선 우선순위 (PREMIUM)</h2><p>중복 관측을 묶은 개선 후보이며 결함 총수나 전문가 평가가 아닙니다. 미측정·오류 행: '+e(plan['unmeasured_rows'])+'</p><ol>'+(items or '<li>관측된 개선 후보 없음; 전체 검사 완료를 의미하지 않습니다.</li>')+'</ol>'
     if 'score_readiness' in r:
         readiness = r['score_readiness']
-        domain_rows = ''.join('<tr><td>'+e(d['req'])+'</td><td>'+e(d['weight'])+'</td><td>'+e(d['measured'])+' / '+e(d['expected'] if d['expected'] else '미확정')+'</td><td>'+e(d['passed'])+'</td></tr>' for d in readiness['domains'])
-        priorities += ('<h2>점수 산정 준비 상태 (검토용)</h2><p>7개 분야 동일 가중치는 미승인 제안입니다. 분모 가중치 합: '
-                       +e(readiness['weight_denominator'])+' · 로컬 lab 성능 기준도 미승인 제안 · 고객 점수 산출 금지.</p>'
-                       '<table><thead><tr><th>분야</th><th>제안 가중치</th><th>측정 / 예정</th><th>PASS</th></tr></thead><tbody>'
-                       +domain_rows+'</tbody></table><p>제안 lab 상한: '+e(', '.join(k+': '+str(v['maximum'])+' '+v['unit'] for k,v in readiness['lab_targets'].items()))+'</p><p>승인된 응답 재사용 조건의 lab 관측이며 실제 네트워크 지연이나 전체 진단 완료율이 아닙니다.</p>')
+        domain_rows = ''.join('<tr><td>'+e(d['req'])+'</td><td>'+e(d['weight'])+'</td><td>'+e(d['measured'])+' / '+e(d['expected'])+'</td><td>'+e(d['passed'])+'</td><td>'+e(d['score'] if d['score'] is not None else '미산정')+'</td></tr>' for d in readiness['domains'])
+        score = readiness['score']
+        headline = '관측 범위 점수 후보: '+str(score)+' / 100' if score is not None else 'INCOMPLETE — 필수 점수 근거 미충족'
+        rules = ''.join('<li>'+e(req)+': '+e(', '.join(rule+' ('+(vp or '페이지')+')' for rule,vp in slots))+'</li>' for req,slots in readiness['catalog'].items())
+        priorities += ('<h2>PREMIUM 관측 범위 점수</h2><p><b>'+e(headline)+'</b></p><p>정책: '+e(readiness['policy'])+' · 7개 분야 동일 가중치 승인. 각 분야 PASS 슬롯 / 예정 슬롯 × 100의 평균. WARN/FAIL은 0점, 누락·충돌은 미산정. 산정 분모 가중치 합: '+e(readiness['weight_denominator'])+' · 출시 검증 전 후보 점수.</p>'
+                       '<p>미산정 사유: '+e(', '.join(readiness['reasons']) or '없음')+'</p>'
+                       '<table><thead><tr><th>분야</th><th>가중치</th><th>측정 / 예정</th><th>PASS</th><th>후보 점수</th></tr></thead><tbody>'
+                       +domain_rows+'</tbody></table><p>평가 대상 규칙:</p><ul>'+rules+'</ul><p>개발 기준 lab 상한: '+e(', '.join(k+': '+str(v['maximum'])+' '+v['unit'] for k,v in readiness['lab_targets'].items()))+'</p><p>승인된 응답 재사용 조건의 제한된 관측이며 전체 사이트·실사용자 네트워크 성능·전체 접근성·제품 완성률을 뜻하지 않습니다. 나머지 관측 항목은 상세 결과 및 개선 후보로 별도 표시합니다. 합성·정적·취소·근거 미충족 실행에는 점수를 표시하지 않습니다.</p>')
     coverage=''
     if 'coverage' in r:
         c=r['coverage']
