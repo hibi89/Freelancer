@@ -5,6 +5,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 from ..scope import ScopeError, normalize_url
+from .performance_status import unavailable_reason
 
 METRICS = {
     'largest-contentful-paint': 'ms',
@@ -92,7 +93,7 @@ def _parse(raw, expected, page_index, *, automated=False):
                 or screen != {'width': LAB_WIDTH, 'height': LAB_HEIGHT, 'deviceScaleFactor': LAB_SCALE}):
             raise ScopeError('LIGHTHOUSE_SETTINGS_INVALID')
         if not any(item['status'] == 'MEASURED' for item in metrics):
-            raise ScopeError('LIGHTHOUSE_METRICS_UNAVAILABLE')
+            raise ScopeError(unavailable_reason(audits))
         return {'source': 'SCOPED_CHROMIUM_LAB', 'page': page_index, 'version': version,
                 'chromium_version': chrome, 'observed_at': when.isoformat(), 'form_factor': form,
                 'throttling_method': method, 'viewport': [LAB_WIDTH, LAB_HEIGHT], 'device_scale_factor': LAB_SCALE,
