@@ -51,3 +51,34 @@ def adaptive_wrap(label, parent, *, margin=12):
     def resize(event):
         label.configure(wraplength=max(100, event.width - margin))
     parent.bind('<Configure>', resize, add='+')
+
+
+def mount_action_bar(parent, start, cancel, open_saved, show_help):
+    """Keep every action reachable as the window width and font size change."""
+    line = ttk.Frame(parent)
+    line.pack(fill='x')
+    buttons = (
+        ttk.Button(line, text='개발 진단 실행', command=start, style='AX.Primary.TButton'),
+        ttk.Button(line, text='취소 요청', command=cancel, state='disabled'),
+        ttk.Button(line, text='보고서 폴더 열기', command=open_saved, state='disabled'),
+        ttk.Button(line, text='도움말', command=show_help),
+    )
+    columns = None
+
+    def reflow(event=None):
+        nonlocal columns
+        width = event.width if event is not None else line.winfo_width()
+        required = sum(button.winfo_reqwidth() + 6 for button in buttons)
+        count = 4 if width >= required else 2
+        if count == columns:
+            return
+        columns = count
+        for i in range(4):
+            line.columnconfigure(i, weight=1 if i < count else 0)
+        for i, button in enumerate(buttons):
+            row, col = divmod(i, count)
+            button.grid(row=row, column=col, sticky='ew', padx=(0, 6), pady=(0, 2))
+
+    line.bind('<Configure>', reflow, add='+')
+    reflow()
+    return buttons

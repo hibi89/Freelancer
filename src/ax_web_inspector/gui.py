@@ -131,7 +131,7 @@ class InspectorApp:
         root.geometry('1240x780')
         root.minsize(650,480)
         from .gui_style import configure_style, scrollable_settings
-        from .gui_shell import reserve_footer, mount_tabs, adaptive_wrap, mount_workspace, mount_navigation
+        from .gui_shell import reserve_footer, mount_tabs, adaptive_wrap, mount_workspace, mount_navigation, mount_action_bar
         configure_style(root)
         panel=ttk.Frame(root,padding=12)
         panel.pack(fill='both',expand=True)
@@ -146,11 +146,7 @@ class InspectorApp:
         footer=reserve_footer(workspace)
         self.settings_canvas,settings=scrollable_settings(self.settings_tab)
         self.settings_split=mount_settings(self,settings,self.settings_canvas,allowed_packages())
-        line=ttk.Frame(footer);line.pack(fill='x')
-        self.start_button=ttk.Button(line,text='개발 진단 실행',command=self.start,style='AX.Primary.TButton');self.start_button.pack(side='left')
-        self.cancel_button=ttk.Button(line,text='취소 요청',command=self.cancel,state='disabled');self.cancel_button.pack(side='left',padx=8)
-        self.open_button=ttk.Button(line,text='보고서 폴더 열기',command=self.open_saved,state='disabled');self.open_button.pack(side='left',padx=4)
-        ttk.Button(line,text='도움말',command=self.show_help).pack(side='right')
+        self.start_button,self.cancel_button,self.open_button,self.help_button=mount_action_bar(footer,self.start,self.cancel,self.open_saved,self.show_help)
         self.status=tk.StringVar(value='준비')
         status_label=ttk.Label(footer,textvariable=self.status,wraplength=600)
         status_label.pack(fill='x',pady=(6,2))
@@ -160,7 +156,9 @@ class InspectorApp:
         hint_label.pack(fill='x',pady=(0,4))
         adaptive_wrap(hint_label,footer)
         self.progress_text=tk.StringVar(value='실행 전')
-        ttk.Label(footer,textvariable=self.progress_text).pack(anchor='w',pady=(0,5))
+        progress_label=ttk.Label(footer,textvariable=self.progress_text,wraplength=600)
+        progress_label.pack(fill='x',pady=(0,5))
+        adaptive_wrap(progress_label,footer)
         self.activity=ttk.Progressbar(footer,mode='indeterminate',length=120)
         self.activity.pack(fill='x',pady=(0,4))
         mount_tabs(self.tabs)
