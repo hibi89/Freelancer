@@ -22,6 +22,14 @@ class NoticeStageTests(unittest.TestCase):
             (p / 'package.json').write_text(json.dumps({'name': n, 'version': v}))
             (self.source / f).write_bytes(n.encode())
 
+    def test_validate_only_does_not_write_source(self):
+        self.assertEqual(stage.stage_npm_notices(self.modules, self.source, validate_only=True)['copied'], 0)
+        for n, _, _, d, _ in self.spec:
+            self.assertFalse((self.modules / n / d).exists())
+        (self.source / self.spec[-1][2]).write_bytes(b'tampered')
+        with self.assertRaisesRegex(ValueError, 'NOTICE_HASH_MISMATCH'):
+            stage.stage_npm_notices(self.modules, self.source, validate_only=True)
+
     def test_copy_and_idempotent(self):
         self.assertEqual(stage.stage_npm_notices(self.modules, self.source)['copied'], 3)
         self.assertEqual(stage.stage_npm_notices(self.modules, self.source)['copied'], 0)
