@@ -1,6 +1,7 @@
 """Local result dashboard. No external calls or invented scores."""
 import tkinter as tk
 from tkinter import ttk
+from .gui_insights import open_insights
 
 OUTCOMES = ('PASS', 'FAIL', 'WARN', 'NOT_RUN', 'ERROR')
 SEVERITIES = ('HIGH', 'MEDIUM', 'INFO')
@@ -41,11 +42,16 @@ class ResultDashboard(ttk.Frame):
         super().__init__(master)
         self.findings = []
         self.result = None
+        self.insight_window = None
         self.traces = []
         self.summary = tk.StringVar(value='진단 결과 없음')
         self.detail = tk.StringVar(value='결과를 선택하면 관측 근거가 표시됩니다.')
         self.overview = tk.StringVar(value='진단 결과 없음')
-        ttk.Label(self, textvariable=self.overview, wraplength=780).pack(anchor='w', pady=(0, 3))
+        header = ttk.Frame(self)
+        header.pack(fill='x', pady=(0, 3))
+        self.insights_button = ttk.Button(header, text='상세 진단', command=self.show_insights, state='disabled')
+        self.insights_button.pack(side='right', padx=(4, 0))
+        ttk.Label(header, textvariable=self.overview, wraplength=500).pack(side='left', fill='x', expand=True)
         ttk.Label(self, textvariable=self.summary, wraplength=780).pack(anchor='w', pady=(0, 5))
         filters = ttk.Frame(self)
         filters.pack(fill='x')
@@ -87,8 +93,19 @@ class ResultDashboard(ttk.Frame):
             variable.set(ALL)
         self.refresh()
 
+    def show_insights(self):
+        if self.insight_window is not None and self.insight_window.winfo_exists():
+            self.insight_window.lift()
+            self.insight_window.focus_set()
+            return
+        self.insight_window = open_insights(self, self.result)
+
     def set_result(self, result):
+        if self.insight_window is not None and self.insight_window.winfo_exists():
+            self.insight_window.destroy()
+        self.insight_window = None
         self.result = result
+        self.insights_button.configure(state='normal' if result and result.get('package') in ('DELUXE', 'PREMIUM') else 'disabled')
         self.findings = list(result.get('findings', ())) if result else []
         self.traces = list(result.get('check_trace', ())) if result else []
         if len(self.traces) != len(self.findings):
