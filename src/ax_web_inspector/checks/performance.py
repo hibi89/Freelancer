@@ -1,8 +1,4 @@
-"""Bounded local Lighthouse JSON intake, NOT a live Lighthouse runner.
-
-Imported evidence is unverified and never changes full-scan or sale status.
-Only whitelisted metrics and audit IDs leave the parser.
-"""
+"""Normalize only allowlisted Lighthouse measurements and audit IDs."""
 import json
 import math
 import re
@@ -19,6 +15,8 @@ METRICS = {
 }
 ACCESSIBILITY = ('image-alt', 'label', 'button-name', 'link-name', 'html-has-lang', 'color-contrast')
 MAX_INPUT = 8 * 1024 * 1024
+LIGHTHOUSE_VERSION = "13.7.0"
+LAB_WIDTH, LAB_HEIGHT, LAB_SCALE = 390, 844, 2
 
 
 def _number(value, maximum):
@@ -34,9 +32,7 @@ def _unique(pairs):
     return result
 
 
-def parse_lighthouse(raw, plan, page_index=0):
-    if type(page_index) is not int or not 0 <= page_index < len(plan.pages):
-        raise ScopeError('LIGHTHOUSE_PAGE_DENIED')
+def _parse(raw, expected, page_index, *, automated=False):
     if not isinstance(raw, bytes) or len(raw) > MAX_INPUT:
         raise ScopeError('LIGHTHOUSE_INPUT_LIMIT')
     try:
@@ -57,7 +53,6 @@ def parse_lighthouse(raw, plan, page_index=0):
             raise ValueError
     except ValueError:
         raise ScopeError('LIGHTHOUSE_TIME_INVALID') from None
-    expected = plan.pages[page_index]
     for key in ('requestedUrl', 'finalDisplayedUrl'):
         if normalize_url(data.get(key)) != expected:
             raise ScopeError('LIGHTHOUSE_TARGET_MISMATCH')
@@ -73,20 +68,45 @@ def parse_lighthouse(raw, plan, page_index=0):
     for key, unit in METRICS.items():
         audit = audits.get(key)
         value = audit.get('numericValue') if isinstance(audit, dict) else None
-        valid = isinstance(audit, dict) and audit.get('scoreDisplayMode') == 'numeric' and audit.get('numericUnit') == unit and not audit.get('errorMessage') and _number(value, 1e7 if unit == 'ms' else 100)
-        metrics.append({'id': key, 'unit': unit, 'value': value if valid else None, 'status': 'IMPORTED_UNVERIFIED' if valid else 'NOT_RUN'})
+        accepted_units = ('ms', 'millisecond') if unit == 'ms' else (unit,)
+        valid = (isinstance(audit, dict) and audit.get('scoreDisplayMode') == 'numeric'
+                 and audit.get('numericUnit') in accepted_units and not audit.get('errorMessage')
+                 and _number(value, 1e7 if unit == 'ms' else 100))
+        measured = 'MEASURED' if automated else 'IMPORTED_UNVERIFIED'
+        metrics.append({'id': key, 'unit': unit, 'value': value if valid else None, 'status': measured if valid else 'NOT_RUN'})
     accessibility = []
     for key in ACCESSIBILITY:
         audit = audits.get(key)
         score = audit.get('score') if isinstance(audit, dict) else None
         outcome = 'NOT_RUN'
         if isinstance(audit, dict) and audit.get('scoreDisplayMode') == 'binary' and not audit.get('errorMessage') and _number(score, 1):
-            outcome = 'IMPORTED_PASS' if score == 1 else 'IMPORTED_FAIL'
+            outcome = 'PASS' if score == 1 else 'FAIL'
+            if not automated:
+                outcome = 'IMPORTED_' + outcome
         accessibility.append({'id': key, 'status': outcome})
+    if automated:
+        chrome = data.get('chromiumVersion')
+        screen = config.get('screenEmulation')
+        if (version != LIGHTHOUSE_VERSION or form != 'mobile' or method != 'simulate'
+                or not isinstance(chrome, str) or not re.fullmatch(r'[0-9]{1,4}(\.[0-9]{1,6}){3}', chrome)
+                or screen != {'width': LAB_WIDTH, 'height': LAB_HEIGHT, 'deviceScaleFactor': LAB_SCALE}):
+            raise ScopeError('LIGHTHOUSE_SETTINGS_INVALID')
+        if not any(item['status'] == 'MEASURED' for item in metrics):
+            raise ScopeError('LIGHTHOUSE_METRICS_UNAVAILABLE')
+        return {'source': 'SCOPED_CHROMIUM_LAB', 'page': page_index, 'version': version,
+                'chromium_version': chrome, 'observed_at': when.isoformat(), 'form_factor': form,
+                'throttling_method': method, 'viewport': [LAB_WIDTH, LAB_HEIGHT], 'device_scale_factor': LAB_SCALE,
+                'metrics': metrics, 'accessibility': accessibility, 'score': None, 'sale_approved': False}
     return {'source': 'LOCAL_LIGHTHOUSE_JSON_UNVERIFIED', 'page': page_index, 'version': version,
             'observed_at': when.isoformat(), 'form_factor': form, 'throttling_method': method,
             'metrics': metrics, 'accessibility': accessibility, 'score': None,
             'live_runner_verified': False, 'sale_approved': False}
+
+
+def parse_lighthouse(raw, plan, page_index=0):
+    if type(page_index) is not int or not 0 <= page_index < len(plan.pages):
+        raise ScopeError('LIGHTHOUSE_PAGE_DENIED')
+    return _parse(raw, plan.pages[page_index], page_index)
 
 
 def load_lighthouse(path, plan, page_index=0):

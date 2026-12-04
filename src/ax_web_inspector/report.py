@@ -11,15 +11,23 @@ from .scope import ScopeError
 from .orchestrator import PACKAGES
 from .orchestrator_profile import require_package
 from .orchestrator_priority import improvement_plan
-from .checks.performance_report import clean_imported_evidence
+from .checks.performance_report import clean_imported_evidence, clean_lab_runs
 from .report_evidence import clean_evidence
 
 OUTCOMES = {'PASS','FAIL','WARN','NOT_RUN','ERROR'}
 SEVERITIES = {'HIGH','MEDIUM','INFO'}
+MODES = {
+    'SYNTHETIC_ONLY': ('PARTIAL_SYNTHETIC_REPORT_SAVED', '합성 검증 전용',
+                       '합성 검증 전용 — 실제 고객 사이트 진단 보고서가 아닙니다.'),
+    'SCOPED_HTTP_PARTIAL': ('PARTIAL_HTTP_REPORT_SAVED', '승인된 HTTP 정적 검사만 수행; 브라우저 동작 미측정',
+                            'HTTP 정적 부분 진단 — 브라우저·성능·전체 접근성 미검증.'),
+    'SCOPED_BROWSER_PARTIAL': ('PARTIAL_BROWSER_REPORT_SAVED', '승인된 응답으로 Chromium 동작 관측. 범위 밖 요청과 하위 자원 리디렉션은 차단.',
+                               '승인 범위 Chromium 부분 진단'),
+}
 
 
 def validate_result(result):
-    if result.get('schema_version') != 1 or result.get('mode') not in ('SYNTHETIC_ONLY','SCOPED_HTTP_PARTIAL') or result.get('package') not in PACKAGES or result.get('status') != 'PARTIAL' or result.get('score') is not None:
+    if result.get('schema_version') != 1 or result.get('mode') not in MODES or result.get('package') not in PACKAGES or result.get('status') != 'PARTIAL' or result.get('score') is not None:
         raise ScopeError('RESULT_NOT_SUPPORTED')
     require_package(result['package'])
     count = result.get('page_count')
@@ -41,8 +49,13 @@ def validate_result(result):
             raise ScopeError('RESULT_EDGE')
         edges.append(list(edge))
     mode=result['mode']
-    clean_result={'schema_version':1,'mode':mode,'package':result['package'],'status':'PARTIAL','score':None,'page_count':count,'findings':clean,'edges':edges,'limitations':['합성 검증 전용' if mode=='SYNTHETIC_ONLY' else '승인된 HTTP 정적 검사만 수행; 브라우저 동작 미측정','실사이트 브라우저 격리 미검증','Lighthouse 미실행','전체 접근성 및 고객 구매 권한 미검증']}
-    if mode=='SCOPED_HTTP_PARTIAL':
+    limitations = [MODES[mode][1], '전체 접근성 및 고객 구매 권한 미검증']
+    if mode == 'SCOPED_BROWSER_PARTIAL':
+        limitations.append('Chromium 프로세스 단위 네트워크 제어 적용. OS 수준 격리 미검증.')
+    else:
+        limitations.extend(['실사이트 브라우저 격리 미검증', 'Lighthouse 미실행'])
+    clean_result={'schema_version':1,'mode':mode,'package':result['package'],'status':'PARTIAL','score':None,'page_count':count,'findings':clean,'edges':edges,'limitations':limitations}
+    if mode != 'SYNTHETIC_ONLY':
         c=result.get('coverage')
         if not isinstance(c,dict) or set(c)!={'requested','received','cancelled','failures'} or type(c['requested']) is not int or c['requested']!=count or type(c['received']) is not int or not 0<=c['received']<=count or type(c['cancelled']) is not bool or not isinstance(c['failures'],list) or len(c['failures'])>count:
             raise ScopeError('RESULT_COVERAGE')
@@ -53,15 +66,28 @@ def validate_result(result):
             failures.append(dict(f))
         clean_result['coverage']={'requested':count,'received':c['received'],'cancelled':c['cancelled'],'failures':failures}
     if 'http_evidence' in result:
-        if mode!='SCOPED_HTTP_PARTIAL': raise ScopeError('EVIDENCE_MODE_DENIED')
+        if mode=='SYNTHETIC_ONLY': raise ScopeError('EVIDENCE_MODE_DENIED')
         clean_result['http_evidence']=clean_evidence(result['http_evidence'],count,clean_result['coverage']['received'])
     if 'imported_lighthouse' in result:
         if mode!='SCOPED_HTTP_PARTIAL' or result['package'] not in ('DELUXE','PREMIUM'):
             raise ScopeError('LIGHTHOUSE_PACKAGE_DENIED')
         clean_result['imported_lighthouse']=clean_imported_evidence(result['imported_lighthouse'],count)
+    if mode == 'SCOPED_BROWSER_PARTIAL' and result['package'] in ('DELUXE', 'PREMIUM'):
+        clean_result['lighthouse_runs'] = clean_lab_runs(result.get('lighthouse_runs'), count)
+    elif 'lighthouse_runs' in result:
+        raise ScopeError('LIGHTHOUSE_PACKAGE_DENIED')
     if result['package'] == 'PREMIUM':
         clean_result['improvement_plan'] = improvement_plan(clean)
     return clean_result
+
+
+def _lighthouse_html(lr, e):
+    metric_rows=''.join('<tr><td>'+e(m['id'])+'</td><td>'+e(m['value'] if m['value'] is not None else '미측정')+'</td><td>'+e(m['unit'])+'</td><td>'+e(m['status'])+'</td></tr>' for m in lr['metrics'])
+    audit_rows=''.join('<li>'+e(a['id'])+': '+e(a['status'])+'</li>' for a in lr['accessibility'])
+    conditions = '페이지 ID '+e(lr['page'])+' · 버전 '+e(lr['version'])+' · '+e(lr['observed_at'])+' · '+e(lr['form_factor'])+' / '+e(lr['throttling_method'])
+    if lr['source'] == 'SCOPED_CHROMIUM_LAB':
+        conditions += ' · Chromium '+e(lr['chromium_version'])+' · '+e('×'.join(map(str, lr['viewport'])))+' / DPR '+e(lr['device_scale_factor'])
+    return '<p>'+conditions+'</p><table><thead><tr><th>지표</th><th>값</th><th>단위</th><th>상태</th></tr></thead><tbody>'+metric_rows+'</tbody></table><ul>'+audit_rows+'</ul>'
 
 
 def render_html(result):
@@ -71,20 +97,27 @@ def render_html(result):
     edges=', '.join(e(a)+' → '+e(b) for a,b in r['edges']) or '없음 또는 미측정'
     counts=' · '.join(e(k)+': '+str(sum(f['outcome']==k for f in r['findings'])) for k in ('PASS','FAIL','WARN','NOT_RUN','ERROR'))
     limitations=''.join('<li>'+e(x)+'</li>' for x in r['limitations'])
-    warning='합성 검증 전용 — 실제 고객 사이트 진단 보고서가 아닙니다.' if r['mode']=='SYNTHETIC_ONLY' else 'HTTP 정적 부분 진단 — 브라우저·성능·전체 접근성 미검증. 판매용 완성 결과가 아닙니다.'
+    warning=MODES[r['mode']][2]
     provenance=''
     if 'http_evidence' in r:
         ev=r['http_evidence']
         evidence_rows=''.join('<tr><td>'+e(p['page'])+'</td><td>'+e(p['url_sha256'])+'</td><td>'+e(p['status'] if p['status'] is not None else '미측정')+'</td><td>'+e(p['final_page'] if p['final_page'] is not None else '미측정')+'</td><td>'+e(p['observed_at'] or '미측정')+'</td></tr>' for p in ev['pages'])
         provenance='<h2>HTTP 실행 근거</h2><p>실행 ID: '+e(ev['run_id'])+' · '+e(ev['engine'])+'</p><p>시작: '+e(ev['started_at'])+' / 종료: '+e(ev['finished_at'])+'</p><p>페이지 ID는 승인 입력 순서(0부터)입니다. URL 원문 대신 SHA-256 식별값을 기록합니다. 이 값은 익명성 또는 외부 검증을 보장하지 않습니다.</p><table><thead><tr><th>페이지</th><th>URL 식별값</th><th>HTTP 상태</th><th>최종 페이지 ID</th><th>관측 시각</th></tr></thead><tbody>'+evidence_rows+'</tbody></table>'
-    elif r['mode']=='SCOPED_HTTP_PARTIAL':
+    elif r['mode']!='SYNTHETIC_ONLY':
         provenance='<p>실행 근거 메타데이터 미제공 (이전 형식).</p>'
-    imported='' 
+    performance=''
     if 'imported_lighthouse' in r:
-        lr=r['imported_lighthouse']
-        metric_rows=''.join('<tr><td>'+e(m['id'])+'</td><td>'+e(m['value'] if m['value'] is not None else '미측정')+'</td><td>'+e(m['unit'])+'</td><td>'+e(m['status'])+'</td></tr>' for m in lr['metrics'])
-        audit_rows=''.join('<li>'+e(a['id'])+': '+e(a['status'])+'</li>' for a in lr['accessibility'])
-        imported='<h2>Lighthouse 가져온 자료 — 출처 미검증</h2><p>자동 실행 결과가 아니며 종합 점수나 개선 우선순위에 반영하지 않습니다. 페이지 ID '+e(lr['page'])+' · 버전 '+e(lr['version'])+' · '+e(lr['observed_at'])+' · '+e(lr['form_factor'])+' / '+e(lr['throttling_method'])+'</p><table><thead><tr><th>지표</th><th>값</th><th>단위</th><th>상태</th></tr></thead><tbody>'+metric_rows+'</tbody></table><ul>'+audit_rows+'</ul>'
+        performance='<h2>Lighthouse 가져온 자료 — 출처 미검증</h2><p>종합 점수와 개선 우선순위 산정에서 제외했습니다.</p>'+_lighthouse_html(r['imported_lighthouse'], e)
+    if 'lighthouse_runs' in r:
+        performance = '<h2>Lighthouse 로컬 실험실 측정</h2><p>승인된 응답을 재사용한 모바일 시뮬레이션입니다. 원본 네트워크 지연과 실사용자 지표는 측정 범위 밖입니다.</p>'
+        for run in r['lighthouse_runs']:
+            performance += '<h3>페이지 '+e(run['page'])+' · '+e(run['status'])+'</h3>'
+            if run['evidence'] is None:
+                performance += '<p>'+e(run['reason'])+'</p>'
+            else:
+                performance += ('<p>정책 차단 '+e(run['blocked_requests'])+' · 자원 연결 오류 '
+                                +e(run['network_errors'])+' · 자원 HTTP 오류 '+e(run['http_errors'])+'</p>'
+                                +_lighthouse_html(run['evidence'], e))
     priorities=''
     if 'improvement_plan' in r:
         plan=r['improvement_plan']
@@ -94,7 +127,7 @@ def render_html(result):
     if 'coverage' in r:
         c=r['coverage']
         coverage='<p>HTTP 응답: '+e(c['received'])+' / '+e(c['requested'])+' · 취소: '+e(c['cancelled'])+'</p><ul>'+''.join('<li>페이지 '+e(f['page'])+': '+e(f['reason'])+'</li>' for f in c['failures'])+'</ul>'
-    return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><title>AX Web Inspector</title><style>@page{size:A4;margin:14mm}body{font:13px sans-serif;color:#192536;margin:24px}h1{font-size:24px}table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px solid #b9c6d3;padding:6px;overflow-wrap:anywhere}th{background:#edf2f7}tr{break-inside:avoid}thead{display:table-header-group}.warning{padding:10px;border:1px solid #b55;color:#922}</style></head><body><h1>AX Web Inspector</h1><p class="warning">'+e(warning)+' 종합 점수: INCOMPLETE</p><h2>'+e(r['package'])+'</h2><p>'+counts+'</p><p>페이지 수: '+str(r['page_count'])+' / 상태: PARTIAL</p>'+coverage+provenance+priorities+imported+'<h2>검사 결과</h2><table><thead><tr><th>REQ</th><th>검사 규칙</th><th>페이지 ID(0부터)</th><th>화면</th><th>결과</th><th>중요도</th><th>건수</th></tr></thead><tbody>'+rows+'</tbody></table><h2>관찰된 링크 관계(0부터)</h2><p>'+edges+'</p><h2>제한</h2><ul>'+limitations+'</ul></body></html>'
+    return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><title>AX Web Inspector</title><style>@page{size:A4;margin:14mm}body{font:13px sans-serif;color:#192536;margin:24px}h1{font-size:24px}table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px solid #b9c6d3;padding:6px;overflow-wrap:anywhere}th{background:#edf2f7}tr{break-inside:avoid}thead{display:table-header-group}.warning{padding:10px;border:1px solid #b55;color:#922}</style></head><body><h1>AX Web Inspector</h1><p class="warning">'+e(warning)+' 종합 점수: INCOMPLETE</p><h2>'+e(r['package'])+'</h2><p>'+counts+'</p><p>페이지 수: '+str(r['page_count'])+' / 상태: PARTIAL</p>'+coverage+provenance+priorities+performance+'<h2>검사 결과</h2><table><thead><tr><th>REQ</th><th>검사 규칙</th><th>페이지 ID(0부터)</th><th>화면</th><th>결과</th><th>중요도</th><th>건수</th></tr></thead><tbody>'+rows+'</tbody></table><h2>관찰된 링크 관계(0부터)</h2><p>'+edges+'</p><h2>제한</h2><ul>'+limitations+'</ul></body></html>'
 
 
 def _pdf(markup, path, executable_path):
@@ -141,7 +174,7 @@ def export_report(result, parent, *, executable_path=None):
             files[name]=hashlib.sha256((staged/name).read_bytes()).hexdigest()
         for name in names:
             os.replace(staged/name,run/name)
-        manifest={'status':('PARTIAL_SYNTHETIC_REPORT_SAVED' if r['mode']=='SYNTHETIC_ONLY' else 'PARTIAL_HTTP_REPORT_SAVED'),'files':files,'sale_approved':False}
+        manifest={'status':MODES[r['mode']][0],'files':files,'sale_approved':False}
     except Exception:
         # Only the newly allocated run's known filenames may be removed.
         for name in names:

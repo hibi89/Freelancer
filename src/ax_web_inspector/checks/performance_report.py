@@ -1,12 +1,13 @@
-"""Report boundary for imported, explicitly unverified Lighthouse evidence."""
+"""Report boundary for both local lab runs and unverified imported evidence."""
 from datetime import datetime
 import re
-from .performance import METRICS, ACCESSIBILITY, _number
+from .performance import ACCESSIBILITY, LAB_HEIGHT, LAB_SCALE, LAB_WIDTH, LIGHTHOUSE_VERSION, METRICS, _number
 from ..scope import ScopeError
 
 
-def clean_imported_evidence(value, count):
-    if not isinstance(value,dict) or value.get('source')!='LOCAL_LIGHTHOUSE_JSON_UNVERIFIED':
+def _clean_evidence(value, count, *, automated=False):
+    source = 'SCOPED_CHROMIUM_LAB' if automated else 'LOCAL_LIGHTHOUSE_JSON_UNVERIFIED'
+    if not isinstance(value,dict) or value.get('source') != source:
         raise ScopeError('LIGHTHOUSE_EVIDENCE_INVALID')
     page,version,when=value.get('page'),value.get('version'),value.get('observed_at')
     form,method=value.get('form_factor'),value.get('throttling_method')
@@ -26,11 +27,53 @@ def clean_imported_evidence(value, count):
         if not isinstance(row,dict) or row.get('id')!=key or row.get('unit')!=unit:
             raise ScopeError('LIGHTHOUSE_EVIDENCE_INVALID')
         number,status=row.get('value'),row.get('status')
-        if not ((status=='NOT_RUN' and number is None) or (status=='IMPORTED_UNVERIFIED' and _number(number,1e7 if unit=='ms' else 100))):
+        measured = 'MEASURED' if automated else 'IMPORTED_UNVERIFIED'
+        if not ((status=='NOT_RUN' and number is None) or (status==measured and _number(number,1e7 if unit=='ms' else 100))):
             raise ScopeError('LIGHTHOUSE_EVIDENCE_INVALID')
         clean_metrics.append({'id':key,'unit':unit,'value':number,'status':status})
+    audit_statuses = ('PASS', 'FAIL', 'NOT_RUN') if automated else ('IMPORTED_PASS', 'IMPORTED_FAIL', 'NOT_RUN')
     for key,row in zip(ACCESSIBILITY,audits):
-        if not isinstance(row,dict) or row.get('id')!=key or row.get('status') not in ('IMPORTED_PASS','IMPORTED_FAIL','NOT_RUN'):
+        if not isinstance(row,dict) or row.get('id')!=key or row.get('status') not in audit_statuses:
             raise ScopeError('LIGHTHOUSE_EVIDENCE_INVALID')
         clean_audits.append({'id':key,'status':row['status']})
-    return {'source':'LOCAL_LIGHTHOUSE_JSON_UNVERIFIED','page':page,'version':version,'observed_at':stamp.isoformat(),'form_factor':form,'throttling_method':method,'metrics':clean_metrics,'accessibility':clean_audits,'score':None,'live_runner_verified':False,'sale_approved':False}
+    clean = {'source':source, 'page':page, 'version':version, 'observed_at':stamp.isoformat(),
+             'form_factor':form, 'throttling_method':method, 'metrics':clean_metrics,
+             'accessibility':clean_audits, 'score':None, 'sale_approved':False}
+    if automated:
+        chrome = value.get('chromium_version')
+        if (version != LIGHTHOUSE_VERSION or form != 'mobile' or method != 'simulate'
+                or not isinstance(chrome, str) or not re.fullmatch(r'[0-9]{1,4}(\.[0-9]{1,6}){3}', chrome)
+                or value.get('viewport') != [LAB_WIDTH, LAB_HEIGHT] or value.get('device_scale_factor') != LAB_SCALE
+                or not any(row['status'] == 'MEASURED' for row in clean_metrics)):
+            raise ScopeError('LIGHTHOUSE_EVIDENCE_INVALID')
+        clean.update(chromium_version=chrome, viewport=[LAB_WIDTH, LAB_HEIGHT], device_scale_factor=LAB_SCALE)
+    else:
+        clean['live_runner_verified'] = False
+    return clean
+
+
+def clean_imported_evidence(value, count):
+    return _clean_evidence(value, count)
+
+
+def clean_lab_runs(runs, count):
+    if not isinstance(runs, list) or len(runs) != count:
+        raise ScopeError('LIGHTHOUSE_EVIDENCE_INVALID')
+    result = []
+    counters = ('blocked_requests', 'network_errors', 'http_errors')
+    for page, run in enumerate(runs):
+        if not isinstance(run, dict) or type(run.get('page')) is not int or run['page'] != page:
+            raise ScopeError('LIGHTHOUSE_EVIDENCE_INVALID')
+        status, reason, evidence = run.get('status'), run.get('reason'), run.get('evidence')
+        if status == 'MEASURED' and reason is None:
+            evidence = _clean_evidence(evidence, count, automated=True)
+            if evidence['page'] != page:
+                raise ScopeError('LIGHTHOUSE_EVIDENCE_INVALID')
+        elif (status not in ('ERROR', 'NOT_RUN') or evidence is not None or not isinstance(reason, str)
+              or not re.fullmatch(r'[A-Z_]{1,64}', reason)):
+            raise ScopeError('LIGHTHOUSE_EVIDENCE_INVALID')
+        if any(type(run.get(key)) is not int or not 0 <= run[key] <= 10000000 for key in counters):
+            raise ScopeError('LIGHTHOUSE_EVIDENCE_INVALID')
+        result.append({'page':page, 'status':status, 'reason':reason, 'evidence':evidence,
+                       **{key:run[key] for key in counters}})
+    return result

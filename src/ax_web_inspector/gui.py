@@ -12,7 +12,7 @@ from .browser import FixtureResource
 from .orchestrator import PACKAGES, inspect_fixture
 from .report import export_report
 from .scope import ScanPlan, ScopeError
-from .static_scan import inspect_http
+from .static_scan import inspect_browser, inspect_http
 from .orchestrator_profile import allowed_packages, require_package
 
 
@@ -43,11 +43,18 @@ def run_demo(package, output, cancelled=lambda:False):
 
 
 def run_http_partial(package, output, plan, cancelled=lambda:False):
+    return _run_scoped(package, output, plan, cancelled, browser=False)
+
+
+def _run_scoped(package, output, plan, cancelled, *, browser):
     require_package(package)
     if cancelled():
         return {'status':'CANCELLED','result':None,'folder':None}
     exe=preflight()
-    result=inspect_http(package,plan,cancelled=cancelled)
+    if browser:
+        result = inspect_browser(package, plan, executable_path=exe, cancelled=cancelled)
+    else:
+        result = inspect_http(package, plan, cancelled=cancelled)
     if result['coverage']['cancelled'] or cancelled():
         return {'status':'CANCELLED','result':None,'folder':None}
     folder,manifest=export_report(result,output,executable_path=exe)
@@ -56,10 +63,13 @@ def run_http_partial(package, output, plan, cancelled=lambda:False):
     return {'status':manifest['status'],'result':result,'folder':str(folder)}
 
 
-def _run_worker(events, cancelled, package, output, plan):
+def _run_worker(events, cancelled, package, output, plan, mode):
     """Worker holds only data and synchronization objects, never Tk widgets."""
     try:
-        result = run_http_partial(package, output, plan, cancelled.is_set) if plan else run_demo(package, output, cancelled.is_set)
+        if plan:
+            result = _run_scoped(package, output, plan, cancelled.is_set, browser=mode == 'SCOPED_BROWSER_PARTIAL')
+        else:
+            result = run_demo(package, output, cancelled.is_set)
     except Exception:
         result = {'status':'EXECUTION_FAILED','result':None,'folder':None}
     events.put(result)
@@ -90,8 +100,8 @@ class InspectorApp:
         self.scope_preview=tk.StringVar(value='URL을 입력하면 검사 범위가 표시됩니다.')
         self.approved=tk.BooleanVar(value=False)
         self.terms_checked=tk.BooleanVar(value=False)
-        ttk.Combobox(panel,textvariable=self.mode,values=['SYNTHETIC_ONLY','SCOPED_HTTP_PARTIAL'],state='readonly').pack(anchor='w',pady=4)
-        ttk.Label(panel,text='부분 HTTP 검사 URL (명시적 허가가 있는 공개 사이트만)').pack(anchor='w')
+        ttk.Combobox(panel,textvariable=self.mode,values=['SYNTHETIC_ONLY','SCOPED_HTTP_PARTIAL','SCOPED_BROWSER_PARTIAL'],state='readonly').pack(anchor='w',pady=4)
+        ttk.Label(panel,text='진단 URL (명시적 허가가 있는 공개 사이트만)').pack(anchor='w')
         ttk.Entry(panel,textvariable=self.url).pack(fill='x')
         ttk.Label(panel,text='추가 허가 URL (같은 출처, 공백으로 구분, 총 10페이지 이하)').pack(anchor='w')
         ttk.Entry(panel,textvariable=self.additional_pages).pack(fill='x')
@@ -120,7 +130,7 @@ class InspectorApp:
     def scope_changed(self,*_):
         # Consent belongs to the exact current input, not a previous URL.
         self.approved.set(False);self.terms_checked.set(False)
-        if self.mode.get()!='SCOPED_HTTP_PARTIAL':
+        if self.mode.get()=='SYNTHETIC_ONLY':
             self.scope_preview.set('합성 개발 검증: 외부 HTTP 요청 없음');return
         try:
             plan=ScanPlan(self.url.get(),True,True,tuple(self.additional_pages.get().split()),resources=tuple(self.additional_resources.get().split()))
@@ -144,7 +154,7 @@ class InspectorApp:
             self.status.set(str(exc));return
         mode=self.mode.get()
         plan=None
-        if mode=='SCOPED_HTTP_PARTIAL':
+        if mode in ('SCOPED_HTTP_PARTIAL', 'SCOPED_BROWSER_PARTIAL'):
             try:
                 plan=ScanPlan(self.url.get(),self.approved.get(),self.terms_checked.get(),tuple(self.additional_pages.get().split()),resources=tuple(self.additional_resources.get().split()))
             except ScopeError as exc:
@@ -157,7 +167,7 @@ class InspectorApp:
         self.rows.delete(*self.rows.get_children())
         self.start_button.config(state='disabled');self.cancel_button.config(state='normal')
         self.status.set('개발 진단 및 보고서 생성 중')
-        self.worker=threading.Thread(target=_run_worker,args=(self.events,self.cancelled,package,output,plan),daemon=False);self.worker.start()
+        self.worker=threading.Thread(target=_run_worker,args=(self.events,self.cancelled,package,output,plan,mode),daemon=False);self.worker.start()
         self.root.after(100,self.poll)
 
     def cancel(self):

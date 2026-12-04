@@ -1,0 +1,228 @@
+"""Run the pinned Lighthouse locally in a Chromium page owned by the guard."""
+import asyncio
+from contextlib import suppress
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+
+from ..browser_live import CONTEXT_OPTIONS, within_stage
+from ..browser_scope import PageRoutes
+from ..scope import ScopeError
+from .performance import ACCESSIBILITY, LAB_HEIGHT, LAB_SCALE, LAB_WIDTH, LIGHTHOUSE_VERSION, METRICS, _parse
+
+
+_OUTPUT_LIMIT = 64 * 1024
+_NODE_RUNNER = r"""
+import {createRequire} from 'node:module';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {readFileSync} from 'node:fs';
+
+const [major, minor] = process.versions.node.split('.').map(Number);
+if (major < 22 || (major === 22 && minor < 19)) process.exit(21);
+const {endpoint, url, ids, screen} = JSON.parse(readFileSync(0, 'utf8'));
+const require = createRequire(join(process.cwd(), 'package.json'));
+const entry = require.resolve('lighthouse');
+const {default: lighthouse} = await import(pathToFileURL(entry).href);
+const {default: puppeteer} = createRequire(entry)('puppeteer-core');
+const browser = await puppeteer.connect({browserWSEndpoint: endpoint, defaultViewport: null});
+try {
+  const pages = await browser.pages();
+  if (pages.length !== 1 || pages[0].url() !== 'about:blank') process.exitCode = 22;
+  else {
+    const {lhr} = await lighthouse(url, {logLevel: 'silent'}, {
+      extends: 'lighthouse:default',
+      settings: {
+        onlyAudits: ids,
+        formFactor: 'mobile', throttlingMethod: 'simulate',
+        screenEmulation: {...screen, mobile: true, disabled: false},
+        disableStorageReset: true,
+      },
+    }, pages[0]);
+    const {width, height, deviceScaleFactor} = lhr.configSettings.screenEmulation;
+    const safe = {
+      lighthouseVersion: lhr.lighthouseVersion, fetchTime: lhr.fetchTime,
+      requestedUrl: lhr.requestedUrl, finalDisplayedUrl: lhr.finalDisplayedUrl,
+      runtimeError: Boolean(lhr.runtimeError),
+      chromiumVersion: (await browser.version()).split('/').at(-1),
+      configSettings: {
+        formFactor: lhr.configSettings.formFactor,
+        throttlingMethod: lhr.configSettings.throttlingMethod,
+        screenEmulation: {width, height, deviceScaleFactor},
+      },
+      audits: {},
+    };
+    for (const id of ids) {
+      const audit = lhr.audits[id];
+      if (audit) safe.audits[id] = {
+        numericValue: audit.numericValue, numericUnit: audit.numericUnit,
+        score: audit.score, scoreDisplayMode: audit.scoreDisplayMode,
+        errorMessage: Boolean(audit.errorMessage),
+      };
+    }
+    process.stdout.write(JSON.stringify(safe));
+  }
+} finally {
+  await browser.disconnect();
+}
+"""
+
+
+def _runtime():
+    root = os.environ.get("AX_LIGHTHOUSE_ROOT")
+    node = shutil.which("node")
+    if not root or not node:
+        raise ScopeError("LIGHTHOUSE_RUNTIME_MISSING")
+    root = Path(root).resolve()
+    manifest = root / "node_modules" / "lighthouse" / "package.json"
+    try:
+        with manifest.open(encoding="utf-8") as source:
+            package = json.loads(source.read(_OUTPUT_LIMIT))
+    except (OSError, ValueError):
+        raise ScopeError("LIGHTHOUSE_RUNTIME_MISSING") from None
+    if not isinstance(package, dict) or package.get("version") != LIGHTHOUSE_VERSION:
+        raise ScopeError("LIGHTHOUSE_VERSION_UNSUPPORTED")
+    return node, root
+
+
+async def _node(runtime, endpoint, target):
+    node, root = runtime
+    environment = {name: value for name, value in os.environ.items() if name.upper() not in
+                   {"NODE_OPTIONS", "NODE_PATH", "NODE_USE_ENV_PROXY"}}
+    process = await asyncio.create_subprocess_exec(
+        node, "--input-type=module", "--eval", _NODE_RUNNER, cwd=root, env=environment,
+        stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+    try:
+        payload = json.dumps({"url": target, "endpoint": endpoint, "ids": [*METRICS, *ACCESSIBILITY],
+                              "screen": {"width": LAB_WIDTH, "height": LAB_HEIGHT, "deviceScaleFactor": LAB_SCALE}})
+        process.stdin.write(payload.encode("utf-8"))
+        try:
+            await process.stdin.drain()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        process.stdin.close()
+        try:
+            await process.stdout.readexactly(_OUTPUT_LIMIT + 1)
+        except asyncio.IncompleteReadError as exc:
+            raw = exc.partial
+        else:
+            raise ScopeError("LIGHTHOUSE_OUTPUT_LIMIT")
+        code = await process.wait()
+        if code == 21:
+            raise ScopeError("LIGHTHOUSE_NODE_UNSUPPORTED")
+        if code != 0:
+            raise ScopeError("LIGHTHOUSE_RUN_FAILED")
+        return raw
+    finally:
+        if process.returncode is None:
+            try:
+                process.kill()
+            except ProcessLookupError:
+                pass
+            await process.wait()
+
+
+def _debug_endpoint(profile):
+    try:
+        with (Path(profile) / "DevToolsActivePort").open(encoding="ascii") as endpoint:
+            port, path = endpoint.read(256).splitlines()
+        if not re.fullmatch(r"[0-9]{1,5}", port) or not 1 <= int(port) <= 65535:
+            raise ValueError
+        if not re.fullmatch(r"/devtools/browser/[0-9a-f-]{36}", path):
+            raise ValueError
+    except (OSError, ValueError):
+        raise ScopeError("LIGHTHOUSE_DEBUG_ENDPOINT_UNAVAILABLE") from None
+    return f"ws://127.0.0.1:{port}{path}"
+
+
+async def _browser_profile(browser):
+    session = await browser.new_browser_cdp_session()
+    try:
+        args = (await session.send("Browser.getBrowserCommandLine"))["arguments"]
+    finally:
+        await session.detach()
+    profiles = [arg.split("=", 1)[1] for arg in args if arg.startswith("--user-data-dir=")]
+    if len(profiles) != 1:
+        raise ScopeError("LIGHTHOUSE_DEBUG_ENDPOINT_UNAVAILABLE")
+    return Path(profiles[0])
+
+
+async def _run_audit(browser, profile, proxy, network, runtime, index, response):
+    from playwright.async_api import Error
+
+    endpoint = _debug_endpoint(profile)
+    context = await browser.new_context(**CONTEXT_OPTIONS, no_viewport=True)
+    await proxy.verify(context, timeout=2500)
+    page = context.pages[0]
+    target = response.final_url
+    routes = PageRoutes(network, page, target, response)
+    await routes.install(context)
+    try:
+        raw = await _node(runtime, endpoint, target)
+        if routes.error or network.failure or routes.response is None:
+            raise ScopeError(routes.error or network.failure or "LIGHTHOUSE_DOCUMENT_NOT_OBSERVED")
+        data = _parse(raw, target, index, automated=True)
+        return {"page": index, "status": "MEASURED", "reason": None, "evidence": data,
+                "blocked_requests": routes.blocked, "network_errors": routes.network_error,
+                "http_errors": len(routes.http_errors)}
+    finally:
+        await routes.retire(context)
+        # Discard the audited document before disconnecting the browser.
+        with suppress(Error):
+            await page.goto("about:blank", wait_until="commit", timeout=2000)
+
+
+async def _audit_page(proxy, network, executable, runtime, index, response):
+    from playwright.async_api import async_playwright
+
+    profile = None
+    transport = network.transport
+    try:
+        # Keep a dedicated driver so closing it can reap only this audit's
+        # browser if Chromium stalls on graceful shutdown after detaching CDP.
+        async with async_playwright() as pw:
+            options = proxy.launch_options(executable or pw.chromium.executable_path)
+            options["args"].extend(("--enable-automation", "--remote-debugging-address=127.0.0.1", "--remote-debugging-port=0"))
+            browser = await within_stage(pw.chromium.launch(**options), transport, "LIGHTHOUSE_START_TIMEOUT")
+            try:
+                profile = await within_stage(_browser_profile(browser), transport, "LIGHTHOUSE_START_TIMEOUT")
+                return await within_stage(_run_audit(browser, profile, proxy, network, runtime, index, response),
+                                          transport, "LIGHTHOUSE_TIMEOUT")
+            finally:
+                with suppress(TimeoutError):
+                    await asyncio.wait_for(browser.close(), timeout=3)
+    finally:
+        if profile is not None and profile.exists():
+            raise ScopeError("LIGHTHOUSE_PROFILE_CLEANUP_FAILED")
+
+
+def unmeasured(index, status, reason):
+    return {"page": index, "status": status, "reason": reason, "evidence": None,
+            "blocked_requests": 0, "network_errors": 0, "http_errors": 0}
+
+
+async def audit_pages(proxy, network, executable, responses):
+    from playwright.async_api import Error
+
+    try:
+        runtime = _runtime()
+    except ScopeError as exc:
+        return [unmeasured(index, "NOT_RUN", str(exc)) for index in range(len(network.plan.pages))]
+    result = []
+    for index, url in enumerate(network.plan.pages):
+        response = responses.get(url)
+        if network.transport.cancelled() or network.failure:
+            reason = "CANCELLED" if network.transport.cancelled() else network.failure
+            result.append(unmeasured(index, "NOT_RUN", reason))
+        elif response is None or not 200 <= response.status < 300:
+            result.append(unmeasured(index, "NOT_RUN", "LIGHTHOUSE_PAGE_UNAVAILABLE"))
+        else:
+            try:
+                row = await _audit_page(proxy, network, executable, runtime, index, response)
+            except (OSError, Error, ScopeError) as exc:
+                reason = str(exc) if isinstance(exc, ScopeError) else "LIGHTHOUSE_RUN_FAILED"
+                row = unmeasured(index, "NOT_RUN" if reason == "CANCELLED" else "ERROR", reason)
+            result.append(row)
+    return result

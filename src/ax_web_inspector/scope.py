@@ -1,6 +1,7 @@
 """Read-only, explicitly authorized HTTP transport. Not a browser sandbox."""
 from dataclasses import dataclass, field, replace
 import http.client
+import io
 import ipaddress
 import re
 import queue
@@ -18,6 +19,15 @@ class ScopeError(ValueError):
 
 AGENT = "AXWebInspector"
 DENIED_SEGMENT = re.compile(r"(?:^|[/._-])(?:logout|signout|delete|remove|checkout|purchase|unsubscribe|reset|login|signin|register|payment)(?:$|[/._-])", re.I)
+REDIRECTS = (301, 302, 303, 307, 308)
+# Only headers needed by the renderer. Never forward cookies, authentication,
+# transport upgrades, hints, reporting endpoints, refresh, or disposition.
+RENDER_HEADERS = {
+    "content-security-policy", "content-security-policy-report-only",
+    "x-content-type-options", "x-frame-options", "referrer-policy",
+    "permissions-policy", "cross-origin-opener-policy",
+    "cross-origin-embedder-policy", "cross-origin-resource-policy",
+}
 
 
 def normalize_url(value):
@@ -189,6 +199,38 @@ class PinnedConnection(http.client.HTTPConnection):
             sock.close()
             raise
 
+    def response_class(self, sock, **kwargs):
+        response = http.client.HTTPResponse(sock, **kwargs)
+        # A short read timeout lets us check cancellation even on Windows,
+        # where shutdown from another thread may leave a pending read blocked.
+        sock.settimeout(min(self.timeout, .1))
+        response.fp = io.BufferedReader(_GuardedReader(sock, response.fp, self.guard))
+        return response
+
+
+class _GuardedReader(io.RawIOBase):
+    def __init__(self, sock, original_file, guard):
+        self.sock = sock
+        self.original_file = original_file
+        self.guard = guard
+
+    def readable(self):
+        return True
+
+    def readinto(self, buffer):
+        while True:
+            self.guard()
+            try:
+                return self.sock.recv_into(buffer)
+            except TimeoutError:
+                continue
+
+    def close(self):
+        try:
+            self.original_file.close()
+        finally:
+            super().close()
+
 
 @dataclass(frozen=True)
 class Response:
@@ -197,6 +239,7 @@ class Response:
     location: str | None
     content_type: str
     final_url: str | None = None
+    render_headers: tuple[tuple[str, str], ...] = ()
 
 
 class ConservativeRobots:
@@ -317,10 +360,7 @@ class ScopedTransport:
             body = bytearray()
             while method != "HEAD":
                 remaining = self.plan.max_bytes - self.budget.received
-                if conn.sock is not None:
-                    conn.sock.settimeout(max(0.001, min(self.budget.remaining(), deadline - time.monotonic())))
-                else:
-                    self.budget.remaining()
+                self.budget.remaining()
                 guard()
                 chunk = response.read1(min(65536, remaining + 1))
                 guard()
@@ -334,7 +374,10 @@ class ScopedTransport:
                 raise ScopeError("TRUNCATED_RESPONSE")
             self.budget.remaining()
             guard()
-            return Response(response.status, bytes(body), response.getheader("Location"), response.getheader("Content-Type", ""))
+            headers = tuple((name.lower(), value) for name, value in response.getheaders()
+                            if name.lower() in RENDER_HEADERS)
+            return Response(response.status, bytes(body), response.getheader("Location"),
+                            response.getheader("Content-Type", ""), render_headers=headers)
         except (OSError, http.client.HTTPException):
             self._check_cancelled()
             raise ScopeError("TIME_LIMIT" if interrupted.is_set() or time.monotonic() >= deadline else "NETWORK_FAILED") from None
@@ -363,18 +406,25 @@ class ScopedTransport:
     def fetch_resource(self, url):
         return self._fetch(url, "GET", resource=True)
 
-    def _fetch(self, url, method, *, resource):
+    def fetch_hop(self, url, method="GET", *, resource=False):
+        """One authorized response; a caller must explicitly handle redirects."""
         self._check_cancelled()
         target = self.plan.authorize(url, method, resource=resource)
-        robots = self._robots_policy()
+        if not self._robots_policy().can_fetch(AGENT, target):
+            raise ScopeError("ROBOTS_DENIED")
+        response = self._request(target, method, resource=True) if resource else self._request(target, method)
+        return replace(response, final_url=target)
+
+    def redirect_target(self, response, method="GET", *, resource=False):
+        if not response.location:
+            raise ScopeError("REDIRECT_MISSING")
+        return self.plan.authorize(urljoin(response.final_url, response.location), method, resource=resource)
+
+    def _fetch(self, url, method, *, resource):
+        target = url
         for _ in range(5):
-            self._check_cancelled()
-            if not robots.can_fetch(AGENT, target):
-                raise ScopeError("ROBOTS_DENIED")
-            response = self._request(target, method, resource=True) if resource else self._request(target, method)
-            if response.status not in (301, 302, 303, 307, 308):
-                return replace(response, final_url=target)
-            if not response.location:
-                raise ScopeError("REDIRECT_MISSING")
-            target = self.plan.authorize(urljoin(target, response.location), method, resource=resource)
+            response = self.fetch_hop(target, method, resource=resource)
+            if response.status not in REDIRECTS:
+                return response
+            target = self.redirect_target(response, method, resource=resource)
         raise ScopeError("REDIRECT_LIMIT")

@@ -1,7 +1,4 @@
-"""Authorized read-only HTTP inspection. Never executes downloaded HTML.
-
-This is a development-only partial path; browser/Lighthouse/entitlement HOLD.
-"""
+"""Development inspection entry point for approved HTTP and Chromium scans."""
 from .scope import ScanPlan, ScopeError, ScopedTransport
 from .orchestrator import PACKAGES, summarize
 from .orchestrator_profile import require_package, allowed_packages
@@ -40,11 +37,6 @@ def inspect_http(package, plan, *, cancelled=lambda: False, lighthouse_path=None
             # Safety/budget/robots failures end the run rather than retrying.
             break
     result = summarize(package, plan, responses, [])
-    if package in ('STANDARD','PREMIUM'):
-        for index,url in enumerate(plan.pages):
-            response = responses.get(url)
-            if response and response.final_url and response.final_url != url:
-                result['findings'].append({'req':'R04','rule':'approved_redirect','page':index,'outcome':'WARN','severity':'INFO','count':1,'viewport':''})
     if package in ('STANDARD','PREMIUM') and plan.resources and not failures and not cancelled():
         result['findings'].extend(inspect_resources(plan,responses,transport,cancelled))
     if package == 'PREMIUM':
@@ -60,23 +52,63 @@ def inspect_http(package, plan, *, cancelled=lambda: False, lighthouse_path=None
     return result
 
 
+def inspect_browser(package, plan, *, executable_path=None, cancelled=lambda: False):
+    if package not in PACKAGES or type(plan) is not ScanPlan:
+        raise ScopeError('PACKAGE_OR_PLAN_DENIED')
+    require_package(package)
+    from .browser_live import run_browser
+    from .checks.performance_runner import unmeasured
+
+    evidence = start_evidence(plan)
+    transport = ScopedTransport(plan, cancelled=cancelled)
+    performance = package in ('DELUXE', 'PREMIUM')
+    observations, responses, failures, audits = run_browser(
+        transport, executable_path=executable_path, lighthouse=performance,
+        record=lambda index, response: record_response(evidence, plan, index, response))
+    was_cancelled = bool(cancelled()) or any(f['reason'] == 'CANCELLED' for f in failures)
+    failures = [f for f in failures if f['reason'] != 'CANCELLED']
+    if performance and not audits:
+        reason = 'CANCELLED' if was_cancelled else 'BROWSER_INSPECTION_INCOMPLETE'
+        audits = [unmeasured(index, 'NOT_RUN', reason) for index in range(len(plan.pages))]
+    result = summarize(package, plan, responses, observations, lighthouse=audits if performance else None)
+    result.update(mode='SCOPED_BROWSER_PARTIAL',
+                  coverage={'requested': len(plan.pages), 'received': len(responses),
+                            'cancelled': was_cancelled, 'failures': failures},
+                  limitations=['APPROVED_SCOPED_RESPONSES', 'FULL_ACCESSIBILITY_NOT_RUN',
+                               'ENTITLEMENT_NOT_IMPLEMENTED'])
+    evidence['finished_at'] = utc_now()
+    result['http_evidence'] = evidence
+    if performance:
+        result['lighthouse_runs'] = audits
+    return result
+
+
 def main(argv=None):
     import argparse
     import json
-    parser = argparse.ArgumentParser(description='AX Web Inspector development-only scoped HTTP partial inspection')
+    parser = argparse.ArgumentParser(description='AX Web Inspector development-only scoped partial inspection')
     parser.add_argument('--url', required=True)
     parser.add_argument('--page', action='append', default=[])
     parser.add_argument('--resource', action='append', default=[], help='Explicitly approved same-origin static resource URL')
     parser.add_argument('--package', choices=allowed_packages(), required=True)
     parser.add_argument('--authorized', action='store_true')
     parser.add_argument('--terms-checked', action='store_true')
-    parser.add_argument('--lighthouse-json', help='Optional unverified local LHR for the starting URL')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--browser', action='store_true', help='Use scoped Chromium; run Lighthouse for DELUXE/PREMIUM')
+    mode.add_argument('--lighthouse-json', help='Optional unverified local LHR for the starting URL in HTTP mode')
     parser.add_argument('--output', help='Existing local output directory for partial HTML/PDF reports')
     parser.add_argument('--development-partial', action='store_true', required=True)
     args = parser.parse_args(argv)
     try:
         plan = ScanPlan(args.url,args.authorized,args.terms_checked,tuple(args.page),resources=tuple(args.resource))
-        result = inspect_http(args.package,plan,lighthouse_path=args.lighthouse_json)
+        if args.browser:
+            from .gui import preflight
+            result = inspect_browser(args.package, plan, executable_path=preflight())
+        else:
+            result = inspect_http(args.package, plan, lighthouse_path=args.lighthouse_json)
+    except KeyboardInterrupt:
+        print(json.dumps({'status':'CANCELLED','sale_approved':False}))
+        return 130
     except ScopeError as exc:
         print(json.dumps({'status':'REJECTED','reason':str(exc),'sale_approved':False}))
         return 2

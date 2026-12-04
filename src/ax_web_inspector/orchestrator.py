@@ -1,4 +1,4 @@
-"""Internal synthetic execution path. No customer/live scan or entitlement claim."""
+"""Package dispatch for fixture, HTTP, and scoped Chromium observations."""
 from dataclasses import asdict
 from .browser import observe_fixture
 from .scope import Response, ScopeError
@@ -11,7 +11,7 @@ from .checks.ui import ui_findings
 PACKAGES = {"STANDARD": {"R04", "R05"}, "DELUXE": {"R06", "R07", "R08", "R09", "R10"}, "PREMIUM": {"R04", "R05", "R06", "R07", "R08", "R09", "R10", "R12"}}
 
 
-def summarize(package, plan, responses, observations):
+def summarize(package, plan, responses, observations, *, lighthouse=None):
     if package not in PACKAGES:
         raise ScopeError("PACKAGE_DENIED")
     require_package(package)
@@ -20,15 +20,21 @@ def summarize(package, plan, responses, observations):
     if package in ("STANDARD", "PREMIUM"):
         rows.extend(http_finding(i, None if url not in responses else responses[url].status) for i, url in enumerate(plan.pages))
         rows.extend(link_findings(edges, plan, responses))
+        for i, url in enumerate(plan.pages):
+            if url in responses and responses[url].final_url and responses[url].final_url != url:
+                rows.append(Finding("R04", "approved_redirect", i, "WARN", "INFO", 1))
         for obs in observations:
             rows.extend(behavior(obs))
     if package in ("DELUXE", "PREMIUM"):
         rows.extend(seo)
         for obs in observations:
             rows.extend(ui_findings(obs))
-        rows.extend(Finding("R09", "lighthouse_unavailable", i, "NOT_RUN", "INFO") for i in range(len(plan.pages)))
+        if lighthouse is None:
+            rows.extend(Finding("R09", "lighthouse_unavailable", i, "NOT_RUN", "INFO") for i in range(len(plan.pages)))
+        else:
+            rows.extend(_lighthouse_findings(lighthouse))
     expected = {(i, vp) for i in range(len(plan.pages)) for vp in ((1280,720),(390,844))}
-    seen = {(o.page_index, o.viewport) for o in observations if o.outcome == "OBSERVED_FIXTURE"}
+    seen = {(o.page_index, o.viewport) for o in observations if o.outcome in ("OBSERVED_FIXTURE", "OBSERVED_SCOPED")}
     if seen != expected:
         for req in sorted(PACKAGES[package] & {"R05", "R07", "R08"}):
             rows.append(Finding(req, "observation_incomplete", -1, "NOT_RUN", "INFO"))
@@ -39,6 +45,22 @@ def summarize(package, plan, responses, observations):
     if package == "PREMIUM":
         result["improvement_plan"] = improvement_plan(result["findings"])
     return result
+
+
+def _lighthouse_findings(runs):
+    for run in runs:
+        page = run["page"]
+        if run["status"] != "MEASURED":
+            yield Finding("R09", "lighthouse_lab", page, run["status"], "INFO")
+            continue
+        evidence = run["evidence"]
+        yield Finding("R09", "lighthouse_lab", page, "PASS", "INFO",
+                      sum(metric["status"] == "MEASURED" for metric in evidence["metrics"]))
+        incomplete = run["blocked_requests"] or run["network_errors"] or run["http_errors"]
+        for audit in evidence["accessibility"]:
+            outcome = "WARN" if incomplete and audit["status"] == "FAIL" else audit["status"]
+            yield Finding("R08", "lighthouse_" + audit["id"].replace("-", "_"), page, outcome,
+                          "MEDIUM" if outcome in ("WARN", "FAIL") else "INFO", int(outcome in ("WARN", "FAIL")))
 
 
 def inspect_fixture(package, plan, resources, *, executable_path=None, cancelled=lambda:False):
