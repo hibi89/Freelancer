@@ -8,35 +8,63 @@ ALL = '전체'
 COLUMNS = ('req', 'rule', 'page', 'viewport', 'outcome', 'severity', 'count')
 
 
-def select_rows(rows, *, outcome=ALL, severity=ALL, page=ALL, req=ALL):
+def select_rows(rows, *, outcome=ALL, severity=ALL, page=ALL, req=ALL, viewport=ALL):
     return [row for row in rows if all(
         value == ALL or str(row[key]) == value
-        for key, value in (('outcome', outcome), ('severity', severity), ('page', page), ('req', req))
+        for key, value in (('outcome', outcome), ('severity', severity), ('page', page), ('req', req), ('viewport', viewport))
     )]
+
+
+def result_summary(result):
+    if not result:
+        return '진단 결과 없음'
+    text = f"{result.get('package', '패키지 미기록')} · {result.get('mode', '모드 미기록')} · 부분 진단"
+    coverage = result.get('coverage')
+    if coverage:
+        text += f" | 수신 {coverage['received']}/{coverage['requested']}페이지"
+        if coverage['cancelled']:
+            text += ' | 취소'
+        if coverage['failures']:
+            text += f" | 실패 {len(coverage['failures'])}건"
+    if result.get('package') == 'PREMIUM':
+        score = result.get('score_readiness', {})
+        value = score.get('score')
+        if score.get('status') == 'MEASURED_CANDIDATE' and result.get('mode') == 'SCOPED_BROWSER_PARTIAL' and type(value) in (int, float) and 0 <= value <= 100:
+            text += f' | 관측 범위 점수 후보 {value:.2f}/100 (판매용 확정 아님)'
+        else:
+            text += ' | 종합 점수 INCOMPLETE'
+    return text
 
 
 class ResultDashboard(ttk.Frame):
     def __init__(self, master):
         super().__init__(master)
         self.findings = []
+        self.result = None
+        self.traces = []
         self.summary = tk.StringVar(value='진단 결과 없음')
         self.detail = tk.StringVar(value='결과를 선택하면 관측 근거가 표시됩니다.')
+        self.overview = tk.StringVar(value='진단 결과 없음')
+        ttk.Label(self, textvariable=self.overview, wraplength=780).pack(anchor='w', pady=(0, 3))
         ttk.Label(self, textvariable=self.summary, wraplength=780).pack(anchor='w', pady=(0, 5))
         filters = ttk.Frame(self)
         filters.pack(fill='x')
         self.filters = {}
         self.boxes = {}
-        for key, label, values in (
+        for index, (key, label, values) in enumerate((
             ('outcome', '결과', OUTCOMES), ('severity', '중요도', SEVERITIES),
             ('page', '페이지 ID', ()), ('req', '검사 종류', ()),
-        ):
-            ttk.Label(filters, text=label).pack(side='left', padx=(0, 3))
+            ('viewport', '화면', ('1280x720', '390x844')),
+        )):
+            line, col = divmod(index, 3)
+            ttk.Label(filters, text=label).grid(row=line, column=col*2, sticky='w', padx=(0, 3))
             variable = tk.StringVar(value=ALL)
-            box = ttk.Combobox(filters, textvariable=variable, values=(ALL, *values), width=9, state='readonly')
-            box.pack(side='left', padx=(0, 8))
+            box = ttk.Combobox(filters, textvariable=variable, values=(ALL, *values), width=10, state='readonly')
+            box.grid(row=line, column=col*2+1, sticky='w', padx=(0, 8), pady=2)
             box.bind('<<ComboboxSelected>>', self.refresh)
             self.filters[key] = variable
             self.boxes[key] = box
+        ttk.Button(filters, text='필터 초기화', command=self.reset_filters).grid(row=1, column=4, columnspan=2, sticky='w')
         holder = ttk.Frame(self)
         holder.pack(fill='both', expand=True, pady=(5, 0))
         self.rows = ttk.Treeview(holder, columns=COLUMNS, show='headings', selectmode='browse', height=7)
@@ -54,28 +82,45 @@ class ResultDashboard(ttk.Frame):
         self.rows.bind('<<TreeviewSelect>>', self.show_detail)
         ttk.Label(self, textvariable=self.detail, wraplength=780, justify='left').pack(anchor='w', pady=(5, 0))
 
-    def set_result(self, result):
-        self.findings = list(result.get('findings', ())) if result else []
+    def reset_filters(self):
         for variable in self.filters.values():
             variable.set(ALL)
+        self.refresh()
+
+    def set_result(self, result):
+        self.result = result
+        self.findings = list(result.get('findings', ())) if result else []
+        self.traces = list(result.get('check_trace', ())) if result else []
+        if len(self.traces) != len(self.findings):
+            self.traces = []
+        self.overview.set(result_summary(result))
         self.boxes['page'].configure(values=(ALL, *sorted({str(r['page']) for r in self.findings}, key=int)))
         self.boxes['req'].configure(values=(ALL, *sorted({r['req'] for r in self.findings})))
-        self.refresh()
+        self.reset_filters()
 
     def refresh(self, *_):
         self.rows.delete(*self.rows.get_children())
         self.detail.set('결과를 선택하면 관측 근거가 표시됩니다.')
-        selected = select_rows(self.findings, **{k: v.get() for k, v in self.filters.items()})
-        for row in selected:
-            self.rows.insert('', 'end', values=tuple(row[k] for k in COLUMNS))
+        filters = {k: v.get() for k, v in self.filters.items()}
+        selected = 0
+        for index, row in enumerate(self.findings):
+            if select_rows([row], **filters):
+                self.rows.insert('', 'end', iid=str(index), values=tuple(row[k] for k in COLUMNS))
+                selected += 1
         counts = {key: sum(r['outcome'] == key for r in self.findings) for key in OUTCOMES}
         counts_text = ' · '.join(f'{key} {counts[key]}' for key in OUTCOMES)
-        self.summary.set(f'표시 {len(selected)}/{len(self.findings)}건 | {counts_text} | 종합 점수 미확정')
+        self.summary.set(f'표시 {selected}/{len(self.findings)}건 | {counts_text}')
 
     def show_detail(self, *_):
         selection = self.rows.selection()
         if not selection:
+            self.detail.set('결과를 선택하면 관측 근거가 표시됩니다.')
             return
+        index = int(selection[0])
         req, rule, page, viewport, outcome, severity, count = self.rows.item(selection[0], 'values')
         caveat = '미측정 또는 오류이며 통과로 계산하지 않습니다.' if outcome in ('NOT_RUN', 'ERROR') else '관측된 규칙 결과이며 전체 사이트의 품질을 보증하지 않습니다.'
-        self.detail.set(f'{req} · {rule} | 페이지 ID {page} | 화면 {viewport or "공통"}\n결과 {outcome} · 중요도 {severity} · 관측 건수 {count}\n{caveat}')
+        trace = self.traces[index] if self.traces else {}
+        check = trace.get('check_id') or '미기록'
+        stamp = trace.get('observed_at') or '미기록'
+        evidence = ', '.join(trace.get('evidence_ids', ())) or '미기록'
+        self.detail.set(f'{req} · {rule} | 페이지 ID {page} | 화면 {viewport or "공통"}\n결과 {outcome} · 중요도 {severity} · 관측 건수 {count}\n검사 ID {check} | 근거 {evidence} | 관측 시각 {stamp}\n{caveat}')
