@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Mapping
 from urllib.parse import urlsplit
 from .scope import ScanPlan, ScopeError, normalize_url
+from .checks.ui_extra import UI_EXTRA_SCRIPT
 
 
 class BrowserHold(RuntimeError):
@@ -93,7 +94,7 @@ def observe_fixture(plan: ScanPlan, resources: Mapping[str, FixtureResource], *,
     if any(r.status != 200 or not r.content_type.startswith('text/html') for r in fixture.values()):
         raise ScopeError('FIXTURE_HTML_ONLY')
     try:
-        from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout
+        from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout, Error as PlaywrightError
     except ImportError:
         raise BrowserHold('PLAYWRIGHT_MISSING') from None
     observations = []
@@ -126,6 +127,10 @@ def observe_fixture(plan: ScanPlan, resources: Mapping[str, FixtureResource], *,
                         try:
                             page.set_content(fixture[target].body.decode('utf-8'), wait_until='load', timeout=plan.request_seconds * 1000)
                             dom = page.evaluate(DOM_SCRIPT)
+                            try:
+                                dom['ui_extra'] = page.evaluate(UI_EXTRA_SCRIPT)
+                            except PlaywrightError:
+                                dom['ui_extra'] = None
                             observations.append(Observation(i, (width, height), None, **counts, http_errors=tuple(http_errors), dom=dom, outcome='OBSERVED_FIXTURE'))
                         except PlaywrightTimeout:
                             observations.append(Observation(i, (width, height), None, **counts, http_errors=tuple(http_errors), dom={}, outcome='TIMEOUT'))

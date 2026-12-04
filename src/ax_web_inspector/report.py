@@ -51,6 +51,8 @@ def validate_result(result):
         edges.append(list(edge))
     mode=result['mode']
     limitations = [MODES[mode][1], '전체 접근성 및 고객 구매 권한 미검증']
+    if result['package'] in ('DELUXE', 'PREMIUM'):
+        limitations.append('겹침·잘림·대비는 제한된 DOM 표본의 후보 검사이며 복잡한 배경, 화면 가림, 전체 WCAG 적합성을 판단하지 않습니다.')
     if mode == 'SCOPED_BROWSER_PARTIAL':
         limitations.append('Chromium 프로세스 단위 네트워크 제어 적용. OS 수준 격리 미검증.')
     else:

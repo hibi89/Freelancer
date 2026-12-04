@@ -137,3 +137,9 @@
 - 기준 HEAD `cd8d3f5c968ab3655e5c5f5a6abb4aff5ff1d190`, 중앙 기준 `ff2f1072cac859e1fbc74c11eb772be2d46ba7b4`. PageRoutes→ResourceEvidence→Observation→behavior()→기존 GUI/HTML/PDF/JSON 검사 행. 승인 자원 입력 순서 ID·GET/HEAD·HTTP 상태·정책 차단/연결 오류를 분리한다. 120개 관측/뷰포트 상한, 초과 NOT_RUN, 원문 URL·본문·콘솔 메시지 미저장. 신규 요청 없음, 기존 승인·전송·차단 정책 변경 없음. 리디렉션 차단 기록; 캐시 재사용은 네트워크 전송 횟수 아님. 보고서 ID 설명 추가. 전체 요청의 완전한 추적 및 실패한 페이지의 관측 보존은 미완료.
 - 로컬 Python 3.13.5 신규 3/3 PASS(개별 근거·상한·정책/전송 통제 대역), compileall PASS. 실제 변경 PageRoutes 클래스와 기존 normalize_url 발췌를 사용했으나 나머지 전송·헤더는 통제 대역, 전체 원격 소스 통합/실 Chromium/Windows/CI/독립 검수 NOT_RUN. 신규 모듈 blob 3bcdd428eb795f5b8b0a9b1826d670d95258d454, 단위 테스트 9c5f7891ac92e1def7ea99fce1addce58063d6cd, route 테스트 93543def96ed45c8e9880a3c887fee73795ff0a2.
 - P1 완료 후보 0/10, 부분 10/10, P2 0/16, 공식률 UNASSESSED, RELEASE HOLD. SWU-01/02/06/10 안전·EXE Lighthouse·clean 설치 및 권리 차단 유지. 다음 독립 기능: R07/R08 추가 관측, R14 사용자 동선, R13 전체 근거 계약. R12 가중치 미승인. Codex 사용 없음, 사용자 지시대로 웹 직접 구현 우선. 비용·권한·원본·운영 변경 없음. 복구 기준 이전 HEAD.
+
+## 2026-12-04 KST — SWU-05/R07·R08 제한된 실제 DOM 관측 확대
+
+- 기준 HEAD `da1f1c437b0da3ebfe7287856f020dd897413be4`, 중앙 `ff2f1072cac859e1fbc74c11eb772be2d46ba7b4`. UI_EXTRA_SCRIPT→fixture/scoped Chromium observation→ui_findings→GUI/보고서/PREMIUM 개선 안내 연결. 화면 조작 요소 겹침·잘림 및 단색 배경 글자 대비 후보 탐지. 각각 DOM 최대 200개 표본, 복잡한 배경/미관측/상한 초과 NOT_RUN, 원문 텍스트/selector 미저장. 기존 R07/R08 규칙 보존, 별도 네트워크 요청 없음, 전체 WCAG/가려짐/개별 요소 위치 검증 아님. 표본 PASS를 전체 적합성으로 간주하지 않도록 보고서 제한 명시.
+- 실제 Linux Chromium 오프라인 합성 DOM 신규 2/2 PASS(겹침·잘림·저대비·복잡 배경 및 정상 표본, 비정상 입력), 신규 모듈/테스트 compileall PASS. 로컬 blob ui_extra.py 18e8157badb7879d00cc27b5b225156b37c6c795, test_ui_extra.py 6a9c1a1eb1e800fca70f72ec516778b509b53d68. 변경 호출자·전체 repo/Windows 통합/독립 검수 NOT_RUN.
+- P1 부분 10/10·완료 후보 0/10, P2 0/16, 공식 UNASSESSED. SWU-01/02/06/10 및 R13/R14 잔여 차단 유지, 다음 READY GUI 필수 사용자 동선 및 R13 근거 계약. R12 점수 가중치 미승인. Codex 사용 없음, RELEASE HOLD, 비용/권한/운영 변경 없음. 복구 기준 이전 HEAD.

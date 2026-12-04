@@ -3,6 +3,7 @@ import asyncio
 from contextlib import suppress
 
 from .browser import DOM_SCRIPT, Observation
+from .checks.ui_extra import UI_EXTRA_SCRIPT
 from .checks.seo_rendered import RENDERED_SEO_SCRIPT, sanitize_rendered_dom
 from .browser_scope import BrowserResponses, DenyProxy, PageRoutes
 from .scope import ScopeError, normalize_url
@@ -80,6 +81,10 @@ async def _observe(page, routes, index, viewport):
         if normalize_url(page.url) != routes.target:
             raise ScopeError("BROWSER_LOCATION_CHANGED")
         dom = await page.evaluate(DOM_SCRIPT)
+        try:
+            dom['ui_extra'] = await page.evaluate(UI_EXTRA_SCRIPT)
+        except Error:
+            dom['ui_extra'] = None
         try:
             raw = await page.evaluate(RENDERED_SEO_SCRIPT)
             dom["rendered_seo"] = sanitize_rendered_dom(routes.network.plan, raw)
