@@ -2,6 +2,8 @@
 import tkinter as tk
 from tkinter import ttk
 from .gui_insights import open_insights
+from .gui_visuals import OutcomeStrip, mount_detail, outcome_counts
+from .orchestrator_priority import ADVICE
 from .link_evidence import link_detail
 from .ui_evidence import element_detail
 from .site_evidence import seo_detail, observed_paths, path_detail
@@ -55,6 +57,8 @@ class ResultDashboard(ttk.Frame):
         self.insights_button = ttk.Button(header, text='상세 진단', command=self.show_insights, state='disabled')
         self.insights_button.pack(side='right', padx=(4, 0))
         ttk.Label(header, textvariable=self.overview, wraplength=500).pack(side='left', fill='x', expand=True)
+        self.outcomes = OutcomeStrip(self, self.select_outcome)
+        self.outcomes.pack(fill='x', pady=(2, 3))
         ttk.Label(self, textvariable=self.summary, wraplength=780).pack(anchor='w', pady=(0, 5))
         filters = ttk.Frame(self)
         filters.pack(fill='x')
@@ -74,6 +78,7 @@ class ResultDashboard(ttk.Frame):
             self.filters[key] = variable
             self.boxes[key] = box
         ttk.Button(filters, text='필터 초기화', command=self.reset_filters).grid(row=1, column=4, columnspan=2, sticky='w')
+        self.detail_body = mount_detail(self, self.detail)
         holder = ttk.Frame(self)
         holder.pack(fill='both', expand=True, pady=(5, 0))
         self.rows = ttk.Treeview(holder, columns=COLUMNS, show='headings', selectmode='browse', height=7)
@@ -89,7 +94,12 @@ class ResultDashboard(ttk.Frame):
         holder.columnconfigure(0, weight=1)
         self.rows.configure(yscrollcommand=y.set, xscrollcommand=x.set)
         self.rows.bind('<<TreeviewSelect>>', self.show_detail)
-        ttk.Label(self, textvariable=self.detail, wraplength=780, justify='left').pack(anchor='w', pady=(5, 0))
+        for key, color in (('FAIL','#a21c30'), ('WARN','#805200'), ('ERROR','#82334b'), ('NOT_RUN','#536575')):
+            self.rows.tag_configure(key, foreground=color)
+
+    def select_outcome(self, outcome):
+        self.filters['outcome'].set(ALL if self.filters['outcome'].get() == outcome else outcome)
+        self.refresh()
 
     def reset_filters(self):
         for variable in self.filters.values():
@@ -114,6 +124,7 @@ class ResultDashboard(ttk.Frame):
         if len(self.traces) != len(self.findings):
             self.traces = []
         self.overview.set(result_summary(result))
+        self.outcomes.update_counts(self.findings, result is not None)
         self.boxes['page'].configure(values=(ALL, *sorted({str(r['page']) for r in self.findings}, key=int)))
         self.boxes['req'].configure(values=(ALL, *sorted({r['req'] for r in self.findings})))
         self.reset_filters()
@@ -125,9 +136,9 @@ class ResultDashboard(ttk.Frame):
         selected = 0
         for index, row in enumerate(self.findings):
             if select_rows([row], **filters):
-                self.rows.insert('', 'end', iid=str(index), values=tuple(row[k] for k in COLUMNS))
+                self.rows.insert('', 'end', iid=str(index), values=tuple(row[k] for k in COLUMNS), tags=(row['outcome'],))
                 selected += 1
-        counts = {key: sum(r['outcome'] == key for r in self.findings) for key in OUTCOMES}
+        counts = outcome_counts(self.findings)
         counts_text = ' · '.join(f'{key} {counts[key]}' for key in OUTCOMES)
         self.summary.set(f'표시 {selected}/{len(self.findings)}건 | {counts_text}')
 
@@ -162,4 +173,6 @@ class ResultDashboard(ttk.Frame):
         if req == 'R10' and self.result and 0 <= int(page) < self.result.get('page_count', 0):
             paths = observed_paths(self.result.get('edges', []), self.result['page_count'])
             caveat += '\n' + path_detail(paths[int(page)])
+        if outcome in ('WARN','FAIL'):
+            caveat += '\n개선 방향: ' + ADVICE.get(rule, '해당 검사 근거를 확인하고 재현한 뒤 개선 여부를 판단하십시오.')
         self.detail.set(f'{req} · {rule} | 페이지 ID {page} | 화면 {viewport or "공통"}\n결과 {outcome} · 중요도 {severity} · 관측 건수 {count}\n검사 ID {check} | 근거 {evidence} | 관측 시각 {stamp}\n{caveat}')
