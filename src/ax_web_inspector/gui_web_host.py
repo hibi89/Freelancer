@@ -8,6 +8,9 @@ import time
 
 from .gui import _run_worker, preflight
 from .gui_web_summary import dashboard_summary
+from .gui_web_finish import filter_findings, choose_output, _local_directory
+from .gui_controls import guidance_for
+from .gui_runtime import REMEDIES
 from .gui_web_history import list_reports, verified_report
 from .report import MODES as REPORT_MODES
 from .gui_actions import report_folder, open_report_folder, status_text
@@ -35,9 +38,7 @@ def parse_start(data):
 
 class Session:
     def __init__(self, output):
-        self.output = Path(output).resolve(strict=True)
-        if not self.output.is_dir():
-            raise ScopeError('OUTPUT_PARENT_INVALID')
+        self.output = _local_directory(Path(output).absolute())
         self.events = queue.Queue()
         self.progress = queue.Queue()
         self.stage = '준비'
@@ -47,6 +48,7 @@ class Session:
         self.folder = None
         self.status = 'IDLE'
         self.summary = None
+        self.findings = []
         self.count = 0
         self.history = None
         self.history_error = False
@@ -79,17 +81,35 @@ class Session:
             if result is not None:
                 self.count += 1
                 self.summary = dashboard_summary(result)
+                self.findings = result['findings']
             self.refresh_history()
         return self.snapshot()
 
     def snapshot(self):
-        return {'busy': self.worker is not None, 'status': self.status, 'stage': self.stage if self.worker else '', 'elapsed': int(time.monotonic() - self.started) if self.worker and self.started is not None else 0, 'message': '취소 처리 중' if self.worker and self.cancelled.is_set() else '진단 및 보고서 생성 중' if self.worker else '실행 대기' if self.status == 'IDLE' else status_text(self.status, bool(self.folder)), 'summary': self.summary, 'count': self.count, 'report_ready': self.folder is not None, 'history': self.history, 'history_error': self.history_error, 'loaded_history': self.loaded_history}
+        return {'busy': self.worker is not None, 'status': self.status, 'stage': self.stage if self.worker else '', 'elapsed': int(time.monotonic() - self.started) if self.worker and self.started is not None else 0, 'message': '취소 처리 중' if self.worker and self.cancelled.is_set() else '진단 및 보고서 생성 중' if self.worker else '실행 대기' if self.status == 'IDLE' else status_text(self.status, bool(self.folder)), 'summary': self.summary, 'count': self.count, 'report_ready': self.folder is not None, 'history': self.history, 'history_error': self.history_error, 'loaded_history': self.loaded_history, 'output': str(self.output), 'guidance': guidance_for(self.status, REMEDIES) if self.status not in ('IDLE', 'RUNNING') else ''}
 
     def command(self, action, data=None):
         if action == 'state' and data is None:
             if self.history is None and self.worker is None:
                 self.refresh_history()
             return {'packages': list(allowed_packages()), **self.poll()}
+        if action == 'filter_findings':
+            if self.worker is not None or self.summary is None:
+                raise ScopeError('RUN_BUSY' if self.worker is not None else 'NO_RESULT')
+            return {'filter': filter_findings(self.findings, data)}
+        if action == 'choose_output' and data is None:
+            if self.worker is not None:
+                raise ScopeError('RUN_BUSY')
+            chosen = choose_output(self.output)
+            if chosen is not None and chosen != self.output:
+                self.output = chosen
+                self.folder = None
+                self.summary = None
+                self.findings = []
+                self.loaded_history = False
+                self.status = 'IDLE'
+                self.refresh_history()
+            return self.snapshot()
         if action in ('refresh_history', 'load_history'):
             if self.worker is not None:
                 raise ScopeError('RUN_BUSY')
@@ -99,6 +119,7 @@ class Session:
             if action == 'load_history':
                 folder, result = verified_report(self.output, data)
                 self.summary = dashboard_summary(result)
+                self.findings = result['findings']
                 self.folder = folder
                 self.status = REPORT_MODES[result['mode']][0]
                 self.loaded_history = True
@@ -110,19 +131,26 @@ class Session:
             return self.snapshot()
         if action == 'open_report' and data is None:
             if self.worker is None and self.folder is not None:
-                self.folder = report_folder(self.folder, self.output, self.status)
-                if self.folder is not None:
-                    open_report_folder(self.folder)
-                    return self.snapshot()
+                try:
+                    folder, result = verified_report(self.output, self.folder.name)
+                    if REPORT_MODES[result['mode']][0] != self.status or self.summary is None or result['package'] != self.summary['package']:
+                        raise ScopeError('REPORT_NOT_VERIFIED')
+                except ScopeError:
+                    self.folder = None
+                    raise
+                open_report_folder(folder)
+                return self.snapshot()
             raise ScopeError('REPORT_NOT_VERIFIED')
         if action != 'start':
             raise ScopeError('INVALID_REQUEST')
         if self.worker is not None:
             raise ScopeError('RUN_BUSY')
         package, mode, plan = parse_start(data)
+        self.output = _local_directory(self.output)
         self.cancelled.clear()
         self.folder = None
         self.summary = None
+        self.findings = []
         self.status = 'RUNNING'
         self.loaded_history = False
         self.stage = '준비'
@@ -152,7 +180,8 @@ def attach(page, session):
             return session.command(action, data)
         except ScopeError as exc:
             code = str(exc)
-            return {'error': code if re.fullmatch('[A-Z_]{1,64}', code) else 'EXECUTION_FAILED'}
+            code = code if re.fullmatch('[A-Z_]{1,64}', code) else 'EXECUTION_FAILED'
+            return {'error': code, 'guidance': guidance_for(code, REMEDIES)}
         except Exception:
             return {'error': 'EXECUTION_FAILED'}
     page.expose_binding('axHost', dispatch)
