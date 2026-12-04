@@ -36,7 +36,7 @@ class WebPreviewTests(unittest.TestCase):
                 page.locator('#url').fill('https://example.org')
                 self.assertFalse(page.locator('#approved').is_checked())
                 self.assertFalse(page.locator('#terms').is_checked())
-                self.assertTrue(page.locator('#scan-form button').is_disabled())
+                self.assertTrue(page.locator('#scan-form button[type=submit]').is_disabled())
                 for view in ('history', 'reports', 'settings', 'license', 'help', 'dashboard'):
                     page.locator('.nav [data-view=' + view + ']').click()
                     self.assertTrue(page.locator('#' + view).is_visible())
