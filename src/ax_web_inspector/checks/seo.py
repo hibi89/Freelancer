@@ -3,6 +3,7 @@ from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 from .behavior import Finding, http_finding
 from ..scope import ScopeError, normalize_url
+from ..site_evidence import capture_seo
 
 
 class Document(HTMLParser):
@@ -45,7 +46,7 @@ class Document(HTMLParser):
             self.title.append(data)
 
 
-def analyze_documents(plan, responses):
+def analyze_documents(plan, responses, *, evidence=None):
     """Responses are already fetched or synthetic; never follows links."""
     nodes = {url: i for i, url in enumerate(plan.pages)}
     findings, edges, title_pages, description_pages = [], set(), {}, {}
@@ -65,6 +66,9 @@ def analyze_documents(plan, responses):
             continue
         title = " ".join("".join(doc.title).split())
         description = " ".join(doc.descriptions[0].split()) if doc.descriptions else ""
+        if evidence is not None:
+            evidence.extend(capture_seo(i, '', dict(title=int(bool(title)), description=int(bool(description)),
+                                                    h1=doc.h1, canonical=doc.canonical, robots=doc.robots)))
         for rule, bad in [("missing_title", not title), ("missing_description", not description), ("h1_count_not_one", doc.h1 != 1), ("canonical_count_not_one", doc.canonical != 1), ("duplicate_robots_meta", doc.robots > 1)]:
             findings.append(Finding("R06", rule, i, "WARN" if bad else "PASS", "MEDIUM" if bad else "INFO", int(bad)))
         if title:
