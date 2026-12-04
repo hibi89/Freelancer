@@ -41,3 +41,16 @@ class BrowserTests(unittest.TestCase):
         resources = {plan.start: FixtureResource(b'<h1>cancel fixture</h1>')}
         executable = os.environ.get('AX_CHROMIUM') or shutil.which('chromium')
         self.assertEqual(observe_fixture(plan, resources, executable_path=executable, cancelled=lambda: True), ())
+
+    @unittest.skipUnless(os.environ.get('AX_CHROMIUM') or shutil.which('chromium'), 'Chromium executable not available')
+    def test_actual_ui_candidates(self):
+        from ax_web_inspector.checks.ui import ui_findings
+        plan = ScanPlan('https://fixture.test/', True, True)
+        body = b'<html><body><button style="width:12px;height:12px;padding:0"></button><input><label for="named">Name</label><input id="named"><button aria-label="Save">S</button></body></html>'
+        rows = observe_fixture(plan, {plan.start:FixtureResource(body)}, executable_path=os.environ.get('AX_CHROMIUM') or shutil.which('chromium'))
+        for observation in rows:
+            findings = {f.rule:f for f in ui_findings(observation)}
+            self.assertGreaterEqual(findings['small_control_candidates'].count,1)
+            self.assertEqual(findings['unnamed_field_candidates'].count,1)
+            self.assertEqual(findings['unnamed_button_candidates'].count,1)
+            self.assertEqual(findings['missing_document_language'].count,1)

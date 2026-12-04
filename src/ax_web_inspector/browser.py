@@ -39,6 +39,11 @@ DOM_SCRIPT = """() => {
   const q = (s) => Array.from(document.querySelectorAll(s));
   const root = document.documentElement;
   const images = q('img');
+  const visible = e => { const r=e.getBoundingClientRect(); const s=getComputedStyle(e); return r.width>0 && r.height>0 && s.visibility!=='hidden' && s.display!=='none'; };
+  const controls = q('button,a[href],input:not([type=hidden]),select,textarea').filter(visible);
+  const named = e => Boolean((e.getAttribute('aria-label')||'').trim() || (e.getAttribute('aria-labelledby')||'').split(/\\s+/).some(id=>id&&document.getElementById(id)?.textContent.trim()) || (e.labels && Array.from(e.labels).some(l=>l.textContent.trim())) || (e.textContent||'').trim() || (e.getAttribute('title')||'').trim() || (e.matches('input[type=button],input[type=submit],input[type=reset]')&&(e.value||'').trim()));
+  const fields = q('input:not([type=hidden]):not([type=button]):not([type=submit]):not([type=reset]),select,textarea').filter(visible);
+  const buttons = q('button').filter(visible);
   return {
     title_present: document.title.trim().length > 0,
     description_present: q('meta[name="description"]').some(e => (e.content || '').trim()),
@@ -50,6 +55,10 @@ DOM_SCRIPT = """() => {
     loaded_images: images.filter(e => e.complete && e.naturalWidth > 0).length,
     broken_images: images.filter(e => e.complete && e.naturalWidth === 0).length,
     missing_alt: images.filter(e => !e.hasAttribute('alt')).length,
+    small_control_candidates: controls.filter(e=>{const r=e.getBoundingClientRect();return r.width<24 || r.height<24;}).length,
+    unnamed_field_candidates: fields.filter(e=>!named(e)).length,
+    unnamed_button_candidates: buttons.filter(e=>!named(e)).length,
+    missing_document_language: document.documentElement.lang.trim()?0:1,
     horizontal_overflow_px: Math.max(0, root.scrollWidth - root.clientWidth)
   };
 }"""
