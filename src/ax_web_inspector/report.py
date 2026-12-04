@@ -86,7 +86,7 @@ def validate_result(result):
         raise ScopeError('LIGHTHOUSE_PACKAGE_DENIED')
     if result['package'] == 'PREMIUM':
         clean_result['improvement_plan'] = improvement_plan(clean)
-        clean_result['score_readiness'] = score_readiness(clean, count)
+        clean_result['score_readiness'] = score_readiness(clean, count, lighthouse_runs=clean_result.get('lighthouse_runs'))
     # Recompute references from validated data, never accept supplied trace fields.
     clean_result['check_trace'] = check_trace(clean_result)
     return clean_result
@@ -138,9 +138,9 @@ def render_html(result):
         readiness = r['score_readiness']
         domain_rows = ''.join('<tr><td>'+e(d['req'])+'</td><td>'+e(d['weight'])+'</td><td>'+e(d['measured'])+' / '+e(d['expected'] if d['expected'] else '미확정')+'</td><td>'+e(d['passed'])+'</td></tr>' for d in readiness['domains'])
         priorities += ('<h2>점수 산정 준비 상태 (검토용)</h2><p>7개 분야 동일 가중치는 미승인 제안입니다. 분모 가중치 합: '
-                       +e(readiness['weight_denominator'])+' · 성능 품질 기준 미확정 · 고객 점수 산출 금지.</p>'
+                       +e(readiness['weight_denominator'])+' · 로컬 lab 성능 기준도 미승인 제안 · 고객 점수 산출 금지.</p>'
                        '<table><thead><tr><th>분야</th><th>제안 가중치</th><th>측정 / 예정</th><th>PASS</th></tr></thead><tbody>'
-                       +domain_rows+'</tbody></table><p>제안 기준 일부의 관측 범위이며 전체 진단 완료율이 아닙니다.</p>')
+                       +domain_rows+'</tbody></table><p>제안 lab 상한: '+e(', '.join(k+': '+str(v['maximum'])+' '+v['unit'] for k,v in readiness['lab_targets'].items()))+'</p><p>승인된 응답 재사용 조건의 lab 관측이며 실제 네트워크 지연이나 전체 진단 완료율이 아닙니다.</p>')
     coverage=''
     if 'coverage' in r:
         c=r['coverage']
