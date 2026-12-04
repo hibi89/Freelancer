@@ -1,5 +1,7 @@
 """R12: bounded PREMIUM score, independent of release and development completion."""
 from fractions import Fraction
+from .orchestrator_priority import improvement_plan
+from .orchestrator_lab_advice import merge_lab_priorities
 from .score_policy import DOMAINS, LAB_TARGETS, PROPOSAL, VIEWPORTS, evaluate_slots, lab_score_rows
 
 POLICY_ID = 'EQUAL_DOMAIN_V2'
@@ -86,6 +88,7 @@ def attach_score(result):
     """Keep CLI, report and priority status in agreement on the same result."""
     if result['package'] == 'PREMIUM':
         result['score_readiness'] = score_result(result)
-        if 'improvement_plan' in result:
-            result['improvement_plan']['score_status'] = result['score_readiness']['status']
+        plan = merge_lab_priorities(improvement_plan(result['findings']), result)
+        plan['score_status'] = result['score_readiness']['status']
+        result['improvement_plan'] = plan
     return result
