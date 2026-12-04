@@ -4,7 +4,7 @@ from .browser import observe_fixture
 from .scope import Response, ScopeError
 from .orchestrator_profile import require_package
 from .orchestrator_priority import improvement_plan
-from .score_policy import score_readiness
+from .orchestrator_score import attach_score
 from .checks.behavior import Finding, behavior, http_finding
 from .checks.seo import analyze_documents, link_findings
 from .checks.seo_rendered import analyze_rendered
@@ -52,8 +52,7 @@ def summarize(package, plan, responses, observations, *, lighthouse=None):
     result = {"schema_version":1, "mode":"SYNTHETIC_ONLY", "package":package, "status":"PARTIAL", "score":None, "page_count":len(plan.pages), "findings":[asdict(f) for f in rows], "edges":edges if package != "STANDARD" else [], "limitations":["LIVE_BROWSER_HOLD", "FIXTURE_STATUS_NOT_LIVE", "FULL_ACCESSIBILITY_NOT_RUN", "LIGHTHOUSE_NOT_RUN", "ENTITLEMENT_NOT_IMPLEMENTED"]}
     if package == "PREMIUM":
         result["improvement_plan"] = improvement_plan(result["findings"])
-        result["score_readiness"] = score_readiness(result["findings"], result["page_count"], lighthouse_runs=lighthouse)
-    return result
+    return attach_score(result)
 
 
 def _lighthouse_findings(runs):
