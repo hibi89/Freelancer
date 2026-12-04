@@ -120,7 +120,9 @@ class Budget:
         return self.remaining()
 
 
-def resolve_public(host, port, timeout=30):
+def resolve_public(host, port, timeout=30, *, cancelled=lambda: False):
+    if cancelled():
+        raise ScopeError("CANCELLED")
     results = queue.Queue(maxsize=1)
     def lookup():
         try:
@@ -128,10 +130,20 @@ def resolve_public(host, port, timeout=30):
         except OSError:
             results.put(None)
     threading.Thread(target=lookup, daemon=True).start()
-    try:
-        records = results.get(timeout=timeout)
-    except queue.Empty:
-        raise ScopeError("DNS_TIMEOUT") from None
+    deadline = time.monotonic() + timeout
+    while True:
+        if cancelled():
+            raise ScopeError("CANCELLED")
+        left = deadline - time.monotonic()
+        if left <= 0:
+            raise ScopeError("DNS_TIMEOUT")
+        try:
+            records = results.get(timeout=min(.05, left))
+            break
+        except queue.Empty:
+            continue
+    if cancelled():
+        raise ScopeError("CANCELLED")
     if records is None:
         raise ScopeError("DNS_FAILED")
     addresses = tuple(dict.fromkeys(r[4][0] for r in records))
@@ -146,6 +158,7 @@ class PinnedConnection(http.client.HTTPConnection):
         self.address = address
         self.secure = secure
         self.active_socket = None
+        self.guard = lambda: None
 
     def connect(self):
         # Numeric socket address, no second DNS lookup or environment proxy.
@@ -155,6 +168,7 @@ class PinnedConnection(http.client.HTTPConnection):
         sock = socket.socket(socket.AF_INET6 if ip.version == 6 else socket.AF_INET, socket.SOCK_STREAM)
         try:
             self.active_socket = sock
+            self.guard()
             sock.settimeout(self.timeout)
             sock.connect((str(ip), self.port))
             if ipaddress.ip_address(sock.getpeername()[0]) != ip:
@@ -163,6 +177,7 @@ class PinnedConnection(http.client.HTTPConnection):
                 sock = ssl.create_default_context().wrap_socket(sock, server_hostname=self.host, do_handshake_on_connect=False)
                 self.active_socket = sock
                 sock.do_handshake()
+            self.guard()
             self.sock = sock
         except BaseException:
             sock.close()
@@ -231,42 +246,64 @@ class ConservativeRobots:
 class ScopedTransport:
     """No automatic redirect, no credentials, no browser egress claim."""
 
-    def __init__(self, plan):
+    def __init__(self, plan, *, cancelled=lambda: False):
         self.plan = plan
+        self.cancelled = cancelled
         self.budget = Budget(plan)
         self._robots = None
         self._last_request = None
 
+    def _check_cancelled(self):
+        if self.cancelled():
+            raise ScopeError("CANCELLED")
+
     def _request(self, url, method="GET", *, robots=False):
+        self._check_cancelled()
         target = self.plan.authorize(url, method, robots=robots)
         if self._last_request is not None:
             delay = 1.0 - (time.monotonic() - self._last_request)
             if delay > 0:
                 if delay >= self.budget.remaining():
                     raise ScopeError("TIME_LIMIT")
-                time.sleep(delay)
+                end = time.monotonic() + delay
+                while time.monotonic() < end:
+                    self._check_cancelled()
+                    time.sleep(max(0, min(.05, end - time.monotonic())))
+        self._check_cancelled()
         deadline = time.monotonic() + self.budget.reserve()
         self._last_request = time.monotonic()
         u = urlsplit(target)
         port = 443 if u.scheme == "https" else 80
-        addresses = resolve_public(u.hostname, port, max(0.001, deadline - time.monotonic()))
+        addresses = resolve_public(u.hostname, port, max(0.001, deadline - time.monotonic()), cancelled=self.cancelled)
+        self._check_cancelled()
         remaining = min(self.budget.remaining(), deadline - time.monotonic())
         if remaining <= 0:
             raise ScopeError("TIME_LIMIT")
         conn = PinnedConnection(u.hostname, port, addresses[0], remaining, u.scheme == "https")
-        expired = threading.Event()
-        def abort():
-            expired.set()
-            if conn.active_socket is not None:
-                try:
-                    conn.active_socket.shutdown(socket.SHUT_RDWR)
-                except OSError:
-                    pass
-        timer = threading.Timer(remaining, abort)
-        timer.daemon = True
+        stop = threading.Event()
+        interrupted = threading.Event()
+        def guard():
+            self._check_cancelled()
+            if interrupted.is_set() or time.monotonic() >= deadline:
+                raise ScopeError("TIME_LIMIT")
+        conn.guard = guard
+        def watch():
+            while not stop.is_set():
+                if self.cancelled() or time.monotonic() >= deadline:
+                    interrupted.set()
+                    sock = conn.active_socket
+                    if sock is not None:
+                        try:
+                            sock.shutdown(socket.SHUT_RDWR)
+                        except OSError:
+                            pass
+                    return
+                stop.wait(.05)
         response = None
-        timer.start()
+        watcher = threading.Thread(target=watch, daemon=True)
+        watcher.start()
         try:
+            guard()
             conn.request(method, u.path, headers={"User-Agent": AGENT, "Accept-Encoding": "identity", "Connection": "close"})
             response = conn.getresponse()
             if response.getheader("Content-Encoding", "identity").lower() not in ("", "identity"):
@@ -278,9 +315,9 @@ class ScopedTransport:
                     conn.sock.settimeout(max(0.001, min(self.budget.remaining(), deadline - time.monotonic())))
                 else:
                     self.budget.remaining()
-                if expired.is_set() or time.monotonic() >= deadline:
-                    raise ScopeError("TIME_LIMIT")
+                guard()
                 chunk = response.read1(min(65536, remaining + 1))
+                guard()
                 self.budget.received += len(chunk)
                 if len(chunk) > remaining:
                     raise ScopeError("BYTE_LIMIT")
@@ -290,13 +327,14 @@ class ScopedTransport:
             if method != "HEAD" and response.length not in (None, 0):
                 raise ScopeError("TRUNCATED_RESPONSE")
             self.budget.remaining()
-            if expired.is_set() or time.monotonic() >= deadline:
-                raise ScopeError("TIME_LIMIT")
+            guard()
             return Response(response.status, bytes(body), response.getheader("Location"), response.getheader("Content-Type", ""))
         except (OSError, http.client.HTTPException):
-            raise ScopeError("TIME_LIMIT" if expired.is_set() else "NETWORK_FAILED") from None
+            self._check_cancelled()
+            raise ScopeError("TIME_LIMIT" if interrupted.is_set() or time.monotonic() >= deadline else "NETWORK_FAILED") from None
         finally:
-            timer.cancel()
+            stop.set()
+            watcher.join()
             if response is not None:
                 response.close()
             conn.close()
@@ -314,9 +352,11 @@ class ScopedTransport:
         return self._robots
 
     def fetch(self, url, method="GET"):
+        self._check_cancelled()
         target = self.plan.authorize(url, method)
         robots = self._robots_policy()
         for _ in range(5):
+            self._check_cancelled()
             if not robots.can_fetch(AGENT, target):
                 raise ScopeError("ROBOTS_DENIED")
             response = self._request(target, method)

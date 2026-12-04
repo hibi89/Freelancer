@@ -11,7 +11,7 @@ def inspect_http(package, plan, *, cancelled=lambda: False):
     if package not in PACKAGES or type(plan) is not ScanPlan:
         raise ScopeError('PACKAGE_OR_PLAN_DENIED')
     require_package(package)
-    transport = ScopedTransport(plan)
+    transport = ScopedTransport(plan, cancelled=cancelled)
     responses = {}
     failures = []
     for index, url in enumerate(plan.pages):
