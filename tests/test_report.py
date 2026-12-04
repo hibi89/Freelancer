@@ -41,3 +41,30 @@ class ReportTests(unittest.TestCase):
             for name,digest in manifest['files'].items():
                 self.assertEqual(hashlib.sha256((run/name).read_bytes()).hexdigest(),digest)
             self.assertFalse(manifest['sale_approved'])
+
+    def test_http_partial_coverage_and_redaction(self):
+        from ax_web_inspector.static_scan import inspect_http
+        from ax_web_inspector.scope import Response
+        plan=ScanPlan('https://example.com/',True,True,('https://example.com/next',))
+        with patch('ax_web_inspector.static_scan.ScopedTransport.fetch',side_effect=[Response(200,b'<title>secret_value</title>',None,'text/html'),ScopeError('ROBOTS_DENIED')]):
+            r=inspect_http('PREMIUM',plan)
+        markup=render_html(r)
+        self.assertIn('HTTP 정적 부분 진단',markup)
+        self.assertIn('ROBOTS_DENIED',markup)
+        self.assertNotIn('secret_value',markup)
+        self.assertNotIn('example.com',markup)
+        r['coverage']['failures'][0]['reason']='https://example.com/private'
+        with self.assertRaises(ScopeError): render_html(r)
+
+    @unittest.skipUnless(os.environ.get('AX_CHROMIUM') or shutil.which('chromium'),'Chromium missing')
+    def test_http_partial_real_pdf(self):
+        from ax_web_inspector.static_scan import inspect_http
+        from ax_web_inspector.scope import Response
+        p=ScanPlan('https://example.com/',True,True)
+        with patch('ax_web_inspector.static_scan.ScopedTransport.fetch',return_value=Response(200,b'<h1>x</h1>',None,'text/html')):
+            r=inspect_http('DELUXE',p)
+        with tempfile.TemporaryDirectory() as d:
+            folder, manifest=export_report(r,d,executable_path=os.environ.get('AX_CHROMIUM') or shutil.which('chromium'))
+            self.assertEqual(manifest['status'],'PARTIAL_HTTP_REPORT_SAVED')
+            self.assertTrue((folder/'report.pdf').read_bytes().startswith(b'%PDF-'))
+            self.assertIn('HTTP 정적 부분 진단',(folder/'index.html').read_text(encoding='utf8'))

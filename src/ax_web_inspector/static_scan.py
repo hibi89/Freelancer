@@ -44,6 +44,7 @@ def main(argv=None):
     parser.add_argument('--package', choices=sorted(PACKAGES), required=True)
     parser.add_argument('--authorized', action='store_true')
     parser.add_argument('--terms-checked', action='store_true')
+    parser.add_argument('--output', help='Existing local output directory for partial HTML/PDF reports')
     parser.add_argument('--development-partial', action='store_true', required=True)
     args = parser.parse_args(argv)
     try:
@@ -52,7 +53,16 @@ def main(argv=None):
     except ScopeError as exc:
         print(json.dumps({'status':'REJECTED','reason':str(exc),'sale_approved':False}))
         return 2
-    print(json.dumps(result,ensure_ascii=False))
+    if args.output:
+        from .report import export_report
+        from .gui import preflight
+        try:
+            folder, manifest=export_report(result,args.output,executable_path=preflight())
+            print(json.dumps({'status':manifest['status'],'folder':str(folder),'sale_approved':False},ensure_ascii=False))
+        except (OSError,ScopeError):
+            print(json.dumps({'status':'REPORT_EXPORT_FAILED','sale_approved':False}))
+    else:
+        print(json.dumps(result,ensure_ascii=False))
     return 2  # partial is never a full successful product scan
 
 

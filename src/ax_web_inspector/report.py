@@ -1,4 +1,4 @@
-"""Local synthetic-report export. Never accepts raw page HTML as report markup."""
+"""Local partial-report export. Never accepts raw page HTML as report markup."""
 import hashlib
 import html
 import json
@@ -14,7 +14,7 @@ SEVERITIES = {'HIGH','MEDIUM','INFO'}
 
 
 def validate_result(result):
-    if result.get('schema_version') != 1 or result.get('mode') != 'SYNTHETIC_ONLY' or result.get('package') not in PACKAGES or result.get('status') != 'PARTIAL' or result.get('score') is not None:
+    if result.get('schema_version') != 1 or result.get('mode') not in ('SYNTHETIC_ONLY','SCOPED_HTTP_PARTIAL') or result.get('package') not in PACKAGES or result.get('status') != 'PARTIAL' or result.get('score') is not None:
         raise ScopeError('RESULT_NOT_SUPPORTED')
     count = result.get('page_count')
     if type(count) is not int or not 1 <= count <= 10:
@@ -34,7 +34,19 @@ def validate_result(result):
         if not isinstance(edge,(tuple,list)) or len(edge)!=2 or any(type(x) is not int or not 0 <= x < count for x in edge):
             raise ScopeError('RESULT_EDGE')
         edges.append(list(edge))
-    return {'schema_version':1,'mode':'SYNTHETIC_ONLY','package':result['package'],'status':'PARTIAL','score':None,'page_count':count,'findings':clean,'edges':edges,'limitations':['합성 검증 전용','실사이트 브라우저 격리 미검증','Lighthouse 미실행','전체 접근성 및 고객 구매 권한 미검증']}
+    mode=result['mode']
+    clean_result={'schema_version':1,'mode':mode,'package':result['package'],'status':'PARTIAL','score':None,'page_count':count,'findings':clean,'edges':edges,'limitations':['합성 검증 전용' if mode=='SYNTHETIC_ONLY' else '승인된 HTTP 정적 검사만 수행; 브라우저 동작 미측정','실사이트 브라우저 격리 미검증','Lighthouse 미실행','전체 접근성 및 고객 구매 권한 미검증']}
+    if mode=='SCOPED_HTTP_PARTIAL':
+        c=result.get('coverage')
+        if not isinstance(c,dict) or set(c)!={'requested','received','cancelled','failures'} or type(c['requested']) is not int or c['requested']!=count or type(c['received']) is not int or not 0<=c['received']<=count or type(c['cancelled']) is not bool or not isinstance(c['failures'],list) or len(c['failures'])>count:
+            raise ScopeError('RESULT_COVERAGE')
+        failures=[]
+        for f in c['failures']:
+            if not isinstance(f,dict) or set(f)!={'page','reason'} or type(f['page']) is not int or not 0<=f['page']<count or not isinstance(f['reason'],str) or not re.fullmatch(r'[A-Z_]{1,64}',f['reason']):
+                raise ScopeError('RESULT_FAILURE')
+            failures.append(dict(f))
+        clean_result['coverage']={'requested':count,'received':c['received'],'cancelled':c['cancelled'],'failures':failures}
+    return clean_result
 
 
 def render_html(result):
@@ -44,7 +56,12 @@ def render_html(result):
     edges=', '.join(e(a)+' → '+e(b) for a,b in r['edges']) or '없음 또는 미측정'
     counts=' · '.join(e(k)+': '+str(sum(f['outcome']==k for f in r['findings'])) for k in ('PASS','FAIL','WARN','NOT_RUN','ERROR'))
     limitations=''.join('<li>'+e(x)+'</li>' for x in r['limitations'])
-    return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><title>AX Web Inspector</title><style>@page{size:A4;margin:14mm}body{font:13px sans-serif;color:#192536;margin:24px}h1{font-size:24px}table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px solid #b9c6d3;padding:6px;overflow-wrap:anywhere}th{background:#edf2f7}tr{break-inside:avoid}thead{display:table-header-group}.warning{padding:10px;border:1px solid #b55;color:#922}</style></head><body><h1>AX Web Inspector</h1><p class="warning">합성 검증 전용 — 실제 고객 사이트 진단 보고서가 아닙니다. 종합 점수: INCOMPLETE</p><h2>'+e(r['package'])+'</h2><p>'+counts+'</p><p>페이지 수: '+str(r['page_count'])+' / 상태: PARTIAL</p><h2>검사 결과</h2><table><thead><tr><th>REQ</th><th>검사 규칙</th><th>페이지 ID(0부터)</th><th>화면</th><th>결과</th><th>중요도</th><th>건수</th></tr></thead><tbody>'+rows+'</tbody></table><h2>관찰된 링크 관계(0부터)</h2><p>'+edges+'</p><h2>제한</h2><ul>'+limitations+'</ul></body></html>'
+    warning='합성 검증 전용 — 실제 고객 사이트 진단 보고서가 아닙니다.' if r['mode']=='SYNTHETIC_ONLY' else 'HTTP 정적 부분 진단 — 브라우저·성능·전체 접근성 미검증. 판매용 완성 결과가 아닙니다.'
+    coverage=''
+    if 'coverage' in r:
+        c=r['coverage']
+        coverage='<p>HTTP 응답: '+e(c['received'])+' / '+e(c['requested'])+' · 취소: '+e(c['cancelled'])+'</p><ul>'+''.join('<li>페이지 '+e(f['page'])+': '+e(f['reason'])+'</li>' for f in c['failures'])+'</ul>'
+    return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><title>AX Web Inspector</title><style>@page{size:A4;margin:14mm}body{font:13px sans-serif;color:#192536;margin:24px}h1{font-size:24px}table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{border:1px solid #b9c6d3;padding:6px;overflow-wrap:anywhere}th{background:#edf2f7}tr{break-inside:avoid}thead{display:table-header-group}.warning{padding:10px;border:1px solid #b55;color:#922}</style></head><body><h1>AX Web Inspector</h1><p class="warning">'+e(warning)+' 종합 점수: INCOMPLETE</p><h2>'+e(r['package'])+'</h2><p>'+counts+'</p><p>페이지 수: '+str(r['page_count'])+' / 상태: PARTIAL</p>'+coverage+'<h2>검사 결과</h2><table><thead><tr><th>REQ</th><th>검사 규칙</th><th>페이지 ID(0부터)</th><th>화면</th><th>결과</th><th>중요도</th><th>건수</th></tr></thead><tbody>'+rows+'</tbody></table><h2>관찰된 링크 관계(0부터)</h2><p>'+edges+'</p><h2>제한</h2><ul>'+limitations+'</ul></body></html>'
 
 
 def _pdf(markup, path, executable_path):
@@ -86,7 +103,7 @@ def export_report(result, parent, *, executable_path=None):
         _pdf(markup,run/'report.pdf',executable_path)
         for name in ('index.html','result.json','report.pdf'):
             files[name]=hashlib.sha256((run/name).read_bytes()).hexdigest()
-        manifest={'status':'PARTIAL_SYNTHETIC_REPORT_SAVED','files':files,'sale_approved':False}
+        manifest={'status':('PARTIAL_SYNTHETIC_REPORT_SAVED' if r['mode']=='SYNTHETIC_ONLY' else 'PARTIAL_HTTP_REPORT_SAVED'),'files':files,'sale_approved':False}
     except Exception:
         manifest={'status':'REPORT_EXPORT_FAILED','files':{},'sale_approved':False}
     with (run/'manifest.json').open('x',encoding='utf-8') as f:
