@@ -76,7 +76,7 @@ class InspectorApp:
         self.worker=None
         self.closed=False
         root.title('AX Web Inspector — 개발 검증')
-        root.geometry('850x740')
+        root.geometry('850x780')
         panel=ttk.Frame(root,padding=16)
         panel.pack(fill='both',expand=True)
         ttk.Label(panel,text='AX Web Inspector',font=('TkDefaultFont',18,'bold')).pack(anchor='w')
@@ -86,6 +86,7 @@ class InspectorApp:
         self.mode=tk.StringVar(value='SYNTHETIC_ONLY')
         self.url=tk.StringVar(value='')
         self.additional_pages=tk.StringVar(value='')
+        self.additional_resources=tk.StringVar(value='')
         self.scope_preview=tk.StringVar(value='URL을 입력하면 검사 범위가 표시됩니다.')
         self.approved=tk.BooleanVar(value=False)
         self.terms_checked=tk.BooleanVar(value=False)
@@ -95,7 +96,9 @@ class InspectorApp:
         ttk.Label(panel,text='추가 허가 URL (같은 출처, 공백으로 구분, 총 10페이지 이하)').pack(anchor='w')
         ttk.Entry(panel,textvariable=self.additional_pages).pack(fill='x')
         ttk.Label(panel,textvariable=self.scope_preview,wraplength=780).pack(anchor='w',pady=4)
-        for field in (self.url,self.additional_pages,self.mode):
+        ttk.Label(panel,text='추가 허가 자원 URL (같은 출처, 공백 구분, 최대 40개)').pack(anchor='w')
+        ttk.Entry(panel,textvariable=self.additional_resources).pack(fill='x')
+        for field in (self.url,self.additional_pages,self.additional_resources,self.mode,self.package):
             field.trace_add('write',self.scope_changed)
         ttk.Checkbutton(panel,text='대상 URL 검사 권한 확인',variable=self.approved).pack(anchor='w')
         ttk.Checkbutton(panel,text='서비스 약관 및 읽기 전용 범위 확인',variable=self.terms_checked).pack(anchor='w')
@@ -120,11 +123,11 @@ class InspectorApp:
         if self.mode.get()!='SCOPED_HTTP_PARTIAL':
             self.scope_preview.set('합성 개발 검증: 외부 HTTP 요청 없음');return
         try:
-            plan=ScanPlan(self.url.get(),True,True,tuple(self.additional_pages.get().split()))
+            plan=ScanPlan(self.url.get(),True,True,tuple(self.additional_pages.get().split()),resources=tuple(self.additional_resources.get().split()))
         except ScopeError as exc:
             self.scope_preview.set('범위 확인 필요: '+str(exc));return
         from urllib.parse import urlsplit
-        self.scope_preview.set(f'허용 출처: {urlsplit(plan.start).netloc} · {len(plan.pages)}페이지 · 요청 간격 1초 이상 · 최대 {plan.max_requests}회 / {plan.total_seconds}초 / {plan.max_bytes//1048576}MiB')
+        self.scope_preview.set(f'허용 출처: {urlsplit(plan.start).netloc} · {len(plan.pages)}페이지 / {len(plan.resources)}자원 · 요청 간격 1초 이상 · 최대 {plan.max_requests}회 / {plan.total_seconds}초 / {plan.max_bytes//1048576}MiB')
 
     def choose(self):
         path=self.filedialog.askdirectory()
@@ -143,7 +146,7 @@ class InspectorApp:
         plan=None
         if mode=='SCOPED_HTTP_PARTIAL':
             try:
-                plan=ScanPlan(self.url.get(),self.approved.get(),self.terms_checked.get(),tuple(self.additional_pages.get().split()))
+                plan=ScanPlan(self.url.get(),self.approved.get(),self.terms_checked.get(),tuple(self.additional_pages.get().split()),resources=tuple(self.additional_resources.get().split()))
             except ScopeError as exc:
                 self.status.set(str(exc));return
         elif mode!='SYNTHETIC_ONLY':

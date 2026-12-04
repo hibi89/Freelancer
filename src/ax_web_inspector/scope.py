@@ -74,6 +74,7 @@ class ScanPlan:
     max_bytes: int = 16 * 1024 * 1024
     total_seconds: int = 600
     request_seconds: int = 30
+    resources: tuple = ()
 
     def __post_init__(self):
         if self.approved is not True or self.terms_checked is not True:
@@ -85,17 +86,22 @@ class ScanPlan:
         pages = tuple(dict.fromkeys((start, *(normalize_url(x) for x in self.pages))))
         if len(pages) > self.max_pages or any(urlsplit(x).netloc != urlsplit(start).netloc or urlsplit(x).scheme != urlsplit(start).scheme for x in pages):
             raise ScopeError("PAGE_SCOPE_DENIED")
+        resources = tuple(dict.fromkeys(normalize_url(x) for x in self.resources))
+        if len(resources) > 40 or set(resources) & set(pages) or any((urlsplit(x).scheme, urlsplit(x).netloc) != (urlsplit(start).scheme, urlsplit(start).netloc) for x in resources):
+            raise ScopeError("RESOURCE_SCOPE_DENIED")
+        object.__setattr__(self, "resources", resources)
         object.__setattr__(self, "start", start)
         object.__setattr__(self, "pages", pages)
 
-    def authorize(self, url, method="GET", *, robots=False):
+    def authorize(self, url, method="GET", *, robots=False, resource=False):
         if method not in ("GET", "HEAD"):
             raise ScopeError("METHOD_DENIED")
         target = normalize_url(url)
         a, b = urlsplit(target), urlsplit(self.start)
         if (a.scheme, a.netloc) != (b.scheme, b.netloc):
             raise ScopeError("ORIGIN_DENIED")
-        if target not in self.pages and not (robots and a.path == "/robots.txt"):
+        allowed = self.resources if resource else self.pages
+        if target not in allowed and not (robots and not resource and a.path == "/robots.txt"):
             raise ScopeError("PAGE_NOT_APPROVED")
         return target
 
@@ -257,9 +263,9 @@ class ScopedTransport:
         if self.cancelled():
             raise ScopeError("CANCELLED")
 
-    def _request(self, url, method="GET", *, robots=False):
+    def _request(self, url, method="GET", *, robots=False, resource=False):
         self._check_cancelled()
-        target = self.plan.authorize(url, method, robots=robots)
+        target = self.plan.authorize(url, method, robots=robots, resource=resource)
         if self._last_request is not None:
             delay = 1.0 - (time.monotonic() - self._last_request)
             if delay > 0:
@@ -352,17 +358,23 @@ class ScopedTransport:
         return self._robots
 
     def fetch(self, url, method="GET"):
+        return self._fetch(url, method, resource=False)
+
+    def fetch_resource(self, url):
+        return self._fetch(url, "GET", resource=True)
+
+    def _fetch(self, url, method, *, resource):
         self._check_cancelled()
-        target = self.plan.authorize(url, method)
+        target = self.plan.authorize(url, method, resource=resource)
         robots = self._robots_policy()
         for _ in range(5):
             self._check_cancelled()
             if not robots.can_fetch(AGENT, target):
                 raise ScopeError("ROBOTS_DENIED")
-            response = self._request(target, method)
+            response = self._request(target, method, resource=True) if resource else self._request(target, method)
             if response.status not in (301, 302, 303, 307, 308):
                 return replace(response, final_url=target)
             if not response.location:
                 raise ScopeError("REDIRECT_MISSING")
-            target = self.plan.authorize(urljoin(target, response.location), method)
+            target = self.plan.authorize(urljoin(target, response.location), method, resource=resource)
         raise ScopeError("REDIRECT_LIMIT")

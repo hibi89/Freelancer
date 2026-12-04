@@ -6,6 +6,8 @@ from .scope import ScanPlan, ScopeError, ScopedTransport
 from .orchestrator import PACKAGES, summarize
 from .orchestrator_profile import require_package, allowed_packages
 from .report_evidence import start_evidence, record_response, utc_now
+from .checks.behavior_resources import inspect_resources
+from .orchestrator_priority import improvement_plan
 
 
 def inspect_http(package, plan, *, cancelled=lambda: False, lighthouse_path=None):
@@ -43,6 +45,10 @@ def inspect_http(package, plan, *, cancelled=lambda: False, lighthouse_path=None
             response = responses.get(url)
             if response and response.final_url and response.final_url != url:
                 result['findings'].append({'req':'R04','rule':'approved_redirect','page':index,'outcome':'WARN','severity':'INFO','count':1,'viewport':''})
+    if package in ('STANDARD','PREMIUM') and plan.resources and not failures and not cancelled():
+        result['findings'].extend(inspect_resources(plan,responses,transport,cancelled))
+    if package == 'PREMIUM':
+        result['improvement_plan'] = improvement_plan(result['findings'])
     result.update(mode='SCOPED_HTTP_PARTIAL', status='PARTIAL', score=None,
                   limitations=['LIVE_BROWSER_HOLD','HTTP_ONLY_NO_JS','FULL_ACCESSIBILITY_NOT_RUN','LIGHTHOUSE_NOT_RUN','ENTITLEMENT_NOT_IMPLEMENTED'],
                   coverage={'requested':len(plan.pages),'received':len(responses),'cancelled':bool(cancelled()),'failures':failures})
@@ -60,6 +66,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description='AX Web Inspector development-only scoped HTTP partial inspection')
     parser.add_argument('--url', required=True)
     parser.add_argument('--page', action='append', default=[])
+    parser.add_argument('--resource', action='append', default=[], help='Explicitly approved same-origin static resource URL')
     parser.add_argument('--package', choices=allowed_packages(), required=True)
     parser.add_argument('--authorized', action='store_true')
     parser.add_argument('--terms-checked', action='store_true')
@@ -68,7 +75,7 @@ def main(argv=None):
     parser.add_argument('--development-partial', action='store_true', required=True)
     args = parser.parse_args(argv)
     try:
-        plan = ScanPlan(args.url,args.authorized,args.terms_checked,tuple(args.page))
+        plan = ScanPlan(args.url,args.authorized,args.terms_checked,tuple(args.page),resources=tuple(args.resource))
         result = inspect_http(args.package,plan,lighthouse_path=args.lighthouse_json)
     except ScopeError as exc:
         print(json.dumps({'status':'REJECTED','reason':str(exc),'sale_approved':False}))
