@@ -51,6 +51,11 @@ def _run_scoped(package, output, plan, cancelled, *, browser, progress=lambda _:
         return {'status':'CANCELLED','result':None,'folder':None}
     progress('런타임 사전 점검')
     exe=preflight()
+    if browser and package in ('DELUXE', 'PREMIUM'):
+        from .checks.performance_runner import preflight_lighthouse
+        preflight_lighthouse()
+        if cancelled():
+            return {'status':'CANCELLED','result':None,'folder':None}
     progress('승인 범위 Chromium 진단' if browser else '승인 범위 HTTP 진단')
     if browser:
         result = inspect_browser(package, plan, executable_path=exe, cancelled=cancelled, progress=progress)
