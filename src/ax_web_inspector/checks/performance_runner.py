@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import shutil
 import sys
+import time
 
 from ..browser_live import CONTEXT_OPTIONS, within_stage
 from ..browser_scope import PageRoutes
@@ -166,33 +167,55 @@ async def _browser_profile(browser):
     return Path(profiles[0])
 
 
-async def _run_audit(browser, profile, proxy, network, runtime, index, response):
+AUDIT_CLOSE_LIMIT = 30
+
+
+async def _close_audit_resource(operation, label, progress):
+    from playwright.async_api import Error
+
+    started = time.monotonic()
+    progress(f'Lighthouse {label} 정리 시작')
+    try:
+        await asyncio.wait_for(operation, timeout=AUDIT_CLOSE_LIMIT)
+    except TimeoutError:
+        progress(f'Lighthouse {label} 정리 시간 초과')
+        raise ScopeError('LIGHTHOUSE_CLEANUP_DELAYED') from None
+    except (OSError, Error):
+        progress(f'Lighthouse {label} 정리 실패')
+        raise ScopeError('LIGHTHOUSE_CLEANUP_FAILED') from None
+    progress(f'Lighthouse {label} 정리 완료 · {time.monotonic()-started:.3f}초')
+
+
+async def _run_audit(browser, profile, proxy, network, runtime, index, response, *, progress=lambda _: None):
     from playwright.async_api import Error
 
     endpoint = _debug_endpoint(profile)
     context = await browser.new_context(**CONTEXT_OPTIONS, no_viewport=True)
-    await proxy.verify(context, timeout=2500)
-    page = context.pages[0]
-    target = response.final_url
-    routes = PageRoutes(network, page, target, response)
-    await routes.install(context)
     try:
-        raw = await _node(runtime, endpoint, target)
-        if routes.error or network.failure or routes.response is None:
-            raise ScopeError(routes.error or network.failure or "LIGHTHOUSE_DOCUMENT_NOT_OBSERVED")
-        data = _parse(raw, target, index, automated=True)
-        return {"page": index, "status": "MEASURED", "reason": None, "evidence": data,
-                "blocked_requests": routes.blocked, "network_errors": routes.network_error,
-                "http_errors": len(routes.http_errors)}
+        await proxy.verify(context, timeout=2500)
+        page = context.pages[0]
+        target = response.final_url
+        routes = PageRoutes(network, page, target, response)
+        try:
+            await routes.install(context)
+            raw = await _node(runtime, endpoint, target)
+            if routes.error or network.failure or routes.response is None:
+                raise ScopeError(routes.error or network.failure or "LIGHTHOUSE_DOCUMENT_NOT_OBSERVED")
+            data = _parse(raw, target, index, automated=True)
+            return {"page": index, "status": "MEASURED", "reason": None, "evidence": data,
+                    "blocked_requests": routes.blocked, "network_errors": routes.network_error,
+                    "http_errors": len(routes.http_errors)}
+        finally:
+            await routes.retire(context)
+            # Discard the audited document before disconnecting the browser.
+            with suppress(Error):
+                await page.goto("about:blank", wait_until="commit", timeout=2000)
     finally:
-        await routes.retire(context)
-        # Discard the audited document before disconnecting the browser.
-        with suppress(Error):
-            await page.goto("about:blank", wait_until="commit", timeout=2000)
+        await _close_audit_resource(context.close(), '컨텍스트', progress)
 
 
-async def _audit_page(proxy, network, executable, runtime, index, response):
-    from playwright.async_api import async_playwright, Error
+async def _audit_page(proxy, network, executable, runtime, index, response, *, progress=lambda _: None):
+    from playwright.async_api import async_playwright
 
     profile = None
     transport = network.transport
@@ -205,15 +228,10 @@ async def _audit_page(proxy, network, executable, runtime, index, response):
             browser = await within_stage(pw.chromium.launch(**options), transport, "LIGHTHOUSE_START_TIMEOUT")
             try:
                 profile = await within_stage(_browser_profile(browser), transport, "LIGHTHOUSE_START_TIMEOUT")
-                return await within_stage(_run_audit(browser, profile, proxy, network, runtime, index, response),
+                return await within_stage(_run_audit(browser, profile, proxy, network, runtime, index, response, progress=progress),
                                           transport, "LIGHTHOUSE_TIMEOUT")
             finally:
-                try:
-                    await asyncio.wait_for(browser.close(), timeout=3)
-                except TimeoutError:
-                    raise ScopeError("LIGHTHOUSE_CLEANUP_DELAYED") from None
-                except (OSError, Error):
-                    raise ScopeError("LIGHTHOUSE_CLEANUP_FAILED") from None
+                await _close_audit_resource(browser.close(), '브라우저', progress)
     finally:
         if profile is not None and profile.exists():
             raise ScopeError("LIGHTHOUSE_PROFILE_CLEANUP_FAILED")
@@ -247,7 +265,7 @@ async def audit_pages(proxy, network, executable, responses, *, progress=lambda 
         else:
             progress(f'Lighthouse 페이지 {index + 1}/{len(network.plan.pages)} 측정 중')
             try:
-                row = await _audit_page(proxy, network, executable, runtime, index, response)
+                row = await _audit_page(proxy, network, executable, runtime, index, response, progress=progress)
             except (OSError, Error, ScopeError) as exc:
                 reason = str(exc) if isinstance(exc, ScopeError) else "LIGHTHOUSE_RUN_FAILED"
                 row = unmeasured(index, "NOT_RUN" if reason == "CANCELLED" else "ERROR", reason)

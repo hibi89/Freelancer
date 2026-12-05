@@ -52,7 +52,7 @@ class BrowserProgressTests(unittest.IsolatedAsyncioTestCase):
             done.append(True)
 
         with self.assertRaisesRegex(ScopeError, 'BROWSER_CLEANUP_DELAYED'):
-            await cleanup_stage(close(), progress.append, 'fixture', grace=.005)
+            await cleanup_stage(close(), progress.append, 'fixture', grace=.005, completion_limit=.01)
         self.assertEqual(done, [True])
         self.assertEqual(len(progress), 1)
 
@@ -161,3 +161,56 @@ class BrowserProgressTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(rows[0]['reason'], reason)
                 self.assertEqual(rows[1]['reason'], 'LIGHTHOUSE_PREVIOUS_CLEANUP_FAILED')
                 audit.assert_awaited_once()
+
+    async def test_cleanup_warning_before_completion_allowance(self):
+        from ax_web_inspector.browser_live import cleanup_stage
+        progress = []
+        async def close():
+            await asyncio.sleep(.025)
+            return 'closed'
+        self.assertEqual(await cleanup_stage(close(), progress.append, 'fixture', grace=.005, completion_limit=1), 'closed')
+        self.assertEqual(len(progress), 2)
+
+    async def test_lighthouse_resource_close_failure_and_timeout(self):
+        from ax_web_inspector.checks.performance_runner import _close_audit_resource
+        from ax_web_inspector.scope import ScopeError
+        progress = []
+        await _close_audit_resource(asyncio.sleep(.005), 'fixture', progress.append)
+        self.assertEqual(len(progress), 2)
+        async def broken():
+            raise OSError('fixture')
+        with self.assertRaisesRegex(ScopeError, 'LIGHTHOUSE_CLEANUP_FAILED'):
+            await _close_audit_resource(broken(), 'fixture', progress.append)
+        with patch('ax_web_inspector.checks.performance_runner.AUDIT_CLOSE_LIMIT', .005):
+            with self.assertRaisesRegex(ScopeError, 'LIGHTHOUSE_CLEANUP_DELAYED'):
+                await _close_audit_resource(asyncio.sleep(1), 'fixture', progress.append)
+
+    async def test_lighthouse_context_closed_on_success_and_route_failure(self):
+        from ax_web_inspector.checks.performance_runner import _run_audit
+        from ax_web_inspector.scope import ScopeError
+        order = []
+        async def goto(*args, **kwargs):
+            order.append('blank')
+        async def close():
+            order.append('context close')
+        async def retire(*args):
+            order.append('retire')
+        page = SimpleNamespace(goto=AsyncMock(side_effect=goto))
+        context = SimpleNamespace(pages=[page], close=AsyncMock(side_effect=close))
+        browser = SimpleNamespace(new_context=AsyncMock(return_value=context))
+        proxy = SimpleNamespace(verify=AsyncMock())
+        network = SimpleNamespace(failure=None)
+        response = SimpleNamespace(final_url='https://fixture.test/')
+        routes = SimpleNamespace(error=None, response=response, blocked=0, network_error=0, http_errors=[], install=AsyncMock(), retire=AsyncMock(side_effect=retire))
+        prefix = 'ax_web_inspector.checks.performance_runner.'
+        with patch(prefix+'_debug_endpoint', return_value='ws://fixture'), patch(prefix+'PageRoutes', return_value=routes), patch(prefix+'_node', new=AsyncMock(return_value=b'fixture')) as node, patch(prefix+'_parse', return_value={'fixture':True}):
+            row = await _run_audit(browser, None, proxy, network, None, 0, response)
+            self.assertEqual(row['status'], 'MEASURED')
+            self.assertEqual(order, ['retire','blank','context close'])
+            order.clear()
+            node.reset_mock()
+            routes.install.side_effect = ScopeError('INSTALL_FAILED')
+            with self.assertRaisesRegex(ScopeError, 'INSTALL_FAILED'):
+                await _run_audit(browser, None, proxy, network, None, 0, response)
+            node.assert_not_awaited()
+        self.assertEqual(order, ['retire','blank','context close'])

@@ -125,16 +125,16 @@ async def _observe(page, routes, index, viewport):
     raise ScopeError("REDIRECT_LIMIT")
 
 
-async def cleanup_stage(operation, progress, label, *, grace=3):
-    """Signal slow cleanup, but never abandon a task that still owns resources."""
+async def cleanup_stage(operation, progress, label, *, grace=3, completion_limit=30):
+    """Warn on slow cleanup, fail if completion exceeds its allowance, never abandon ownership."""
+    started = asyncio.get_running_loop().time()
     task = asyncio.create_task(operation)
     interrupted = False
     try:
         await asyncio.wait((task,), timeout=grace)
     except asyncio.CancelledError:
         interrupted = True
-    delayed = not task.done()
-    if delayed:
+    if not task.done():
         progress(f'{label} 정리 지연 · 안전 종료 대기')
     while not task.done():
         try:
@@ -149,8 +149,11 @@ async def cleanup_stage(operation, progress, label, *, grace=3):
             task.exception()
         raise asyncio.CancelledError
     result = task.result()
-    if delayed:
+    elapsed = asyncio.get_running_loop().time() - started
+    if elapsed > completion_limit:
         raise ScopeError('BROWSER_CLEANUP_DELAYED')
+    if elapsed > grace:
+        progress(f'{label} 정리 완료 · {elapsed:.3f}초')
     return result
 
 
