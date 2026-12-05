@@ -117,3 +117,19 @@ class PackagingTests(unittest.TestCase):
 
     def test_inventory_not_release(self):
         self.assertFalse(runtime_inventory()['release_approved'])
+
+    def test_lighthouse_copy_creates_parent_exclusively(self):
+        from scripts.build_dev import _copy_lighthouse_modules
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            source = root/'source'
+            module = source/'node_modules'/'lighthouse'
+            module.mkdir(parents=True)
+            (module/'package.json').write_bytes(b'fixture')
+            runtime = root/'runtime'
+            runtime.mkdir()
+            _copy_lighthouse_modules(source, runtime)
+            self.assertEqual((runtime/'lighthouse'/'node_modules'/'lighthouse'/'package.json').read_bytes(), b'fixture')
+            with self.assertRaises(FileExistsError):
+                _copy_lighthouse_modules(source, runtime)
+            self.assertEqual((module/'package.json').read_bytes(), b'fixture')

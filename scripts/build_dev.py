@@ -113,6 +113,19 @@ def source_archive(parent, profile='DEVELOPMENT'):
     return path
 
 
+def _copy_lighthouse_modules(lighthouse_root, runtime):
+    # Create the parent using a normal local path before entering the
+    # Windows extended-length copy path. Never reuse an existing destination.
+    destination = runtime / 'lighthouse'
+    destination.mkdir(exist_ok=False)
+    source_modules = str((lighthouse_root / 'node_modules').resolve(strict=True))
+    target_modules = str(destination / 'node_modules')
+    if os.name == 'nt':
+        source_modules = '\\\\?\\' + source_modules
+        target_modules = '\\\\?\\' + target_modules
+    shutil.copytree(source_modules, target_modules)
+
+
 def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=None, lighthouse_root=None, notice_dir=None, chromium_notice_dir=None, runtime_lock_path=None):
     profile_text = profile_source(profile)
     if os.name != 'nt' or platform.machine().lower() not in ('amd64', 'x86_64'):
@@ -188,10 +201,7 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
                 if notice.exists() or notice.is_symlink():
                     file_digest(notice)
                     shutil.copy2(notice, runtime / 'node' / name)
-            # Windows' extended-length paths allow deeply nested npm packages.
-            source_modules = str(lighthouse_root / 'node_modules')
-            target_modules = str((runtime / 'lighthouse' / 'node_modules').resolve())
-            shutil.copytree('\\\\?\\' + source_modules, '\\\\?\\' + target_modules)
+            _copy_lighthouse_modules(lighthouse_root, runtime)
         notice_stage = (stage_npm_notices(exe.parent / 'runtime' / 'lighthouse' / 'node_modules', notice_dir)
                         if notice_dir is not None else None)
         chromium_notice = (stage_chromium_notice(exe.parent / 'runtime' / 'chromium', chromium_notice_dir)

@@ -47,8 +47,14 @@ def plain(path, *, directory=False):
     return info
 
 
-def _identity(info):
-    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+def _identity(info, *, cross_api=False):
+    identity = (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns)
+    # Windows lstat and fstat may report different ctime semantics for the
+    # same file. Keep ctime checks within each API and on POSIX; compare
+    # file ID, size and mtime across the Windows path/handle boundary.
+    if cross_api and os.name == 'nt':
+        return identity
+    return (*identity, info.st_ctime_ns)
 
 
 @contextmanager
@@ -61,11 +67,13 @@ def checked_file(path, limit):
     fd = os.open(path, flags)
     with os.fdopen(fd, 'rb') as source:
         opened = os.fstat(source.fileno())
-        if not stat.S_ISREG(opened.st_mode) or _identity(opened) != _identity(before):
+        if (not stat.S_ISREG(opened.st_mode)
+                or getattr(opened, 'st_file_attributes', 0) & 0x400
+                or _identity(opened, cross_api=True) != _identity(before, cross_api=True)):
             raise ValueError('REPORT_FILE_CHANGED')
         yield source, opened.st_size
         if (_identity(os.fstat(source.fileno())) != _identity(opened)
-                or _identity(plain(path)) != _identity(opened)):
+                or _identity(plain(path)) != _identity(before)):
             raise ValueError('REPORT_FILE_CHANGED')
 
 

@@ -4,8 +4,9 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+from types import SimpleNamespace
 
-from ax_web_inspector.report_paths import local_directory, read_report_bytes, report_digest, checked_file
+from ax_web_inspector.report_paths import local_directory, read_report_bytes, report_digest, checked_file, _identity
 from ax_web_inspector.scope import ScopeError
 
 
@@ -64,3 +65,22 @@ class ReportPathsTests(unittest.TestCase):
         with patch.object(Path, 'resolve', side_effect=AssertionError('UNC must not resolve')):
             with self.assertRaises(ScopeError):
                 local_directory(r'\\example.invalid\share', allow_relative=True)
+
+    def test_windows_cross_api_ctime_semantics(self):
+        a = SimpleNamespace(st_dev=1, st_ino=2, st_size=3, st_mtime_ns=4, st_ctime_ns=5)
+        b = SimpleNamespace(**{**vars(a), 'st_ctime_ns':6})
+        with patch.object(os, 'name', 'nt'):
+            self.assertEqual(_identity(a,cross_api=True),_identity(b,cross_api=True))
+            self.assertNotEqual(_identity(a),_identity(b))
+            for field in ('st_dev','st_ino','st_size','st_mtime_ns'):
+                c=SimpleNamespace(**{**vars(a),field:99})
+                self.assertNotEqual(_identity(a,cross_api=True),_identity(c,cross_api=True))
+        with patch.object(os,'name','posix'):
+            self.assertNotEqual(_identity(a,cross_api=True),_identity(b,cross_api=True))
+
+    def test_immediate_new_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for i in range(30):
+                p = Path(tmp) / str(i)
+                p.write_bytes(b'fixture')
+                self.assertEqual(report_digest(p), hashlib.sha256(b'fixture').hexdigest())
