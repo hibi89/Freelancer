@@ -513,3 +513,10 @@
 - 시작 HEAD 08d5e3dd10d8d533645bff45f71029ab46fa20a0; 감사 기준 c43636894f11319d5194a5e8ee45832ed229d501. SWU-06/08, R09/R13. 본 커밋에서 실패/미실행 카운터를 null로 반환하고 보고서 검증 경계에서도 이전 실패 행의 수치 placeholder를 null로 정규화한다. 정상 MEASURED의 정수 카운터 및 전체 지표 수용 기준은 유지. HTML에는 미관측을 명시한다. 기존 감사 로그/산출물은 수정하지 않는다.
 - 변경 경로 performance_runner.py, performance_report.py, report.py 및 기존 감사/브라우저 회귀 2종. Linux Python 3.13.5 발췌 하네스 3/3 PASS, py_compile PASS. 실제 변경 함수 FNV-1a/문자수 unmeasured 52a1b9b5/202, clean_lab_runs 7c6d0ae8/1696; measured evidence 검증 의존성은 통제 stub 사용(전체 제품 테스트 아님). Git checkout DNS 실패, 실제 저장소 전체 테스트/HTML 렌더/Windows/EXE/CI NOT_RUN.
 - T05 부분 수정: 종료 유예 및 소유 프로세스 회수는 미완료. 정리 await를 단순 취소해 네트워크 소유권을 해제하지 않는다. 다음 Windows Luna 인계: 기존 DELUXE clean Sandbox 실패 보존 및 정확 최신 SHA의 1차 실행; test_audit_regression_20261205.py, test_browser_live.py, test_performance_report.py, test_performance_status.py 관련 회귀. T01/T02/T07/T08와 T06, 실제 UI/재감사 차단 유지. P1/P2 공식률 UNASSESSED; P1 후보 0/10, P2 수용 0/16 유지. RELEASE HOLD. 권한/비용/운영/main/원본/상용 변경 없음.
+
+## 2026-12-05 KST — 검증 브랜치 인계 (pinned source 3f878367)
+- 제품 코드 수정 금지 조건을 지켰고 pinned SHA와 코드 동일성을 확인. 다음 실행은 High가 제품 브랜치에서 테스트의 `SimpleNamespace.content_type` 누락을 수정 후 새 SHA로 회귀하는 것.
+- 정식 Chromium 158.0.8127.107 notice가 없어 candidate inventory에서 `COMPONENT_NOTICE_NOT_LOCATED`. 기존 chromium notice stage는 156.0.8078.4 고정. 정확 버전 공지의 공식 출처·SHA 및 검증 경로를 보완할 때까지 새 후보는 배포 불가; 임의/이전 notice 복사 금지.
+- DELUXE Sandbox 테스트는 Firewall permission dialog 전 단계에서 BLOCKED_ENV. 보안 정책을 바꾸거나 popup을 승인하지 않았으며, 동일 조건 자동 재시도하지 않음. 해결은 해당 보안 설정을 변경하지 않는 사전 승인된 깨끗한 Windows test host에서 수행할 것.
+- Web GPT High 후속: test fixture 계약 수정; Chromium 158 notice provenance/validator 업데이트; Windows Sandbox 첫 실행 재검증 및 상세 startup instrumentation; 고객 설치/GUI/OS egress 증거와 Lighthouse 및 전체 재배포 권리 점검. RELEASE HOLD 유지.
+- 전체 unittest 결과는 275 PASS / 1 ERROR / 7 SKIP로 실패가 남아 있음. 검증 전체와 NOT_RUN 목록: [Windows pinned-SHA 검증](docs/audits/WINDOWS_VALIDATION_3F878_20261205.md). 이 worktree의 감사 증거만 validation branch에 커밋할 것. 제품 브랜치 수정·병합 금지.
