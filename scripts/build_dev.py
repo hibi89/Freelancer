@@ -18,6 +18,7 @@ if __package__:
     from .runtime_lock import read_lock, verify_external_inputs
     from .npm_notice_stage import select_notice_source, stage_npm_notices
     from .chromium_notice_stage import stage_chromium_notice
+    from .node_notice_stage import stage_node_notice
 else:
     from bundle_manifest import check_source, file_digest, verify_manifest, write_manifest
     from license_inventory import write_inventory
@@ -25,6 +26,7 @@ else:
     from runtime_lock import read_lock, verify_external_inputs
     from npm_notice_stage import select_notice_source, stage_npm_notices
     from chromium_notice_stage import stage_chromium_notice
+    from node_notice_stage import stage_node_notice
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = ('DEVELOPMENT', 'STANDARD', 'DELUXE', 'PREMIUM')
@@ -141,6 +143,7 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
         raise ValueError('APPROVED_LOCAL_DEPENDENCIES_REQUIRED')
     supplied = (node_exe, lighthouse_root) if installed_chrome else (chromium_dir, node_exe, lighthouse_root)
     expected_lock = None
+    node_notice_preflight = None
     if runtime_lock_path is not None:
         if not all(supplied):
             raise ValueError('RUNTIME_LOCK_INPUTS_REQUIRED')
@@ -172,6 +175,7 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
                 verify_external_inputs(expected_lock[0], None, node_exe, installed_chrome=True)
             else:
                 verify_external_inputs(expected_lock[0], chromium_dir, node_exe)
+        node_notice_preflight = stage_node_notice(node_exe, validate_only=True)
         package_file = lighthouse_root / 'node_modules' / 'lighthouse' / 'package.json'
         try:
             package = json.loads(package_file.read_text(encoding='utf-8'))
@@ -222,6 +226,9 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
                     file_digest(notice)
                     shutil.copy2(notice, runtime / 'node' / name)
             _copy_lighthouse_modules(lighthouse_root, runtime)
+        node_notice = (stage_node_notice(exe.parent / 'runtime' / 'node' / 'node.exe',
+                                         expected_binary_sha256=node_notice_preflight['binary_sha256'])
+                       if node_notice_preflight is not None else None)
         notice_stage = (stage_npm_notices(exe.parent / 'runtime' / 'lighthouse' / 'node_modules', notice_dir)
                         if notice_dir is not None else None)
         chromium_notice = (stage_chromium_notice(exe.parent / 'runtime' / 'chromium', chromium_notice_dir)
@@ -241,7 +248,8 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
                     'external_browser_verified':False,
                     'bundle_integrity':integrity, 'license_evidence':license_summary,
                     'native_evidence':native_summary,
-                    'npm_notice_stage':notice_stage, 'chromium_notice_stage':chromium_notice}
+                    'npm_notice_stage':notice_stage, 'chromium_notice_stage':chromium_notice,
+                    'node_notice_stage':node_notice}
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         failure = {'status':'BUILD_FAILED','release_approved':False}
         if isinstance(exc, ValueError) and str(exc) == 'RUNTIME_LOCK_MISMATCH':
@@ -288,7 +296,7 @@ def main(argv=None):
             installed_chrome=args.installed_chrome)
         print(json.dumps({'artifact':str(path),'release_approved':False}));return 0
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        reason = str(exc) if isinstance(exc, ValueError) and str(exc) in ('RUNTIME_LOCK_INPUT_MISMATCH', 'RUNTIME_LOCK_MISMATCH', 'RUNTIME_LOCK_MODE_MISMATCH', 'INSTALLED_CHROME_INPUT_CONFLICT', 'INSTALLED_CHROME_RUNTIME_INPUTS_REQUIRED', 'INSTALLED_CHROME_BUNDLE_CONTAINS_BROWSER') else type(exc).__name__
+        reason = str(exc) if isinstance(exc, ValueError) and str(exc) in ('RUNTIME_LOCK_INPUT_MISMATCH', 'RUNTIME_LOCK_MISMATCH', 'RUNTIME_LOCK_MODE_MISMATCH', 'INSTALLED_CHROME_INPUT_CONFLICT', 'INSTALLED_CHROME_RUNTIME_INPUTS_REQUIRED', 'INSTALLED_CHROME_BUNDLE_CONTAINS_BROWSER', 'NODE_NOTICE_BINARY_CHANGED', 'NODE_NOTICE_HASH_MISMATCH', 'NODE_NOTICE_EXISTING_CONFLICT') else type(exc).__name__
         print(json.dumps({'status':'BUILD_FAILED','reason':reason,'release_approved':False}));return 2
 
 if __name__=='__main__':
