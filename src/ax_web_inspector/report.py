@@ -141,6 +141,7 @@ def _lighthouse_html(lr, e):
 
 
 def render_html(result):
+    from .diagnosis_status import diagnosis_status
     r=validate_result(result)
     e=lambda x:html.escape(str(x),quote=True)
     warning=MODES[r['mode']][2]
@@ -149,6 +150,8 @@ def render_html(result):
         ev=r['http_evidence']
         evidence_rows=''.join('<tr><td>'+e(p['page'])+'</td><td>'+e(p['url_sha256'])+'</td><td>'+e(p['status'] if p['status'] is not None else '미측정')+'</td><td>'+e(p['final_page'] if p['final_page'] is not None else '미측정')+'</td><td>'+e(p['observed_at'] or '미측정')+'</td></tr>' for p in ev['pages'])
         provenance='<h2>HTTP 실행 근거</h2><p>실행 ID: '+e(ev['run_id'])+' · '+e(ev['engine'])+'</p><p>시작: '+e(ev['started_at'])+' / 종료: '+e(ev['finished_at'])+'</p><p>페이지 ID는 승인 입력 순서(0부터)입니다. URL 원문 대신 SHA-256 식별값을 기록합니다. 이 값은 익명성 또는 외부 검증을 보장하지 않습니다.</p><table><thead><tr><th>페이지</th><th>URL 식별값</th><th>HTTP 상태</th><th>최종 페이지 ID</th><th>관측 시각</th></tr></thead><tbody>'+evidence_rows+'</tbody></table>'
+    elif r['mode']=='SYNTHETIC_BROWSER_FIXTURE':
+        provenance='<p>메모리 합성 자료 · 실제 사이트 HTTP 근거는 기록하지 않습니다.</p>'
     elif r['mode']!='SYNTHETIC_ONLY':
         provenance='<p>실행 근거 메타데이터 미제공 (이전 형식).</p>'
     if any(f['rule'].startswith('approved_resource_') for f in r['findings']):
@@ -203,7 +206,7 @@ def render_html(result):
     if 'coverage' in r:
         c=r['coverage']
         label = '합성 응답' if r['mode'] == 'SYNTHETIC_BROWSER_FIXTURE' else 'HTTP 응답'
-        coverage='<p>'+e(label)+': '+e(c['received'])+' / '+e(c['requested'])+' · 취소: '+e(c['cancelled'])+'</p><ul>'+''.join('<li>페이지 '+e(f['page'])+': '+e(f['reason'])+'</li>' for f in c['failures'])+'</ul>'
+        coverage='<p><b>'+e(diagnosis_status(r)['label'])+'</b> · 파일 저장과 진단 판정은 별개입니다.</p><p>'+e(label)+': '+e(c['received'])+' / '+e(c['requested'])+' · 취소: '+e(c['cancelled'])+'</p><ul>'+''.join('<li>페이지 '+e(f['page'])+': '+e(f['reason'])+'</li>' for f in c['failures'])+'</ul>'
     return render_layout(r, warning, coverage=coverage, provenance=provenance, priorities=priorities, performance=performance)
 
 

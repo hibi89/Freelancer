@@ -17,6 +17,7 @@ from .orchestrator_profile import allowed_packages, require_package
 from .gui_actions import HELP, report_folder, open_report_folder
 from .gui_runtime import REMEDIES, locate_chromium
 from .gui_controls import run_context, guidance_for
+from .diagnosis_status import diagnosis_status
 
 
 def preflight():
@@ -306,7 +307,7 @@ class InspectorApp:
         self.started=None
         self.active_context='실행 문맥 없음'
         from .gui_actions import status_text
-        self.status.set(status_text(message['status'], bool(self.saved_folder)))
+        self.status.set(status_text(message['status'], bool(self.saved_folder), diagnosis_status(result)))
         self.runtime_hint.set(guidance_for(message['status'], REMEDIES))
         self.start_button.config(state='normal');self.cancel_button.config(state='disabled')
 
@@ -328,7 +329,8 @@ def main(argv=None):
     if args.self_test_full:
         if not args.output:parser.error('--output is required')
         try:
-            result=run_full_demo(args.package,args.output)
+            import sys
+            result=run_full_demo(args.package,args.output,progress=lambda stage: print(stage, file=sys.stderr, flush=True))
         except ScopeError as exc:
             print(json.dumps({'status':str(exc),'sale_approved':False},ensure_ascii=False));return 2
         except Exception:
@@ -343,7 +345,7 @@ def main(argv=None):
         report=result['manifest']
         status=result['status']
         payload={'status':status,'package':args.package,'mode':'SYNTHETIC_BROWSER_FIXTURE',
-                 'browser_failures':scan['coverage']['failures'],'lighthouse_runs':[
+                 'diagnosis':diagnosis_status(scan), 'browser_failures':scan['coverage']['failures'],'lighthouse_runs':[
                      {'status':run['status'],'reason':run['reason'],
                       'version':run['evidence']['version'] if run['evidence'] else None,
                       'chromium_version':run['evidence']['chromium_version'] if run['evidence'] else None,

@@ -88,7 +88,7 @@ class Session:
         return self.snapshot()
 
     def snapshot(self):
-        return {'busy': self.worker is not None, 'status': self.status, 'stage': self.stage if self.worker else '', 'elapsed': int(time.monotonic() - self.started) if self.worker and self.started is not None else 0, 'message': '취소 처리 중' if self.worker and self.cancelled.is_set() else '진단 및 보고서 생성 중' if self.worker else '실행 대기' if self.status == 'IDLE' else status_text(self.status, bool(self.folder)), 'summary': self.summary, 'count': self.count, 'report_ready': self.folder is not None, 'history': self.history, 'history_error': self.history_error, 'loaded_history': self.loaded_history, 'output': str(self.output), 'guidance': guidance_for(self.status, REMEDIES) if self.status not in ('IDLE', 'RUNNING') else ''}
+        return {'busy': self.worker is not None, 'status': self.status, 'stage': self.stage if self.worker else '', 'elapsed': int(time.monotonic() - self.started) if self.worker and self.started is not None else 0, 'message': '취소 처리 중' if self.worker and self.cancelled.is_set() else '진단 및 보고서 생성 중' if self.worker else '실행 대기' if self.status == 'IDLE' else status_text(self.status, bool(self.folder), self.summary.get('diagnosis') if self.summary else None), 'summary': self.summary, 'count': self.count, 'report_ready': self.folder is not None, 'history': self.history, 'history_error': self.history_error, 'loaded_history': self.loaded_history, 'output': str(self.output), 'guidance': guidance_for(self.status, REMEDIES) if self.status not in ('IDLE', 'RUNNING') else ''}
 
     def command(self, action, data=None):
         if action == 'state' and data is None:

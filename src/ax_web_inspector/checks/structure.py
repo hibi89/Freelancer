@@ -9,6 +9,15 @@ XML_LIMIT = 512 * 1024
 ENTRY_LIMIT = 1000
 
 
+def is_sitemap_response(url, response):
+    """Only explicitly approved sitemap-shaped XML is data, never executable HTML."""
+    return (response is not None and 200 <= response.status < 300
+            and not response.location and response.final_url in (None, url)
+            and 'sitemap' in urlsplit(url).path.rsplit('/', 1)[-1].lower()
+            and urlsplit(url).path.lower().endswith('.xml')
+            and response.content_type.split(';', 1)[0].strip().lower() in ('application/xml', 'text/xml'))
+
+
 def sitemap_findings(plan, responses):
     rows = []
     candidates = [i for i, url in enumerate(plan.pages)

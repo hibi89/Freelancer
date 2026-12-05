@@ -235,6 +235,8 @@ async def audit_pages(proxy, network, executable, responses, *, progress=lambda 
             result.append(unmeasured(index, "NOT_RUN", reason))
         elif response is None or not 200 <= response.status < 300:
             result.append(unmeasured(index, "NOT_RUN", "LIGHTHOUSE_PAGE_UNAVAILABLE"))
+        elif response.content_type.split(";", 1)[0].strip().lower() not in ("text/html", "application/xhtml+xml"):
+            result.append(unmeasured(index, "NOT_RUN", "LIGHTHOUSE_NON_HTML_DOCUMENT"))
         else:
             progress(f'Lighthouse 페이지 {index + 1}/{len(network.plan.pages)} 측정 중')
             try:

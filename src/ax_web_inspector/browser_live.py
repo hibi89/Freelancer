@@ -1,5 +1,6 @@
 """Observe explicitly scoped remote pages in a fresh, guarded Chromium."""
 import asyncio
+import time
 from contextlib import suppress
 
 from .browser import DOM_SCRIPT, Observation
@@ -7,18 +8,23 @@ from .checks.ui_extra import UI_EXTRA_SCRIPT
 from .checks.seo_rendered import RENDERED_SEO_SCRIPT, sanitize_rendered_dom
 from .browser_scope import BrowserResponses, DenyProxy, PageRoutes
 from .scope import ScopeError, normalize_url
+from .checks.structure import is_sitemap_response
 
 
 VIEWPORTS = ((1280, 720), (390, 844))
 CONTEXT_OPTIONS = {"accept_downloads": False, "service_workers": "block"}
 
 
-async def within_stage(operation, transport, timeout_code):
+async def within_stage(operation, transport, timeout_code, *, startup_limit=None):
     if transport.cancelled():
         operation.close()
         raise ScopeError("CANCELLED")
     try:
         seconds = transport.budget.remaining()
+        if startup_limit is not None:
+            seconds = min(startup_limit, transport.plan.total_seconds - (time.monotonic() - transport.budget.started))
+            if seconds <= 0:
+                raise ScopeError('TIME_LIMIT')
     except ScopeError:
         operation.close()
         raise
@@ -42,6 +48,20 @@ async def within_stage(operation, transport, timeout_code):
                 await task
         elif not task.cancelled():
             task.exception()
+
+
+STARTUP_LIMIT = 60
+
+async def startup_stage(operation, transport, code, label, progress):
+    started = time.monotonic()
+    progress(f'{label} 시작')
+    try:
+        result = await within_stage(operation, transport, code, startup_limit=STARTUP_LIMIT)
+    except BaseException:
+        progress(f'{label} 실패/취소 · {time.monotonic()-started:.3f}초')
+        raise
+    progress(f'{label} 완료 · {time.monotonic()-started:.3f}초')
+    return result
 
 
 async def _observe(page, routes, index, viewport):
@@ -105,12 +125,16 @@ async def _inspect(pw, proxy, network, executable, observations, responses, fail
     from playwright.async_api import Error
 
     transport = network.transport
-    browser = await within_stage(pw.chromium.launch(**proxy.launch_options(executable)),
-                                 transport, "BROWSER_START_TIMEOUT")
+    browser = await startup_stage(pw.chromium.launch(**proxy.launch_options(executable), timeout=STARTUP_LIMIT*1000),
+                                  transport, "BROWSER_START_TIMEOUT", "Chromium 시작", progress)
     try:
-        probe = await browser.new_context(**CONTEXT_OPTIONS)
+        probe = await startup_stage(browser.new_context(**CONTEXT_OPTIONS), transport,
+                                    "BROWSER_CONTEXT_TIMEOUT", "Chromium 초기 컨텍스트", progress)
         try:
+            start = time.monotonic()
+            progress('Chromium 프록시 확인 시작')
             await within_stage(proxy.verify(probe, timeout=2500), transport, "BROWSER_PROXY_UNVERIFIED")
+            progress(f'Chromium 프록시 확인 완료 · {time.monotonic()-start:.3f}초')
         finally:
             await probe.close()
         for index, target in enumerate(network.plan.pages):
@@ -131,6 +155,12 @@ async def _inspect(pw, proxy, network, executable, observations, responses, fail
                         observations.append(row)
                     except (ScopeError, Error) as exc:
                         reason = str(exc) if isinstance(exc, ScopeError) else "BROWSER_OBSERVATION_FAILED"
+                        if (reason == "BROWSER_DOCUMENT_UNSUPPORTED" and not network.failure
+                                and routes.target == target and is_sitemap_response(target, routes.response)):
+                            # The response was already authorized and fetched by PageRoutes.
+                            # Never render XML or follow its links. Structure parser consumes bytes.
+                            progress(f'페이지 {index + 1} · 사이트맵 데이터만 관측')
+                            break
                         failures.append({"page": index, "reason": reason})
                         return
                     finally:
@@ -154,11 +184,16 @@ async def _run(transport, executable, lighthouse, record, progress=lambda _: Non
         return observations, responses, [{"page": 0, "reason": "PLAYWRIGHT_MISSING"}], audits
     network = BrowserResponses(transport)
     try:
-        async with async_playwright() as pw, DenyProxy().listening() as proxy:
-            await _inspect(pw, proxy, network, executable, observations, responses, failures, record, progress)
-            if lighthouse and not failures and not transport.cancelled():
-                from .checks.performance_runner import audit_pages
-                audits = await audit_pages(proxy, network, executable, responses, progress=progress)
+        manager = async_playwright()
+        pw = await startup_stage(manager.start(), transport, "PLAYWRIGHT_START_TIMEOUT", "Playwright 드라이버", progress)
+        try:
+            async with DenyProxy().listening() as proxy:
+                await _inspect(pw, proxy, network, executable, observations, responses, failures, record, progress)
+                if lighthouse and not failures and not transport.cancelled():
+                    from .checks.performance_runner import audit_pages
+                    audits = await audit_pages(proxy, network, executable, responses, progress=progress)
+        finally:
+            await pw.stop()
     except (ScopeError, Error, OSError) as exc:
         if not failures:
             failures.append({"page": 0, "reason": str(exc) if isinstance(exc, ScopeError) else "BROWSER_START_FAILED"})

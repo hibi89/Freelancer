@@ -9,6 +9,9 @@ from .scope import ScopeError
 
 
 REMEDIES = {
+    'BROWSER_START_TIMEOUT': 'Chromium 시작이 제한 시간 내 완료되지 않았습니다. 완전한 동봉 폴더와 시스템 로그를 확인하십시오. 보안 정책을 우회하지 마십시오.',
+    'PLAYWRIGHT_START_TIMEOUT': 'Playwright 드라이버 시작 시간이 초과됐습니다. 런타임 파일 및 시스템 로그를 확인하십시오.',
+    'BROWSER_CONTEXT_TIMEOUT': 'Chromium 초기 컨텍스트 준비 시간이 초과됐습니다.',
     'PLAYWRIGHT_MISSING': '공식 설치 안내에 따라 Playwright 런타임을 준비하십시오.',
     'CHROMIUM_PATH_INVALID': 'AX_CHROMIUM 설정 또는 설치된 Chromium 파일을 확인하십시오.',
     'CHROMIUM_RUNTIME_MISSING': 'Chromium 런타임을 설치하거나 완전한 배포 폴더를 복원하십시오.',

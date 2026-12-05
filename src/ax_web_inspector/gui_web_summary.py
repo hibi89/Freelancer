@@ -1,5 +1,6 @@
 """Read-only dashboard projection of already validated scan results."""
 from collections import Counter
+from .diagnosis_status import diagnosis_status
 
 METRICS = ('largest-contentful-paint', 'first-contentful-paint', 'total-blocking-time', 'speed-index', 'cumulative-layout-shift')
 DOMAINS = ('R04', 'R05', 'R06', 'R07', 'R08', 'R09', 'R10')
@@ -22,7 +23,7 @@ def dashboard_summary(result):
     audits = Counter(a['status'] for r in runs if r['status'] == 'MEASURED'
                      for a in r['evidence']['accessibility'])
     priorities = (result.get('improvement_plan') or {}).get('priorities', []) if result['package'] == 'PREMIUM' else []
-    return {'package': result['package'], 'mode': result['mode'], 'page_count': result['page_count'],
+    return {'diagnosis': diagnosis_status(result), 'package': result['package'], 'mode': result['mode'], 'page_count': result['page_count'],
             'counts': dict(Counter(r['outcome'] for r in rows)), 'findings': rows[:100], 'total_findings': len(rows),
             'score': readiness.get('score') if eligible else None,
             'score_status': ('MEASURED_CANDIDATE' if eligible else 'INCOMPLETE') if result['package'] == 'PREMIUM' else 'NOT_APPLICABLE',
