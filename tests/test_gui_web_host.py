@@ -21,6 +21,13 @@ class WebHostTests(unittest.TestCase):
                         session.command('start', invalid)
                 with self.assertRaises(ScopeError):
                     session.command('open_report')
+                with self.assertRaisesRegex(ScopeError,'SCOPE_PREVIEW_REQUIRED'):
+                    session.command('start',data)
+                preview=session.command('preview_scope',dict(data,approved=False,terms=False))['scope_preview']
+                self.assertEqual(preview['pages'],['https://example.com/'])
+                self.assertEqual(preview['min_interval_seconds'],1)
+                with self.assertRaisesRegex(ScopeError,'SCOPE_PREVIEW_REQUIRED'):
+                    session.command('start',dict(data,pages='https://example.com/next'))
                 self.assertTrue(session.command('start', data)['busy'])
                 with self.assertRaises(ScopeError):
                     session.command('start', data)

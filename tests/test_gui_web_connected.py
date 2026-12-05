@@ -20,8 +20,11 @@ class ConnectedWebTests(unittest.TestCase):
                      severity='HIGH', count=1, viewport='') for i in range(250)]
 
         def worker(events, cancelled, package, output, plan, mode, progress):
+            from ax_web_inspector.report_trace import check_trace
+            result=dict(package=package, mode=mode, page_count=1, findings=rows)
+            result['check_trace']=check_trace(result)
             events.put({'status': 'PARTIAL_SYNTHETIC_REPORT_SAVED', 'folder': None,
-                        'result': dict(package=package, mode=mode, page_count=1, findings=rows)})
+                        'result': result})
 
         with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b, sync_playwright() as pw:
             session = host.Session(a)
@@ -40,6 +43,17 @@ class ConnectedWebTests(unittest.TestCase):
                     page.locator('.nav [data-view=scan]').click()
                     expect(page.locator('#scan-package')).to_have_value('STANDARD')
                     expect(page.locator('#scan-form button[type=submit]')).to_be_enabled()
+                    expect(page.locator('#live-fields')).to_be_hidden()
+                    page.locator('#mode').select_option('SCOPED_HTTP_PARTIAL')
+                    expect(page.locator('#live-fields')).to_be_visible()
+                    page.locator('#url').fill('https://example.com')
+                    page.locator('#preview-scope').click()
+                    expect(page.locator('#scope-preview')).to_contain_text('https://example.com/')
+                    expect(page.locator('#approved')).to_be_enabled()
+                    page.locator('#pages').fill('https://example.com/next')
+                    expect(page.locator('#approved')).to_be_disabled()
+                    expect(page.locator('#scan-form button[type=submit]')).to_be_disabled()
+                    page.locator('#mode').select_option('SYNTHETIC_ONLY')
                     page.locator('#scan-form button[type=submit]').click()
                     expect(page.locator('#run-findings tr')).to_have_count(100)
                     expect(page.locator('#filter-next')).to_be_enabled()
@@ -47,6 +61,13 @@ class ConnectedWebTests(unittest.TestCase):
                     expect(page.locator('#findings-limit')).to_contain_text('조건 일치 200행')
                     page.locator('#filter-next').click()
                     expect(page.locator('#findings-limit')).to_contain_text('101–200행')
+                    first=page.locator('#run-findings [data-finding-detail]').first
+                    check_id=first.get_attribute('data-finding-detail')
+                    first.click()
+                    expect(page.locator('#detail-body')).to_contain_text(check_id)
+                    expect(page.locator('#detail-body')).to_contain_text('미기록')
+                    page.locator('#detail-close').click()
+                    expect(first).to_be_focused()
                     expect(page.locator('#filter-next')).to_be_disabled()
                     page.locator('#filter-prev').click()
                     expect(page.locator('#findings-limit')).to_contain_text('1–100행')

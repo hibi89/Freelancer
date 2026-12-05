@@ -9,6 +9,8 @@ import time
 
 from .gui import _run_worker, preflight
 from .gui_web_summary import dashboard_summary
+from .gui_web_evidence import evidence_rows, finding_detail
+from urllib.parse import urlsplit
 from .gui_web_asset import read_web_html
 from .gui_web_finish import filter_findings, choose_output, _local_directory
 from .gui_controls import guidance_for
@@ -23,7 +25,7 @@ MODES = ('SYNTHETIC_ONLY', 'SCOPED_HTTP_PARTIAL', 'SCOPED_BROWSER_PARTIAL', 'SYN
 FIELDS = {'package', 'mode', 'url', 'pages', 'resources', 'approved', 'terms'}
 
 
-def parse_start(data):
+def parse_start(data, *, preview=False):
     if not isinstance(data, dict) or set(data) != FIELDS:
         raise ScopeError('INVALID_REQUEST')
     if any(type(data[k]) is not str or len(data[k]) > 16384 for k in ('package', 'mode', 'url', 'pages', 'resources')):
@@ -34,7 +36,7 @@ def parse_start(data):
     mode = data['mode']
     if mode not in MODES:
         raise ScopeError('MODE_DENIED')
-    plan = None if mode in ('SYNTHETIC_ONLY', 'SYNTHETIC_BROWSER_FIXTURE') else ScanPlan(data['url'], data['approved'], data['terms'], tuple(data['pages'].split()), resources=tuple(data['resources'].split()))
+    plan = None if mode in ('SYNTHETIC_ONLY', 'SYNTHETIC_BROWSER_FIXTURE') else ScanPlan(data['url'], True if preview else data['approved'], True if preview else data['terms'], tuple(data['pages'].split()), resources=tuple(data['resources'].split()))
     return package, mode, plan
 
 
@@ -51,6 +53,8 @@ class Session:
         self.status = 'IDLE'
         self.summary = None
         self.findings = []
+        self.result = None
+        self.previewed = None
         self.count = 0
         self.history = None
         self.history_error = False
@@ -83,7 +87,8 @@ class Session:
             if result is not None:
                 self.count += 1
                 self.summary = dashboard_summary(result)
-                self.findings = result['findings']
+                self.result = result
+                self.findings = evidence_rows(result)
             self.refresh_history()
         return self.snapshot()
 
@@ -95,6 +100,25 @@ class Session:
             if self.history is None and self.worker is None:
                 self.refresh_history()
             return {'packages': list(allowed_packages()), **self.poll()}
+        if action == 'preview_scope':
+            if self.worker is not None:
+                raise ScopeError('RUN_BUSY')
+            self.previewed = None
+            package, mode, plan = parse_start(data, preview=True)
+            if plan is None:
+                raise ScopeError('MODE_DENIED')
+            self.previewed = (package, mode, plan)
+            origin = urlsplit(plan.start)
+            return {'scope_preview': {'package':package, 'mode':mode,
+                'origin':origin.scheme+'://'+origin.netloc,
+                'pages':list(plan.pages), 'resources':list(plan.resources),
+                'max_requests':plan.max_requests, 'max_bytes':plan.max_bytes,
+                'total_seconds':plan.total_seconds, 'request_seconds':plan.request_seconds,
+                'min_interval_seconds':1}}
+        if action == 'finding_detail':
+            if self.worker is not None or self.result is None:
+                raise ScopeError('RUN_BUSY' if self.worker is not None else 'NO_RESULT')
+            return {'detail': finding_detail(self.result,data)}
         if action == 'filter_findings':
             if self.worker is not None or self.summary is None:
                 raise ScopeError('RUN_BUSY' if self.worker is not None else 'NO_RESULT')
@@ -108,6 +132,8 @@ class Session:
                 self.folder = None
                 self.summary = None
                 self.findings = []
+                self.result = None
+                self.previewed = None
                 self.loaded_history = False
                 self.status = 'IDLE'
                 self.refresh_history()
@@ -121,7 +147,8 @@ class Session:
             if action == 'load_history':
                 folder, result = verified_report(self.output, data)
                 self.summary = dashboard_summary(result)
-                self.findings = result['findings']
+                self.result = result
+                self.findings = evidence_rows(result)
                 self.folder = folder
                 self.status = REPORT_MODES[result['mode']][0]
                 self.loaded_history = True
@@ -148,11 +175,15 @@ class Session:
         if self.worker is not None:
             raise ScopeError('RUN_BUSY')
         package, mode, plan = parse_start(data)
+        if plan is not None and self.previewed != (package, mode, plan):
+            raise ScopeError('SCOPE_PREVIEW_REQUIRED')
+        self.previewed = None
         self.output = _local_directory(self.output)
         self.cancelled.clear()
         self.folder = None
         self.summary = None
         self.findings = []
+        self.result = None
         self.status = 'RUNNING'
         self.loaded_history = False
         self.stage = '준비'

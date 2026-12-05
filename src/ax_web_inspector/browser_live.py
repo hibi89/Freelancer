@@ -53,10 +53,14 @@ async def within_stage(operation, transport, timeout_code, *, startup_limit=None
 STARTUP_LIMIT = 60
 
 async def startup_stage(operation, transport, code, label, progress):
+    from playwright.async_api import TimeoutError as PlaywrightTimeoutError
     started = time.monotonic()
     progress(f'{label} 시작')
     try:
         result = await within_stage(operation, transport, code, startup_limit=STARTUP_LIMIT)
+    except PlaywrightTimeoutError:
+        progress(f'{label} 실패 · {time.monotonic()-started:.3f}초')
+        raise ScopeError(code) from None
     except BaseException:
         progress(f'{label} 실패/취소 · {time.monotonic()-started:.3f}초')
         raise
@@ -184,16 +188,14 @@ async def _run(transport, executable, lighthouse, record, progress=lambda _: Non
         return observations, responses, [{"page": 0, "reason": "PLAYWRIGHT_MISSING"}], audits
     network = BrowserResponses(transport)
     try:
-        manager = async_playwright()
-        pw = await startup_stage(manager.start(), transport, "PLAYWRIGHT_START_TIMEOUT", "Playwright 드라이버", progress)
-        try:
-            async with DenyProxy().listening() as proxy:
-                await _inspect(pw, proxy, network, executable, observations, responses, failures, record, progress)
-                if lighthouse and not failures and not transport.cancelled():
-                    from .checks.performance_runner import audit_pages
-                    audits = await audit_pages(proxy, network, executable, responses, progress=progress)
-        finally:
-            await pw.stop()
+        start = time.monotonic()
+        progress('Playwright 드라이버 시작')
+        async with async_playwright() as pw, DenyProxy().listening() as proxy:
+            progress(f'Playwright 드라이버 및 로컬 프록시 준비 · {time.monotonic()-start:.3f}초')
+            await _inspect(pw, proxy, network, executable, observations, responses, failures, record, progress)
+            if lighthouse and not failures and not transport.cancelled():
+                from .checks.performance_runner import audit_pages
+                audits = await audit_pages(proxy, network, executable, responses, progress=progress)
     except (ScopeError, Error, OSError) as exc:
         if not failures:
             failures.append({"page": 0, "reason": str(exc) if isinstance(exc, ScopeError) else "BROWSER_START_FAILED"})

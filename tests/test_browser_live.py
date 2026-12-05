@@ -164,6 +164,28 @@ class ScopedBrowserTests(unittest.TestCase):
         self.assertEqual(result['coverage']['failures'], [], result)
         self.assertEqual(paths(requests), [('GET', '/robots.txt'), ('GET', '/'), ('GET', '/style.css')])
 
+    def test_approved_xml_sitemap_does_not_stop_following_html_or_lab(self):
+        from ax_web_inspector.checks.performance_runner import unmeasured
+        from unittest.mock import AsyncMock
+        xml = (f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+               f'<url><loc>{ORIGIN}/next</loc></url></urlset>').encode()
+        plan = ScanPlan(ORIGIN+'/', True, True, (ORIGIN+'/sitemap.xml', ORIGIN+'/next'))
+        routes = {'/':page(b'<title>One</title><h1>One</h1>'),
+                  '/sitemap.xml':(200,'application/xml',xml,{}),
+                  '/next':page(b'<title>Next</title><h1>Next</h1>')}
+        async def lab(proxy, network, executable, runtime, index, response):
+            return unmeasured(index,'NOT_RUN','TEST_FIXTURE')
+        with fixture(routes) as (requests, _), patch('ax_web_inspector.checks.performance_runner._runtime', return_value=object()), patch('ax_web_inspector.checks.performance_runner._audit_page', new_callable=AsyncMock) as audit:
+            audit.side_effect = lab
+            result = validate_result(inspect_browser('DELUXE',plan,executable_path=CHROMIUM))
+        self.assertEqual(result['coverage']['received'],3)
+        self.assertEqual(result['coverage']['failures'],[])
+        self.assertIn(('GET','/next'),paths(requests))
+        self.assertEqual([call.args[4] for call in audit.await_args_list],[0,2])
+        self.assertEqual(result['lighthouse_runs'][1]['reason'],'LIGHTHOUSE_NON_HTML_DOCUMENT')
+        self.assertTrue(any(row['page']==2 and row['rule']=='sitemap_lists_approved_page' and row['outcome']=='PASS' for row in result['findings']))
+        self.assertTrue(any(row['page']==2 and row['viewport']=='390x844' for row in result['findings']))
+
     def test_proxy_verification_failure_precedes_transport(self):
         plan = ScanPlan(ORIGIN + '/', True, True)
         with (patch('ax_web_inspector.browser_scope.DenyProxy.verify', side_effect=ScopeError('BROWSER_PROXY_UNVERIFIED')),

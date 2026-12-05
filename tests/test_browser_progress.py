@@ -2,6 +2,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 from ax_web_inspector.browser_live import _inspect
+from ax_web_inspector.scope import Budget, ScanPlan
 
 
 class BrowserProgressTests(unittest.IsolatedAsyncioTestCase):
@@ -10,7 +11,8 @@ class BrowserProgressTests(unittest.IsolatedAsyncioTestCase):
         cancelled = False
         def is_cancelled():
             return cancelled
-        transport = SimpleNamespace(cancelled=is_cancelled, budget=SimpleNamespace(remaining=lambda: 5))
+        plan = ScanPlan('https://fixture.test/', True, True, request_seconds=5)
+        transport = SimpleNamespace(cancelled=is_cancelled, plan=plan, budget=Budget(plan))
         network = SimpleNamespace(transport=transport, plan=SimpleNamespace(pages=('https://fixture.test/', 'https://fixture.test/next')))
         context = SimpleNamespace(new_page=AsyncMock(), close=AsyncMock())
         browser = SimpleNamespace(new_context=AsyncMock(return_value=context), close=AsyncMock())
@@ -31,7 +33,9 @@ class BrowserProgressTests(unittest.IsolatedAsyncioTestCase):
         with patch('ax_web_inspector.browser_live.PageRoutes', return_value=routes), patch('ax_web_inspector.browser_live._observe', side_effect=observe):
             await _inspect(pw, proxy, network, None, observations, responses, failures, Mock(), progress)
         self.assertEqual(len(observations), 1)
-        self.assertEqual(events, ['Chromium 페이지 1/2 · 1280x720 검사 중'])
+        self.assertEqual([s for s in events if s.startswith('Chromium 페이지')], ['Chromium 페이지 1/2 · 1280x720 검사 중'])
+        self.assertIn('Chromium 시작 시작', events)
+        self.assertTrue(any(s.startswith('Chromium 시작 완료') for s in events))
         self.assertEqual(failures, [{'page':0,'reason':'CANCELLED'}])
         self.assertEqual(browser.new_context.await_count, 2)
         browser.close.assert_awaited_once()

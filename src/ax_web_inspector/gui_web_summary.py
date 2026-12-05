@@ -1,6 +1,7 @@
 """Read-only dashboard projection of already validated scan results."""
 from collections import Counter
 from .diagnosis_status import diagnosis_status
+from .gui_web_evidence import evidence_rows
 
 METRICS = ('largest-contentful-paint', 'first-contentful-paint', 'total-blocking-time', 'speed-index', 'cumulative-layout-shift')
 DOMAINS = ('R04', 'R05', 'R06', 'R07', 'R08', 'R09', 'R10')
@@ -24,7 +25,7 @@ def dashboard_summary(result):
                      for a in r['evidence']['accessibility'])
     priorities = (result.get('improvement_plan') or {}).get('priorities', []) if result['package'] == 'PREMIUM' else []
     return {'diagnosis': diagnosis_status(result), 'package': result['package'], 'mode': result['mode'], 'page_count': result['page_count'],
-            'counts': dict(Counter(r['outcome'] for r in rows)), 'findings': rows[:100], 'total_findings': len(rows),
+            'counts': dict(Counter(r['outcome'] for r in rows)), 'findings': evidence_rows(result)[:100], 'total_findings': len(rows),
             'score': readiness.get('score') if eligible else None,
             'score_status': ('MEASURED_CANDIDATE' if eligible else 'INCOMPLETE') if result['package'] == 'PREMIUM' else 'NOT_APPLICABLE',
             'score_reasons': readiness.get('reasons', []) if result['package'] == 'PREMIUM' else [],
