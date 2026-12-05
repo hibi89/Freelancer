@@ -14,7 +14,7 @@ from urllib.parse import urlsplit
 from .gui_web_asset import read_web_html
 from .gui_web_finish import filter_findings, choose_output, _local_directory
 from .gui_controls import guidance_for
-from .gui_runtime import REMEDIES
+from .gui_runtime import REMEDIES, runtime_information
 from .gui_web_history import list_reports, verified_report
 from .report import MODES as REPORT_MODES
 from .gui_actions import report_folder, open_report_folder, status_text
@@ -59,6 +59,7 @@ class Session:
         self.history = None
         self.history_error = False
         self.loaded_history = False
+        self.runtime = runtime_information()
 
     def refresh_history(self):
         try:
@@ -93,7 +94,7 @@ class Session:
         return self.snapshot()
 
     def snapshot(self):
-        return {'busy': self.worker is not None, 'status': self.status, 'stage': self.stage if self.worker else '', 'elapsed': int(time.monotonic() - self.started) if self.worker and self.started is not None else 0, 'message': '취소 처리 중' if self.worker and self.cancelled.is_set() else '진단 및 보고서 생성 중' if self.worker else '실행 대기' if self.status == 'IDLE' else status_text(self.status, bool(self.folder), self.summary.get('diagnosis') if self.summary else None), 'summary': self.summary, 'count': self.count, 'report_ready': self.folder is not None, 'history': self.history, 'history_error': self.history_error, 'loaded_history': self.loaded_history, 'output': str(self.output), 'guidance': guidance_for(self.status, REMEDIES) if self.status not in ('IDLE', 'RUNNING') else ''}
+        return {'busy': self.worker is not None, 'status': self.status, 'stage': self.stage if self.worker else '', 'elapsed': int(time.monotonic() - self.started) if self.worker and self.started is not None else 0, 'message': '취소 처리 중' if self.worker and self.cancelled.is_set() else '진단 및 보고서 생성 중' if self.worker else '실행 대기' if self.status == 'IDLE' else status_text(self.status, bool(self.folder), self.summary.get('diagnosis') if self.summary else None), 'summary': self.summary, 'count': self.count, 'report_ready': self.folder is not None, 'runtime': dict(self.runtime), 'history': self.history, 'history_error': self.history_error, 'loaded_history': self.loaded_history, 'output': str(self.output), 'guidance': guidance_for(self.status, REMEDIES) if self.status not in ('IDLE', 'RUNNING') else ''}
 
     def command(self, action, data=None):
         if action == 'state' and data is None:
@@ -266,6 +267,7 @@ def main(argv=None):
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=executable, headless=False)
             try:
+                session.runtime = runtime_information(browser.version)
                 context = browser.new_context(offline=True, service_workers='block', accept_downloads=False)
                 context.route('**/*', lambda route: route.abort())
                 page = context.new_page()

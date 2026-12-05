@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch, MagicMock
 
-from ax_web_inspector.gui_runtime import locate_chromium
+from ax_web_inspector.gui_runtime import locate_chromium, runtime_information
 from ax_web_inspector.gui import _run_worker
 from ax_web_inspector.scope import ScopeError
 
@@ -40,3 +40,16 @@ class RuntimeTests(unittest.TestCase):
             _run_worker(events, threading.Event(), 'STANDARD', '.', object(), 'SCOPED_HTTP_PARTIAL')
         scan.assert_not_called()
         self.assertEqual(events.get_nowait()['status'], 'CHROMIUM_RUNTIME_MISSING')
+
+    def test_runtime_information_does_not_claim_diagnostic_readiness(self):
+        import importlib.metadata
+        with patch('ax_web_inspector.gui_runtime.importlib.metadata.version', return_value='1.64.0'):
+            actual = runtime_information('158.0.8127.107')
+        self.assertEqual(actual['ui_browser'], '158.0.8127.107')
+        self.assertEqual(actual['playwright'], '1.64.0')
+        self.assertEqual(actual['diagnostic_runtime'], 'NOT_VERIFIED')
+        self.assertFalse(actual['release_approved'])
+        with patch('ax_web_inspector.gui_runtime.importlib.metadata.version', side_effect=importlib.metadata.PackageNotFoundError('playwright')):
+            missing = runtime_information('<script>invalid</script>')
+        self.assertIsNone(missing['ui_browser'])
+        self.assertIsNone(missing['playwright'])

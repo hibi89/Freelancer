@@ -1,5 +1,9 @@
 """Local Chromium resolution before any approved-site transport begins."""
 import importlib.util
+import importlib.metadata
+import platform
+import re
+import ssl
 import os
 from pathlib import Path
 import shutil
@@ -62,3 +66,19 @@ def locate_chromium():
     if not candidate.is_file():
         raise ScopeError('CHROMIUM_RUNTIME_MISSING')
     return str(candidate.resolve())
+
+
+def runtime_information(browser_version=None):
+    """Read the current Python runtime and already-open UI browser, not audit readiness."""
+    def label(value):
+        if isinstance(value, str) and re.fullmatch(r'[A-Za-z0-9 ._+\-]{1,100}', value):
+            return value
+        return None
+
+    try:
+        playwright_version = importlib.metadata.version('playwright')
+    except (importlib.metadata.PackageNotFoundError, OSError, ValueError):
+        playwright_version = None
+    return {'python': label(platform.python_version()), 'openssl': label(ssl.OPENSSL_VERSION),
+            'playwright': label(playwright_version), 'ui_browser': label(browser_version),
+            'diagnostic_runtime': 'NOT_VERIFIED', 'release_approved': False}

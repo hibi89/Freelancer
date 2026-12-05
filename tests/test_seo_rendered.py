@@ -1,3 +1,4 @@
+import os
 import shutil
 import unittest
 from types import SimpleNamespace
@@ -44,11 +45,11 @@ class RenderedSeoTests(unittest.TestCase):
         raw['links'].pop()
         self.assertIsNone(sanitize_rendered_dom(self.plan, raw))
 
-    @unittest.skipUnless(shutil.which('chromium'), 'Chromium unavailable')
+    @unittest.skipUnless(os.environ.get('AX_CHROMIUM') or shutil.which('chromium'), 'Chromium unavailable')
     def test_actual_dynamic_dom(self):
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:
-            browser = pw.chromium.launch(executable_path=shutil.which('chromium'), headless=True)
+            browser = pw.chromium.launch(executable_path=os.environ.get('AX_CHROMIUM') or shutil.which('chromium'), headless=True)
             try:
                 context = browser.new_context(offline=True, service_workers='block')
                 context.route('**/*', lambda route: route.abort())
