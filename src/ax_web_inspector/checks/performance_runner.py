@@ -241,7 +241,8 @@ async def _audit_page(proxy, network, executable, runtime, index, response, *, p
     profile = None
     transport = network.transport
     try:
-        async with managed_playwright(prefix='LIGHTHOUSE', progress=progress, disposable=True) as pw:
+        async with managed_playwright(prefix='LIGHTHOUSE', progress=progress,
+                                      disposable_label='Lighthouse 브라우저') as pw:
             options = proxy.launch_options(executable or pw.chromium.executable_path)
             options["args"].extend(("--enable-automation", "--remote-debugging-address=127.0.0.1", "--remote-debugging-port=0"))
             browser = await within_stage(pw.launch(**options), transport, "LIGHTHOUSE_START_TIMEOUT")

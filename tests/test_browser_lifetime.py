@@ -63,7 +63,8 @@ class WindowsBrowserLifetimeTests(unittest.IsolatedAsyncioTestCase):
 
         async def run():
             nonlocal scratch
-            async with managed_playwright(prefix='LIGHTHOUSE', disposable=True, progress=progress.append) as session:
+            async with managed_playwright(prefix='LIGHTHOUSE', disposable_label='Lighthouse 브라우저',
+                                          progress=progress.append) as session:
                 scratch = session.scratch
                 await session.launch(executable_path=os.environ['AX_CHROMIUM'], chromium_sandbox=True)
                 ready.set()

@@ -139,20 +139,19 @@ def _driver_transport(job, scratch, loop):
     return OwnedTransport(loop)
 
 
-async def _stop_windows_driver(connection, driver, job, prefix, progress, disposable):
+async def _stop_windows_driver(connection, driver, job, prefix, progress, disposable_label):
     started = time.monotonic()
     try:
-        if disposable:
-            # Once the audit client and context have retired, the job owns the
-            # entire disposable browser. Its exit cannot depend on a CDP
-            # Browser.close response after the Lighthouse trace.
-            progress('Lighthouse 브라우저 정리 시작 · Windows 작업 개체')
+        if disposable_label is not None:
+            # The job owns this browser after its audit context or local UI
+            # has retired. A DevTools close reply does not prove process exit.
+            progress(f'{disposable_label} 정리 시작 · Windows 작업 개체')
             if getattr(connection._transport, '_output', None) is not None:
                 connection._transport.request_stop()
             await job.reap(CLOSE_SECONDS)
             await asyncio.wait_for(asyncio.shield(driver), CLOSE_SECONDS)
             connection.cleanup()
-            progress(f'Lighthouse 브라우저 정리 완료 · {time.monotonic()-started:.3f}초 · 소유 프로세스 0개')
+            progress(f'{disposable_label} 정리 완료 · {time.monotonic()-started:.3f}초 · 소유 프로세스 0개')
             return
         if not driver.done():
             # If bootstrap failed before publishing stdin, there is no
@@ -204,7 +203,7 @@ async def _remove_scratch(scratch, prefix, progress):
 
 
 @asynccontextmanager
-async def managed_playwright(*, prefix='BROWSER', progress=lambda _: None, disposable=False):
+async def managed_playwright(*, prefix='BROWSER', progress=lambda _: None, disposable_label=None):
     if os.name != 'nt':
         from playwright.async_api import async_playwright
         async with async_playwright() as playwright:
@@ -247,7 +246,7 @@ async def managed_playwright(*, prefix='BROWSER', progress=lambda _: None, dispo
             finally:
                 session.release()
         finally:
-            await finish_cleanup(_stop_windows_driver(connection, driver, job, prefix, progress, disposable))
+            await finish_cleanup(_stop_windows_driver(connection, driver, job, prefix, progress, disposable_label))
     finally:
         if job is not None:
             # Last-handle close also kills job members if Python exits early.

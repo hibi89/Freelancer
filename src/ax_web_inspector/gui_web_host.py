@@ -224,36 +224,42 @@ def attach(page, session):
 
 
 async def show_window(executable, html, session):
-    async with managed_playwright() as pw:
-        browser = await pw.launch(executable_path=executable, headless=False, chromium_sandbox=True)
-        try:
-            session.runtime = runtime_information(browser.version)
-            context = await browser.new_context(offline=True, service_workers='block', accept_downloads=False)
-            await context.route('**/*', lambda route: route.abort())
-            page = await context.new_page()
-            closed = asyncio.Event()
-            page.on('close', lambda _: closed.set())
-            browser.on('disconnected', lambda _: closed.set())
-            if pw.driver is not None:
-                pw.driver.add_done_callback(lambda _: closed.set())
-
-            async def close_popup(other):
-                if other != page:
-                    await other.close()
-
-            context.on('page', close_popup)
-            await attach(page, session)
-            await page.set_content(html, wait_until='load')
-            if not page.is_closed() and browser.is_connected():
-                await closed.wait()
-        finally:
-            session.cancelled.set()
+    try:
+        async with managed_playwright(disposable_label='로컬 UI Chromium') as pw:
+            browser = await pw.launch(executable_path=executable, headless=False, chromium_sandbox=True)
+            context = None
             try:
-                await pw.close_browser(browser, '로컬 UI Chromium')
+                session.runtime = runtime_information(browser.version)
+                context = await browser.new_context(offline=True, service_workers='block', accept_downloads=False)
+                await context.route('**/*', lambda route: route.abort())
+                page = await context.new_page()
+                closed = asyncio.Event()
+                page.on('close', lambda _: closed.set())
+                browser.on('disconnected', lambda _: closed.set())
+                if pw.driver is not None:
+                    pw.driver.add_done_callback(lambda _: closed.set())
+
+                async def close_popup(other):
+                    if other != page:
+                        await other.close()
+
+                context.on('page', close_popup)
+                await attach(page, session)
+                await page.set_content(html, wait_until='load')
+                if not page.is_closed() and browser.is_connected():
+                    await closed.wait()
             finally:
-                # Let the worker retire its own browser and transport while
-                # the UI loop remains free to finish processing disconnects.
-                await finish_cleanup(asyncio.to_thread(session.close))
+                session.cancelled.set()
+                try:
+                    if context is not None and browser.is_connected():
+                        await pw.cleanup(context.close(), '로컬 UI 컨텍스트')
+                finally:
+                    if pw.job is None:
+                        await pw.close_browser(browser, '로컬 UI Chromium')
+    finally:
+        # The worker owns its scan processes and finishes their cleanup before
+        # the app exits. Window teardown does not wait for the worker first.
+        await finish_cleanup(asyncio.to_thread(session.close))
 
 
 def startup_failure(code, *, notify=False):
