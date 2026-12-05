@@ -14,11 +14,13 @@ import zipfile
 if __package__:
     from .bundle_manifest import check_source, file_digest, verify_manifest, write_manifest
     from .license_inventory import write_inventory
+    from .native_inventory import write_native_inventory
     from .npm_notice_stage import stage_npm_notices
     from .chromium_notice_stage import stage_chromium_notice
 else:
     from bundle_manifest import check_source, file_digest, verify_manifest, write_manifest
     from license_inventory import write_inventory
+    from native_inventory import write_native_inventory
     from npm_notice_stage import stage_npm_notices
     from chromium_notice_stage import stage_chromium_notice
 
@@ -188,6 +190,7 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
         chromium_notice = (stage_chromium_notice(exe.parent / 'runtime' / 'chromium', chromium_notice_dir)
                            if chromium_notice_dir is not None else None)
         license_summary = write_inventory(exe.parent)
+        native_summary = write_native_inventory(exe.parent)
         integrity = write_manifest(exe.parent)
         # This is a build candidate, not clean-machine or licensing proof.
         manifest = {'kind':'DEVELOPMENT_WINDOWS_BUILD', 'runtime':inventory,
@@ -196,6 +199,7 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
                     'release_approved':False,'clean_install_verified':False,
                     'runtime_inputs_copied':bool(all(supplied)), 'web_ui_asset':html_info,
                     'bundle_integrity':integrity, 'license_evidence':license_summary,
+                    'native_evidence':native_summary,
                     'npm_notice_stage':notice_stage, 'chromium_notice_stage':chromium_notice}
     except (OSError, ValueError, subprocess.SubprocessError):
         (dest/'manifest.json').write_text(json.dumps({'status':'BUILD_FAILED','release_approved':False}),encoding='utf-8')
