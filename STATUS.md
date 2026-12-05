@@ -584,3 +584,9 @@
 - 시작 HEAD 4f29852409e6f18c4666438586a4dc1061878a00; 중앙 e5faa30a8392879890a5cbf3c4c1e877be2ad490. SWU-08/09 · R13/R14. gui_web_history.verified_report의 최초 검증 manifest를 실제 파일 해시 검사(report_folder)에 전달해 두 읽기 사이에 달라진 manifest를 거부. 공통 report_folder는 해시 계산 후 manifest 원문을 재확인하고 변경 시 열기 거부. 기존 Tk/웹 호출 호환 및 정상 열기 유지. 원본/과거 검증 기록 수정 없음.
 - Linux Python 로컬 발췌 harness /tmp/axwi_manifest/check.py 5/5 PASS, py_compile PASS. 실제 파일/해시/읽기 경계 사용, 후보 목록·프로필·결과 스키마 의존성은 통제 대체. 정확 함수 FNV-1a/문자수 report_folder ad4f02d1/1378, verified_report 35fe5c45/1074. 정상/파일 변조/manifest 교체 전후/result 교체 회귀. 저장소 실제 테스트 두 건 추가 및 기존 mock 호출 호환. 직접 git DNS 실패; 전체 repo/Windows/GUI/EXE/CI NOT_RUN. 이 수정은 동시 악의적 변경 전부 또는 작성자 진위·OS 폴더 열기 이후 안전 보장이 아님.
 - T06 부분 개선, T01/T02/T05/T06/T07/T08 및 독립 재감사·RELEASE HOLD 유지. P1 0/10 후보, P2 0/16 정식 수용, 공식률 UNASSESSED. Luna 검증 기준 3f8783678f50548fa6da0877a4917ea2a41fb739 및 검증 브랜치 50592aae677045373e3313f1edda43282dae7910 미변경. 다음 최신 코드 전체 Windows 회귀 및 실환경 경계/권리 검증. 비용/권한/main/운영/상용 불변.
+
+## 2026-12-05 KST — Windows 실환경 검증 (제품 기준 d3897e84e5866c3755f109f819c773a8486bd569)
+- 기록: `docs/audits/WINDOWS_VALIDATION_D389_20261205.md`; 상세 회귀/빌드 증거와 웹 GPT용 재현 파일은 `docs/audits/evidence/windows-d389-20261205/`.
+- Windows 11 Pro 26300 전체 회귀 318개: 296 PASS, 11 FAIL, 2 ERROR, 9 SKIP. STANDARD/DELUXE/PREMIUM host-only EXE 및 무결성 확인은 PASS; DELUXE/PREMIUM Lighthouse 통합은 `LIGHTHOUSE_CLEANUP_DELAYED`로 0/5.
+- 실패: Windows 보고서 identity 비교로 `REPORT_FILE_CHANGED`/`REPORT_NOT_VERIFIED`; 실제 runtime build에서 `scripts/build_dev.py`의 copytree 대상 부모 누락. 실제 GUI 미검증, Sandbox 권한 제한, 런타임 권리/notice 증거 미완료.
+- 제품 소스 미변경. `RELEASE HOLD` 유지. 제품 브랜치나 main에 병합하지 않음.

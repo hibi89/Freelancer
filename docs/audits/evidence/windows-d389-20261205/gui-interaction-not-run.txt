@@ -1,0 +1,4 @@
+Actual window: AX Web Inspector - Chrome for Testing; observed window id 2885922.
+Two get_window attempts, including a fresh window inventory between them, returned:
+"window id 2885922 no longer belongs to Chrome; current owner is Chrome"
+Result: actual GUI clicks/menu navigation/save/load were stopped and marked NOT_RUN. No script-driven UI fallback was used.

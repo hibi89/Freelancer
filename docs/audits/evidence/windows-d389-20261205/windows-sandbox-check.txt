@@ -1,0 +1,4 @@
+WindowsSandbox.exe: present (Windows version 10.0.26100.9949)
+DISM query: dism.exe /online /Get-FeatureInfo /FeatureName:Containers-DisposableClientVM
+Observed: Error 740 — Elevated permissions are required.
+Result: SKIP. No privilege elevation, Windows feature change, policy bypass, or Sandbox launch attempted.

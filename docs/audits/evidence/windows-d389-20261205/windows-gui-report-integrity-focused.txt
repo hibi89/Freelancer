@@ -1,0 +1,9 @@
+test_actual_hashes_and_changed_file (test_gui_report_integrity.ReportIntegrityTests.test_actual_hashes_and_changed_file) ... ok
+test_manifest_changed_during_hash_check (test_gui_report_integrity.ReportIntegrityTests.test_manifest_changed_during_hash_check) ... ok
+test_missing_and_malformed_manifest (test_gui_report_integrity.ReportIntegrityTests.test_missing_and_malformed_manifest) ... ok
+test_report_file_link_rejected (test_gui_report_integrity.ReportIntegrityTests.test_report_file_link_rejected) ... skipped 'symlink unavailable'
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.117s
+
+OK (skipped=1)

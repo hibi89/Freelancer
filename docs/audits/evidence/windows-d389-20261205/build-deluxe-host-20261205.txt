@@ -1,0 +1,85 @@
+244 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.10
+244 INFO: Python: 3.13.17
+283 INFO: Platform: Windows-11-10.0.26300-SP0
+283 INFO: Python environment: <USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\venv313
+284 INFO: wrote <WORKSPACE>\work\build-deluxe-host\axwi-dev-windows\AXWebInspector-DEV.spec
+1162 INFO: Module search paths (PYTHONPATH):
+['<USER_PROFILE>\\Documents\\Codex\\2026-12-05\\ax-web-inspector-windows-repo-hibi89\\work\\Freelancer',
+ '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\python313\\python313.zip',
+ '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\python313\\DLLs',
+ '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\python313\\Lib',
+ '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\python313',
+ '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\venv313',
+ '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\venv313\\Lib\\site-packages',
+ '<USER_PROFILE>\\Documents\\Codex\\2026-12-05\\ax-web-inspector-windows-repo-hibi89\\work\\Freelancer\\packaging',
+ '<USER_PROFILE>\\Documents\\Codex\\2026-12-05\\ax-web-inspector-windows-repo-hibi89\\work\\build-deluxe-host\\axwi-dev-windows\\src']
+1649 INFO: Appending 'datas' from .spec
+1658 INFO: checking Analysis
+1659 INFO: Building Analysis because Analysis-00.toc is non existent
+1659 INFO: Looking for Python shared library...
+1659 INFO: Using Python shared library: <USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\python313.dll
+1659 INFO: Running Analysis Analysis-00.toc
+1659 INFO: Target bytecode optimization level: 0
+1659 INFO: Initializing module dependency graph...
+1660 INFO: Initializing module graph hook caches...
+1677 INFO: Analyzing modules for base_library.zip ...
+3319 INFO: Processing standard module hook 'hook-encodings.py' from '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\venv313\\Lib\\site-packages\\PyInstaller\\hooks'
+4110 INFO: Processing standard module hook 'hook-math.py' from '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\venv313\\Lib\\site-packages\\PyInstaller\\hooks'
+5678 INFO: Processing standard module hook 'hook-pickle.py' from '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\venv313\\Lib\\site-packages\\PyInstaller\\hooks'
+6850 INFO: Processing standard module hook 'hook-heapq.py' from '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\venv313\\Lib\\site-packages\\PyInstaller\\hooks'
+7461 INFO: Caching module dependency graph...
+7530 INFO: Analyzing <WORKSPACE>\work\Freelancer\packaging\launcher.py
+7857 INFO: Processing standard module hook 'hook-playwright.sync_api.py' from '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\venv313\\Lib\\site-packages\\playwright\\_impl\\__pyinstaller'
+9842 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\venv313\\Lib\\site-packages\\PyInstaller\\hooks'
+10215 INFO: Processing standard module hook 'hook-xml.py' from '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\venv313\\Lib\\site-packages\\PyInstaller\\hooks'
+10850 INFO: Processing standard module hook 'hook-sysconfig.py' from '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\venv313\\Lib\\site-packages\\PyInstaller\\hooks'
+10862 INFO: Processing standard module hook 'hook-_ctypes.py' from '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\venv313\\Lib\\site-packages\\PyInstaller\\hooks'
+11965 INFO: Processing standard module hook 'hook-platform.py' from '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\venv313\\Lib\\site-packages\\PyInstaller\\hooks'
+13299 INFO: Processing standard module hook 'hook-xml.etree.cElementTree.py' from '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\venv313\\Lib\\site-packages\\PyInstaller\\hooks'
+13572 INFO: Processing standard module hook 'hook-playwright.async_api.py' from '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\venv313\\Lib\\site-packages\\playwright\\_impl\\__pyinstaller'
+15137 INFO: Processing pre-find-module-path hook 'hook-tkinter.py' from '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\venv313\\Lib\\site-packages\\PyInstaller\\hooks\\pre_find_module_path'
+15141 INFO: TclTkInfo: initializing cached Tcl/Tk info...
+15663 INFO: Processing standard module hook 'hook-_tkinter.py' from '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\venv313\\Lib\\site-packages\\PyInstaller\\hooks'
+16032 INFO: Analyzing hidden import 'playwright.__main__'
+16035 INFO: Analyzing hidden import 'playwright._impl.__pyinstaller'
+16037 INFO: Analyzing hidden import 'playwright._impl._path_utils'
+16040 INFO: Processing module hooks (post-graph stage)...
+16620 INFO: Processing standard module hook 'hook-_tkinter.py' from '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\venv313\\Lib\\site-packages\\PyInstaller\\hooks'
+16638 INFO: Performing binary vs. data reclassification (1142 entries)
+16887 INFO: Looking for ctypes DLLs
+16913 INFO: Analyzing run-time hooks ...
+16915 INFO: Including run-time hook 'pyi_rth_inspect.py' from '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\venv313\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+16919 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\venv313\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+16922 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\venv313\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+16925 INFO: Including run-time hook 'pyi_rth__tkinter.py' from '<USER_PROFILE>\\AppData\\Local\\AXWI-val-runtimes-3f878367-20261205\\venv313\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+16977 INFO: Creating base_library.zip...
+17021 INFO: Looking for dynamic libraries
+17531 INFO: Extra DLL search directories (AddDllDirectory): []
+17531 INFO: Extra DLL search directories (PATH): []
+18484 INFO: Warnings written to <WORKSPACE>\work\build-deluxe-host\axwi-dev-windows\work\AXWebInspector-DEV\warn-AXWebInspector-DEV.txt
+18533 INFO: Graph cross-reference written to <WORKSPACE>\work\build-deluxe-host\axwi-dev-windows\work\AXWebInspector-DEV\xref-AXWebInspector-DEV.html
+18621 INFO: checking PYZ
+18622 INFO: Building PYZ because PYZ-00.toc is non existent
+18622 INFO: Building PYZ (ZlibArchive) <WORKSPACE>\work\build-deluxe-host\axwi-dev-windows\work\AXWebInspector-DEV\PYZ-00.pyz
+19156 INFO: Building PYZ (ZlibArchive) <WORKSPACE>\work\build-deluxe-host\axwi-dev-windows\work\AXWebInspector-DEV\PYZ-00.pyz completed successfully.
+19170 INFO: checking PKG
+19171 INFO: Building PKG because PKG-00.toc is non existent
+19171 INFO: Building PKG (CArchive) AXWebInspector-DEV.pkg
+19209 INFO: Building PKG (CArchive) AXWebInspector-DEV.pkg completed successfully.
+19211 INFO: Bootloader <USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\venv313\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\run.exe
+19211 INFO: checking EXE
+19211 INFO: Building EXE because EXE-00.toc is non existent
+19211 INFO: Building EXE from EXE-00.toc
+19211 INFO: Copying bootloader EXE to <WORKSPACE>\work\build-deluxe-host\axwi-dev-windows\work\AXWebInspector-DEV\AXWebInspector-DEV.exe
+19271 INFO: Copying icon to EXE
+19340 INFO: Copying 0 resources to EXE
+19340 INFO: Embedding manifest in EXE
+19385 INFO: Appending PKG archive to EXE
+19581 INFO: Fixing EXE headers
+20005 INFO: Building EXE from EXE-00.toc completed successfully.
+20020 INFO: checking COLLECT
+20021 INFO: Building COLLECT because COLLECT-00.toc is non existent
+20021 INFO: Building COLLECT COLLECT-00.toc
+23075 INFO: Building COLLECT COLLECT-00.toc completed successfully.
+23140 INFO: Build complete! The results are available in: <WORKSPACE>\work\build-deluxe-host\axwi-dev-windows\dist
+{"artifact": "<USER_PROFILE>\\Documents\\Codex\\2026-12-05\\ax-web-inspector-windows-repo-hibi89\\work\\build-deluxe-host\\axwi-dev-windows\\dist\\AXWebInspector-DEV\\AXWebInspector-DEV.exe", "release_approved": false}

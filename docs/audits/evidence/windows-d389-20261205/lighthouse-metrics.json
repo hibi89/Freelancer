@@ -1,0 +1,39 @@
+{
+  "scope": "standalone Lighthouse run against a loopback-only synthetic page; not the app integration result",
+  "lighthouse_version": "13.7.0",
+  "browser_version": "158.0.8127.107",
+  "performance_score": 0.95,
+  "metrics": {
+    "first-contentful-paint": {
+      "score": 1,
+      "display_value": "0.9 s",
+      "numeric_value": 850.77822,
+      "numeric_unit": "millisecond"
+    },
+    "largest-contentful-paint": {
+      "score": 1,
+      "display_value": "0.9 s",
+      "numeric_value": 850.77822,
+      "numeric_unit": "millisecond"
+    },
+    "speed-index": {
+      "score": 1,
+      "display_value": "1.2 s",
+      "numeric_value": 1247.6038479994663,
+      "numeric_unit": "millisecond"
+    },
+    "total-blocking-time": {
+      "score": 0.83,
+      "display_value": "260 ms",
+      "numeric_value": 262.5000000000001,
+      "numeric_unit": "millisecond"
+    },
+    "cumulative-layout-shift": {
+      "score": 1,
+      "display_value": "0",
+      "numeric_value": 0,
+      "numeric_unit": "unitless"
+    }
+  },
+  "raw_result_sha256": "40ea391f5d9304dcb8c292db6abdf451e30d52f1a124b4f3379aee793ad9b73b"
+}

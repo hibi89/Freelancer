@@ -1,0 +1,29 @@
+test_malformed_manifest (test_gui_actions.ReportFolderTests.test_malformed_manifest) ... ok
+test_real_tk_explicit_open_and_failed_run (test_gui_actions.ReportFolderTests.test_real_tk_explicit_open_and_failed_run) ... FAIL
+test_valid_folder_and_failure_paths (test_gui_actions.ReportFolderTests.test_valid_folder_and_failure_paths) ... FAIL
+
+======================================================================
+FAIL: test_real_tk_explicit_open_and_failed_run (test_gui_actions.ReportFolderTests.test_real_tk_explicit_open_and_failed_run)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_actions.py", line 54, in test_real_tk_explicit_open_and_failed_run
+    self.assertEqual(str(app.open_button['state']),'normal')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'disabled' != 'normal'
+- disabled
++ normal
+
+
+======================================================================
+FAIL: test_valid_folder_and_failure_paths (test_gui_actions.ReportFolderTests.test_valid_folder_and_failure_paths)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_actions.py", line 28, in test_valid_folder_and_failure_paths
+    self.assertEqual(report_folder(run,d,STATUS),run.resolve())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != WindowsPath('<USER_PROFILE>//AppData/Local[52 chars]aaa')
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.354s
+
+FAILED (failures=2)

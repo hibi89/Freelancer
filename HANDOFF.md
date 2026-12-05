@@ -571,3 +571,13 @@
 - 시작 HEAD 4f29852409e6f18c4666438586a4dc1061878a00; 중앙 e5faa30a8392879890a5cbf3c4c1e877be2ad490. SWU-08/09 · R13/R14. gui_web_history.verified_report의 최초 검증 manifest를 실제 파일 해시 검사(report_folder)에 전달해 두 읽기 사이에 달라진 manifest를 거부. 공통 report_folder는 해시 계산 후 manifest 원문을 재확인하고 변경 시 열기 거부. 기존 Tk/웹 호출 호환 및 정상 열기 유지. 원본/과거 검증 기록 수정 없음.
 - Linux Python 로컬 발췌 harness /tmp/axwi_manifest/check.py 5/5 PASS, py_compile PASS. 실제 파일/해시/읽기 경계 사용, 후보 목록·프로필·결과 스키마 의존성은 통제 대체. 정확 함수 FNV-1a/문자수 report_folder ad4f02d1/1378, verified_report 35fe5c45/1074. 정상/파일 변조/manifest 교체 전후/result 교체 회귀. 저장소 실제 테스트 두 건 추가 및 기존 mock 호출 호환. 직접 git DNS 실패; 전체 repo/Windows/GUI/EXE/CI NOT_RUN. 이 수정은 동시 악의적 변경 전부 또는 작성자 진위·OS 폴더 열기 이후 안전 보장이 아님.
 - T06 부분 개선, T01/T02/T05/T06/T07/T08 및 독립 재감사·RELEASE HOLD 유지. P1 0/10 후보, P2 0/16 정식 수용, 공식률 UNASSESSED. Luna 검증 기준 3f8783678f50548fa6da0877a4917ea2a41fb739 및 검증 브랜치 50592aae677045373e3313f1edda43282dae7910 미변경. 다음 최신 코드 전체 Windows 회귀 및 실환경 경계/권리 검증. 비용/권한/main/운영/상용 불변.
+
+## 2026-12-05 KST — Windows 실환경 검증 핸드오프
+
+- 제품 기준 `product/ax-web-inspector` / `d3897e84e5866c3755f109f819c773a8486bd569`; 검증 기록은 별도 `validation/ax-web-inspector-d389-20261205` 브랜치.
+- 전체 Windows 회귀는 318개 중 296 pass, 11 fail, 2 error, 9 skip. 원시 실패 로그 및 앞선 잘못된 환경 시도 로그는 새 audit evidence 폴더에서 보존.
+- 코드 재현 1: `src/ax_web_inspector/report_paths.py:50-69`의 NTFS 파일 identity 비교가 새 파일을 즉시 열 때 `REPORT_FILE_CHANGED`를 간헐 발생. GUI report folder/history가 실패. `evidence/windows-d389-20261205/repro-report-file-changed.py`와 `web-gpt-repro.md` 참조.
+- 코드 재현 2: `scripts/build_dev.py:192-195`에서 `runtime/lighthouse` 부모 생성 전 `copytree(runtime/lighthouse/node_modules)`를 호출해 전체 런타임 빌드 실패. 코드 수정은 이 검증에서 하지 않음.
+- 모든 프로필 EXE는 host-only 구성에서 생성·실행했고 HTML/JSON/PDF를 기록. 실제 런타임 번들 빌드 미완료. DELUXE 첫 Chromium 시작 타임아웃은 재발하지 않았지만 DELUXE/PREMIUM Lighthouse 정리 오류가 남음.
+- GUI 7개 메뉴의 실조작과 Sandbox는 각각 화면 제어 오류 및 DISM Error 740으로 NOT_RUN/SKIP. 런타임의 재배포 권리/전체 notice도 미승인.
+- 다음 작업: Windows file identity 및 build staging 결함을 별도 코드 변경으로 수정한 뒤, 이 기준의 새 후보에서 전체 회귀, 세 runtime-integrated profile, actual GUI 저장·재열기, Sandbox 가능한 권한 환경, 독립 lock/notice/권리 검증을 다시 수행. 그 전까지 RELEASE HOLD 유지.

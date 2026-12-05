@@ -1,0 +1,10 @@
+test_conflicts_and_tampering_preserve_existing (test_chromium_source_notice.ChromiumSourceNoticeTests.test_conflicts_and_tampering_preserve_existing) ... ok
+test_exact_upstream_source_bytes (test_chromium_source_notice.ChromiumSourceNoticeTests.test_exact_upstream_source_bytes) ... ok
+test_legacy_stage_preserves_legacy_contract (test_chromium_source_notice.ChromiumSourceNoticeTests.test_legacy_stage_preserves_legacy_contract) ... ok
+test_validate_stage_and_repeat_without_binary_rights (test_chromium_source_notice.ChromiumSourceNoticeTests.test_validate_stage_and_repeat_without_binary_rights) ... ok
+test_wrong_dll_version_and_missing_dll (test_chromium_source_notice.ChromiumSourceNoticeTests.test_wrong_dll_version_and_missing_dll) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.090s
+
+OK

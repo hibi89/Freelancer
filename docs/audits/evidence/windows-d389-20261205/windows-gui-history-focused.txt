@@ -1,0 +1,19 @@
+test_list_reopen_tamper (test_gui_web_history.HistoryTests.test_list_reopen_tamper) ... ERROR
+test_manifest_result_mismatch (test_gui_web_history.HistoryTests.test_manifest_result_mismatch) ... ok
+test_manifest_swap_before_hash_check (test_gui_web_history.HistoryTests.test_manifest_swap_before_hash_check) ... ok
+test_path_profile_limit (test_gui_web_history.HistoryTests.test_path_profile_limit) ... ok
+test_result_changed_after_folder_check (test_gui_web_history.HistoryTests.test_result_changed_after_folder_check) ... ok
+
+======================================================================
+ERROR: test_list_reopen_tamper (test_gui_web_history.HistoryTests.test_list_reopen_tamper)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_web_history.py", line 36, in test_list_reopen_tamper
+    self.assertEqual(h.list_reports(self.root)['records'][0]['integrity'], 'UNVERIFIED')
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.126s
+
+FAILED (errors=1)

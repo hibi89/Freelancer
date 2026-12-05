@@ -1,0 +1,1239 @@
+test_audit_progress (unittest.loader._FailedTest.test_audit_progress) ... ERROR
+test_audit_regression_20261205 (unittest.loader._FailedTest.test_audit_regression_20261205) ... ERROR
+test_backend_integration (unittest.loader._FailedTest.test_backend_integration) ... ERROR
+test_behavior_request (unittest.loader._FailedTest.test_behavior_request) ... ERROR
+test_browser (unittest.loader._FailedTest.test_browser) ... ERROR
+test_browser_boundary (unittest.loader._FailedTest.test_browser_boundary) ... ERROR
+test_browser_live (unittest.loader._FailedTest.test_browser_live) ... ERROR
+test_browser_progress (unittest.loader._FailedTest.test_browser_progress) ... ERROR
+test_browser_worker (unittest.loader._FailedTest.test_browser_worker) ... ERROR
+test_case_collision (test_bundle_manifest.BundleManifestTests.test_case_collision) ... skipped 'case-insensitive filesystem'
+test_changed_missing_extra_files (test_bundle_manifest.BundleManifestTests.test_changed_missing_extra_files) ... ok
+test_inventory_and_verify (test_bundle_manifest.BundleManifestTests.test_inventory_and_verify) ... ok
+test_manifest_tamper_and_path_traversal (test_bundle_manifest.BundleManifestTests.test_manifest_tamper_and_path_traversal) ... ok
+test_symlink_rejection (test_bundle_manifest.BundleManifestTests.test_symlink_rejection) ... skipped 'symlink unavailable'
+test_checks (unittest.loader._FailedTest.test_checks) ... ERROR
+test_existing_conflict (test_chromium_notice_stage.ChromiumNoticeTests.test_existing_conflict) ... ok
+test_stage_and_repeat (test_chromium_notice_stage.ChromiumNoticeTests.test_stage_and_repeat) ... ok
+test_symlink_rejected (test_chromium_notice_stage.ChromiumNoticeTests.test_symlink_rejected) ... skipped 'symlink unavailable'
+test_validate_only_does_not_write_source (test_chromium_notice_stage.ChromiumNoticeTests.test_validate_only_does_not_write_source) ... ok
+test_wrong_hash (test_chromium_notice_stage.ChromiumNoticeTests.test_wrong_hash) ... ok
+test_wrong_version (test_chromium_notice_stage.ChromiumNoticeTests.test_wrong_version) ... ok
+test_conflicts_and_tampering_preserve_existing (test_chromium_source_notice.ChromiumSourceNoticeTests.test_conflicts_and_tampering_preserve_existing) ... FAIL
+test_exact_upstream_source_bytes (test_chromium_source_notice.ChromiumSourceNoticeTests.test_exact_upstream_source_bytes) ... FAIL
+test_legacy_stage_preserves_legacy_contract (test_chromium_source_notice.ChromiumSourceNoticeTests.test_legacy_stage_preserves_legacy_contract) ... ERROR
+test_validate_stage_and_repeat_without_binary_rights (test_chromium_source_notice.ChromiumSourceNoticeTests.test_validate_stage_and_repeat_without_binary_rights) ... ERROR
+test_wrong_dll_version_and_missing_dll (test_chromium_source_notice.ChromiumSourceNoticeTests.test_wrong_dll_version_and_missing_dll) ... ok
+test_gui (unittest.loader._FailedTest.test_gui) ... ERROR
+test_gui_action_bar (unittest.loader._FailedTest.test_gui_action_bar) ... ERROR
+test_gui_actions (unittest.loader._FailedTest.test_gui_actions) ... ERROR
+test_gui_controls (unittest.loader._FailedTest.test_gui_controls) ... ERROR
+test_gui_help (unittest.loader._FailedTest.test_gui_help) ... ERROR
+test_gui_insights (unittest.loader._FailedTest.test_gui_insights) ... ERROR
+test_gui_native_theme (unittest.loader._FailedTest.test_gui_native_theme) ... ERROR
+test_gui_outcome_layout (unittest.loader._FailedTest.test_gui_outcome_layout) ... ERROR
+test_gui_overview (unittest.loader._FailedTest.test_gui_overview) ... ERROR
+test_gui_progress (unittest.loader._FailedTest.test_gui_progress) ... ERROR
+test_gui_report_integrity (unittest.loader._FailedTest.test_gui_report_integrity) ... ERROR
+test_gui_results (unittest.loader._FailedTest.test_gui_results) ... ERROR
+test_gui_results_trace (unittest.loader._FailedTest.test_gui_results_trace) ... ERROR
+test_gui_runtime (unittest.loader._FailedTest.test_gui_runtime) ... ERROR
+test_gui_settings (unittest.loader._FailedTest.test_gui_settings) ... ERROR
+test_gui_shell (unittest.loader._FailedTest.test_gui_shell) ... ERROR
+test_gui_status_text (unittest.loader._FailedTest.test_gui_status_text) ... ERROR
+test_gui_style (unittest.loader._FailedTest.test_gui_style) ... ERROR
+test_gui_visuals (unittest.loader._FailedTest.test_gui_visuals) ... ERROR
+test_gui_web_asset (unittest.loader._FailedTest.test_gui_web_asset) ... ERROR
+test_gui_web_connected (unittest.loader._FailedTest.test_gui_web_connected) ... ERROR
+test_gui_web_engine (unittest.loader._FailedTest.test_gui_web_engine) ... ERROR
+test_gui_web_finish (unittest.loader._FailedTest.test_gui_web_finish) ... ERROR
+test_gui_web_history (unittest.loader._FailedTest.test_gui_web_history) ... ERROR
+test_gui_web_host (unittest.loader._FailedTest.test_gui_web_host) ... ERROR
+test_gui_web_summary (unittest.loader._FailedTest.test_gui_web_summary) ... ERROR
+test_lab_advice (unittest.loader._FailedTest.test_lab_advice) ... ERROR
+test_lab_findings (unittest.loader._FailedTest.test_lab_findings) ... ERROR
+test_dispatch_and_preserve_scope_arguments (test_launcher.LauncherTests.test_dispatch_and_preserve_scope_arguments) ... ok
+test_bad_metadata_is_not_approval (test_license_inventory.LicenseInventoryTests.test_bad_metadata_is_not_approval) ... ok
+test_link_rejected (test_license_inventory.LicenseInventoryTests.test_link_rejected) ... skipped 'symlink unavailable'
+test_real_inventory (test_license_inventory.LicenseInventoryTests.test_real_inventory) ... ok
+test_missing_and_blank_notice_exposes_exact_identity (test_license_review.LicenseReviewTests.test_missing_and_blank_notice_exposes_exact_identity) ... ok
+test_no_issues_is_not_release_approval (test_license_review.LicenseReviewTests.test_no_issues_is_not_release_approval) ... ok
+test_read_only_cli_does_not_change_existing_manifest (test_license_review.LicenseReviewTests.test_read_only_cli_does_not_change_existing_manifest) ... ok
+test_link_evidence (unittest.loader._FailedTest.test_link_evidence) ... ERROR
+test_cli_read_only_and_exclusive_write (test_native_inventory.NativeInventoryTests.test_cli_read_only_and_exclusive_write) ... ok
+test_duplicate_and_absent_candidates (test_native_inventory.NativeInventoryTests.test_duplicate_and_absent_candidates) ... ok
+test_native_version_is_not_source_or_rights_proof (test_native_inventory.NativeInventoryTests.test_native_version_is_not_source_or_rights_proof) ... ok
+test_real_files_hashes_roles_and_missing_evidence (test_native_inventory.NativeInventoryTests.test_real_files_hashes_roles_and_missing_evidence) ... ok
+test_reject_link (test_native_inventory.NativeInventoryTests.test_reject_link) ... skipped 'symlink unavailable'
+test_copy_and_idempotent (test_npm_notice_stage.NoticeStageTests.test_copy_and_idempotent) ... ok
+test_existing_conflict_preserved (test_npm_notice_stage.NoticeStageTests.test_existing_conflict_preserved) ... ok
+test_hash_failure_no_partial_copy (test_npm_notice_stage.NoticeStageTests.test_hash_failure_no_partial_copy) ... ok
+test_validate_only_does_not_write_source (test_npm_notice_stage.NoticeStageTests.test_validate_only_does_not_write_source) ... ok
+test_version_failure (test_npm_notice_stage.NoticeStageTests.test_version_failure) ... ok
+test_archive_real_inspection (test_packaging.PackagingTests.test_archive_real_inspection) ... skipped 'Chromium missing'
+test_bundle_ui_asset_missing_tampered_and_duplicate (test_packaging.PackagingTests.test_bundle_ui_asset_missing_tampered_and_duplicate) ... ok
+test_frozen_runtime_discovery (test_packaging.PackagingTests.test_frozen_runtime_discovery) ... ERROR
+test_incomplete_bundle_rejected_before_output (test_packaging.PackagingTests.test_incomplete_bundle_rejected_before_output) ... FAIL
+test_inventory_not_release (test_packaging.PackagingTests.test_inventory_not_release) ... ok
+test_runtime_lock_cli_forwarding_and_mode_guard (test_packaging.PackagingTests.test_runtime_lock_cli_forwarding_and_mode_guard) ... ok
+test_source_archive_actual_launch (test_packaging.PackagingTests.test_source_archive_actual_launch) ... ok
+test_source_archive_checks_only_closed_zip (test_packaging.PackagingTests.test_source_archive_checks_only_closed_zip) ... ok
+test_wrong_platform_no_artifact (test_packaging.PackagingTests.test_wrong_platform_no_artifact) ... skipped 'Windows-only build requires actual approved dependencies'
+test_performance (unittest.loader._FailedTest.test_performance) ... ERROR
+test_performance_diagnostics (unittest.loader._FailedTest.test_performance_diagnostics) ... ERROR
+test_performance_report (unittest.loader._FailedTest.test_performance_report) ... ERROR
+test_performance_status (unittest.loader._FailedTest.test_performance_status) ... ERROR
+test_priority (unittest.loader._FailedTest.test_priority) ... ERROR
+test_profile (unittest.loader._FailedTest.test_profile) ... ERROR
+test_report (unittest.loader._FailedTest.test_report) ... ERROR
+test_report_context (unittest.loader._FailedTest.test_report_context) ... ERROR
+test_report_contract (unittest.loader._FailedTest.test_report_contract) ... ERROR
+test_report_evidence (unittest.loader._FailedTest.test_report_evidence) ... ERROR
+test_report_layout (unittest.loader._FailedTest.test_report_layout) ... ERROR
+test_report_paths (unittest.loader._FailedTest.test_report_paths) ... ERROR
+test_report_trace (unittest.loader._FailedTest.test_report_trace) ... ERROR
+test_request_routes (unittest.loader._FailedTest.test_request_routes) ... ERROR
+test_resource_scope (unittest.loader._FailedTest.test_resource_scope) ... ERROR
+test_runtime_calls (unittest.loader._FailedTest.test_runtime_calls) ... ERROR
+test_build_inventory_lock_match_and_mismatch (test_runtime_lock.RuntimeLockTests.test_build_inventory_lock_match_and_mismatch) ... ok
+test_changed_binary_and_missing_version_fail (test_runtime_lock.RuntimeLockTests.test_changed_binary_and_missing_version_fail) ... ok
+test_cli_expected_lock_read_only (test_runtime_lock.RuntimeLockTests.test_cli_expected_lock_read_only) ... ok
+test_match_is_not_approval (test_runtime_lock.RuntimeLockTests.test_match_is_not_approval) ... ok
+test_missing_duplicate_and_path_rejected (test_runtime_lock.RuntimeLockTests.test_missing_duplicate_and_path_rejected) ... ok
+test_unlocked_development_build_explicitly_not_provided (test_runtime_lock.RuntimeLockTests.test_unlocked_development_build_explicitly_not_provided) ... ok
+test_runtime_probe (unittest.loader._FailedTest.test_runtime_probe) ... ERROR
+test_scan_progress (unittest.loader._FailedTest.test_scan_progress) ... ERROR
+test_scope (unittest.loader._FailedTest.test_scope) ... ERROR
+test_scope_cancel (unittest.loader._FailedTest.test_scope_cancel) ... ERROR
+test_score_boundary (unittest.loader._FailedTest.test_score_boundary) ... ERROR
+test_score_evidence (unittest.loader._FailedTest.test_score_evidence) ... ERROR
+test_score_gate (unittest.loader._FailedTest.test_score_gate) ... ERROR
+test_score_policy (unittest.loader._FailedTest.test_score_policy) ... ERROR
+test_seo_rendered (unittest.loader._FailedTest.test_seo_rendered) ... ERROR
+test_site_evidence (unittest.loader._FailedTest.test_site_evidence) ... ERROR
+test_static_scan (unittest.loader._FailedTest.test_static_scan) ... ERROR
+test_structure (unittest.loader._FailedTest.test_structure) ... ERROR
+test_transport_retirement (unittest.loader._FailedTest.test_transport_retirement) ... ERROR
+test_ui_evidence (unittest.loader._FailedTest.test_ui_evidence) ... ERROR
+test_ui_extra (unittest.loader._FailedTest.test_ui_extra) ... ERROR
+
+======================================================================
+ERROR: test_audit_progress (unittest.loader._FailedTest.test_audit_progress)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_audit_progress
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_audit_progress.py", line 4, in <module>
+    from ax_web_inspector.checks.performance_runner import audit_pages
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_audit_regression_20261205 (unittest.loader._FailedTest.test_audit_regression_20261205)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_audit_regression_20261205
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_audit_regression_20261205.py", line 5, in <module>
+    from ax_web_inspector.diagnosis_status import diagnosis_status
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_backend_integration (unittest.loader._FailedTest.test_backend_integration)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_backend_integration
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_backend_integration.py", line 12, in <module>
+    from ax_web_inspector.checks.performance import ACCESSIBILITY, METRICS, _parse
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_behavior_request (unittest.loader._FailedTest.test_behavior_request)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_behavior_request
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_behavior_request.py", line 3, in <module>
+    from ax_web_inspector.checks.behavior_request import ResourceEvidence, request_findings
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_browser (unittest.loader._FailedTest.test_browser)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_browser
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_browser.py", line 4, in <module>
+    from ax_web_inspector.browser import FixtureResource, BrowserHold, observe_fixture
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_browser_boundary (unittest.loader._FailedTest.test_browser_boundary)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_browser_boundary
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_browser_boundary.py", line 5, in <module>
+    from ax_web_inspector.browser_scope import DenyProxy, PageRoutes, BrowserResponses
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_browser_live (unittest.loader._FailedTest.test_browser_live)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_browser_live
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_browser_live.py", line 17, in <module>
+    from ax_web_inspector.report import export_report, render_html, validate_result
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_browser_progress (unittest.loader._FailedTest.test_browser_progress)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_browser_progress
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_browser_progress.py", line 6, in <module>
+    from ax_web_inspector.browser_live import _inspect
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_browser_worker (unittest.loader._FailedTest.test_browser_worker)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_browser_worker
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_browser_worker.py", line 4, in <module>
+    from ax_web_inspector.browser_worker import finish_thread
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_checks (unittest.loader._FailedTest.test_checks)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_checks
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_checks.py", line 4, in <module>
+    from ax_web_inspector.browser import FixtureResource, Observation
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_legacy_stage_preserves_legacy_contract (test_chromium_source_notice.ChromiumSourceNoticeTests.test_legacy_stage_preserves_legacy_contract)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\work\Freelancer\tests\test_chromium_source_notice.py", line 65, in test_legacy_stage_preserves_legacy_contract
+    result = stage.stage_chromium_notice(self.root, self.source)
+  File "<WORKSPACE>\work\Freelancer\scripts\chromium_notice_stage.py", line 91, in stage_chromium_notice
+    raise ValueError('CHROMIUM_NOTICE_HASH_MISMATCH')
+ValueError: CHROMIUM_NOTICE_HASH_MISMATCH
+
+======================================================================
+ERROR: test_validate_stage_and_repeat_without_binary_rights (test_chromium_source_notice.ChromiumSourceNoticeTests.test_validate_stage_and_repeat_without_binary_rights)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\work\Freelancer\tests\test_chromium_source_notice.py", line 31, in test_validate_stage_and_repeat_without_binary_rights
+    result = stage.stage_chromium_notice(self.root, self.source, validate_only=True)
+  File "<WORKSPACE>\work\Freelancer\scripts\chromium_notice_stage.py", line 91, in stage_chromium_notice
+    raise ValueError('CHROMIUM_NOTICE_HASH_MISMATCH')
+ValueError: CHROMIUM_NOTICE_HASH_MISMATCH
+
+======================================================================
+ERROR: test_gui (unittest.loader._FailedTest.test_gui)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui.py", line 11, in <module>
+    from ax_web_inspector.gui import InspectorApp, run_demo
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_action_bar (unittest.loader._FailedTest.test_gui_action_bar)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_action_bar
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_action_bar.py", line 5, in <module>
+    from ax_web_inspector.gui_shell import mount_action_bar, reserve_footer, mount_tabs, adaptive_wrap
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_actions (unittest.loader._FailedTest.test_gui_actions)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_actions
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_actions.py", line 8, in <module>
+    from ax_web_inspector.gui_actions import HELP, report_folder
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_controls (unittest.loader._FailedTest.test_gui_controls)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_controls
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_controls.py", line 5, in <module>
+    from ax_web_inspector.gui_controls import SettingsLock, mount_modes, run_context, guidance_for, MODES
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_help (unittest.loader._FailedTest.test_gui_help)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_help
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_help.py", line 5, in <module>
+    from ax_web_inspector.gui_help import show_guide
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_insights (unittest.loader._FailedTest.test_gui_insights)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_insights
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_insights.py", line 3, in <module>
+    from ax_web_inspector.gui_insights import insight_sections, open_insights
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_native_theme (unittest.loader._FailedTest.test_gui_native_theme)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_native_theme
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_native_theme.py", line 5, in <module>
+    from ax_web_inspector.gui_style import configure_style, FIELD, TEXT, scrollable_settings, bind_settings_focus
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_outcome_layout (unittest.loader._FailedTest.test_gui_outcome_layout)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_outcome_layout
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_outcome_layout.py", line 5, in <module>
+    from ax_web_inspector.gui_visuals import OutcomeStrip
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_overview (unittest.loader._FailedTest.test_gui_overview)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_overview
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_overview.py", line 4, in <module>
+    from ax_web_inspector.gui_overview import OverviewCards, summary_cards
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_progress (unittest.loader._FailedTest.test_gui_progress)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_progress
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_progress.py", line 8, in <module>
+    from ax_web_inspector.gui import InspectorApp, _run_worker
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_report_integrity (unittest.loader._FailedTest.test_gui_report_integrity)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_report_integrity
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_report_integrity.py", line 7, in <module>
+    from ax_web_inspector import gui_actions
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_results (unittest.loader._FailedTest.test_gui_results)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_results
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_results.py", line 3, in <module>
+    from ax_web_inspector.gui_results import ResultDashboard, select_rows
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_results_trace (unittest.loader._FailedTest.test_gui_results_trace)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_results_trace
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_results_trace.py", line 3, in <module>
+    from ax_web_inspector.gui_results import ResultDashboard, result_summary, select_rows
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_runtime (unittest.loader._FailedTest.test_gui_runtime)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_runtime
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_runtime.py", line 10, in <module>
+    from ax_web_inspector.gui_runtime import locate_chromium, runtime_information
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_settings (unittest.loader._FailedTest.test_gui_settings)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_settings
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_settings.py", line 5, in <module>
+    from ax_web_inspector.gui_settings import mount_settings
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_shell (unittest.loader._FailedTest.test_gui_shell)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_shell
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_shell.py", line 5, in <module>
+    from ax_web_inspector.gui_shell import reserve_footer, mount_tabs, adaptive_wrap
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_status_text (unittest.loader._FailedTest.test_gui_status_text)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_status_text
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_status_text.py", line 2, in <module>
+    from ax_web_inspector.gui_actions import status_text, SAVED
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_style (unittest.loader._FailedTest.test_gui_style)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_style
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_style.py", line 3, in <module>
+    from ax_web_inspector.gui import InspectorApp
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_visuals (unittest.loader._FailedTest.test_gui_visuals)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_visuals
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_visuals.py", line 3, in <module>
+    from ax_web_inspector.gui_visuals import outcome_counts, metric_rows, domain_rows, OutcomeStrip, mount_metric_chart, mount_domain_chart, mount_detail
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_web_asset (unittest.loader._FailedTest.test_gui_web_asset)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_web_asset
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_web_asset.py", line 9, in <module>
+    from ax_web_inspector.gui_web_asset import read_web_html, MAX_HTML_BYTES
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_web_connected (unittest.loader._FailedTest.test_gui_web_connected)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_web_connected
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_web_connected.py", line 9, in <module>
+    from ax_web_inspector import gui_web_host as host
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_web_engine (unittest.loader._FailedTest.test_gui_web_engine)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_web_engine
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_web_engine.py", line 13, in <module>
+    from ax_web_inspector import gui_web_host as host
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_web_finish (unittest.loader._FailedTest.test_gui_web_finish)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_web_finish
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_web_finish.py", line 6, in <module>
+    from ax_web_inspector.gui_web_finish import filter_findings, _local_directory
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_web_history (unittest.loader._FailedTest.test_gui_web_history)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_web_history
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_web_history.py", line 9, in <module>
+    from ax_web_inspector import gui_web_history as h
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_web_host (unittest.loader._FailedTest.test_gui_web_host)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_web_host
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_web_host.py", line 5, in <module>
+    from ax_web_inspector import gui_web_host as host
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_gui_web_summary (unittest.loader._FailedTest.test_gui_web_summary)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_gui_web_summary
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_gui_web_summary.py", line 2, in <module>
+    from ax_web_inspector.gui_web_summary import dashboard_summary, METRICS
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_lab_advice (unittest.loader._FailedTest.test_lab_advice)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_lab_advice
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_lab_advice.py", line 2, in <module>
+    from ax_web_inspector.orchestrator_lab_advice import lab_priorities, merge_lab_priorities
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_lab_findings (unittest.loader._FailedTest.test_lab_findings)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_lab_findings
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_lab_findings.py", line 3, in <module>
+    from ax_web_inspector.checks.lab_findings import lab_findings, reconcile_lab_findings
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_link_evidence (unittest.loader._FailedTest.test_link_evidence)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_link_evidence
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_link_evidence.py", line 3, in <module>
+    from ax_web_inspector.link_evidence import capture_links, clean_links, link_html, link_detail
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_frozen_runtime_discovery (test_packaging.PackagingTests.test_frozen_runtime_discovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\work\Freelancer\tests\test_packaging.py", line 25, in test_frozen_runtime_discovery
+    from ax_web_inspector.checks.performance_runner import _runtime
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+======================================================================
+ERROR: test_performance (unittest.loader._FailedTest.test_performance)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_performance
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_performance.py", line 11, in <module>
+    from ax_web_inspector.scope import ScanPlan, ScopeError
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_performance_diagnostics (unittest.loader._FailedTest.test_performance_diagnostics)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_performance_diagnostics
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_performance_diagnostics.py", line 5, in <module>
+    from ax_web_inspector.checks.performance_diagnostics import NODE_AUDIT_DIAGNOSTICS, audit_failure_suffix
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_performance_report (unittest.loader._FailedTest.test_performance_report)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_performance_report
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_performance_report.py", line 6, in <module>
+    from ax_web_inspector.scope import ScanPlan, Response, ScopeError
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_performance_status (unittest.loader._FailedTest.test_performance_status)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_performance_status
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_performance_status.py", line 2, in <module>
+    from ax_web_inspector.checks.performance_status import complete_lab_runs, metric_coverage
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_priority (unittest.loader._FailedTest.test_priority)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_priority
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_priority.py", line 2, in <module>
+    from ax_web_inspector.orchestrator import summarize
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_profile (unittest.loader._FailedTest.test_profile)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_profile
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_profile.py", line 9, in <module>
+    from ax_web_inspector.scope import ScanPlan, ScopeError
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_report (unittest.loader._FailedTest.test_report)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_report
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_report.py", line 9, in <module>
+    from ax_web_inspector.report import export_report, render_html
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_report_context (unittest.loader._FailedTest.test_report_context)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_report_context
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_report_context.py", line 4, in <module>
+    from ax_web_inspector.scope import ScanPlan, ScopeError
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_report_contract (unittest.loader._FailedTest.test_report_contract)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_report_contract
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_report_contract.py", line 2, in <module>
+    from ax_web_inspector.report_contract import clean_edges, score_slots_html, report_manifest
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_report_evidence (unittest.loader._FailedTest.test_report_evidence)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_report_evidence
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_report_evidence.py", line 6, in <module>
+    from ax_web_inspector.scope import ScanPlan, Response, ScopeError
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_report_layout (unittest.loader._FailedTest.test_report_layout)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_report_layout
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_report_layout.py", line 6, in <module>
+    from ax_web_inspector.report_layout import render_layout
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_report_paths (unittest.loader._FailedTest.test_report_paths)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_report_paths
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_report_paths.py", line 8, in <module>
+    from ax_web_inspector.report_paths import local_directory, read_report_bytes, report_digest, checked_file
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_report_trace (unittest.loader._FailedTest.test_report_trace)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_report_trace
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_report_trace.py", line 2, in <module>
+    from ax_web_inspector.report_trace import check_trace
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_request_routes (unittest.loader._FailedTest.test_request_routes)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_request_routes
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_request_routes.py", line 4, in <module>
+    from ax_web_inspector.browser_scope import PageRoutes
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_resource_scope (unittest.loader._FailedTest.test_resource_scope)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_resource_scope
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_resource_scope.py", line 3, in <module>
+    from ax_web_inspector.scope import ScanPlan, ScopeError, ScopedTransport, Response
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_runtime_calls (unittest.loader._FailedTest.test_runtime_calls)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_runtime_calls
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_runtime_calls.py", line 3, in <module>
+    from ax_web_inspector.gui import _run_scoped
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_runtime_probe (unittest.loader._FailedTest.test_runtime_probe)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_runtime_probe
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_runtime_probe.py", line 8, in <module>
+    from ax_web_inspector.checks.runtime_probe import probe_runtime
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_scan_progress (unittest.loader._FailedTest.test_scan_progress)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_scan_progress
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_scan_progress.py", line 7, in <module>
+    from ax_web_inspector.scope import ScanPlan, ScopeError
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_scope (unittest.loader._FailedTest.test_scope)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_scope
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_scope.py", line 4, in <module>
+    from ax_web_inspector.scope import (ScanPlan, ScopeError, ScopedTransport, Response, normalize_url, public_ip, resolve_public, PinnedConnection)
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_scope_cancel (unittest.loader._FailedTest.test_scope_cancel)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_scope_cancel
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_scope_cancel.py", line 7, in <module>
+    from ax_web_inspector.scope import ScanPlan, ScopeError, ScopedTransport, resolve_public, PinnedConnection
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_score_boundary (unittest.loader._FailedTest.test_score_boundary)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_score_boundary
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_score_boundary.py", line 2, in <module>
+    from ax_web_inspector.orchestrator_score import attach_score, CATALOG, DERIVED
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_score_evidence (unittest.loader._FailedTest.test_score_evidence)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_score_evidence
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_score_evidence.py", line 2, in <module>
+    from ax_web_inspector.score_evidence import source_conflicts, slot_state
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_score_gate (unittest.loader._FailedTest.test_score_gate)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_score_gate
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_score_gate.py", line 2, in <module>
+    from ax_web_inspector.orchestrator_score import CATALOG, DERIVED, score_result
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_score_policy (unittest.loader._FailedTest.test_score_policy)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_score_policy
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_score_policy.py", line 2, in <module>
+    from ax_web_inspector.score_policy import evaluate_slots, score_readiness, LAB_TARGETS
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_seo_rendered (unittest.loader._FailedTest.test_seo_rendered)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_seo_rendered
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_seo_rendered.py", line 5, in <module>
+    from ax_web_inspector.scope import ScanPlan
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_site_evidence (unittest.loader._FailedTest.test_site_evidence)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_site_evidence
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_site_evidence.py", line 2, in <module>
+    from ax_web_inspector.site_evidence import capture_seo, clean_seo, seo_html, observed_paths, paths_html
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_static_scan (unittest.loader._FailedTest.test_static_scan)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_static_scan
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_static_scan.py", line 3, in <module>
+    from ax_web_inspector.scope import ScanPlan, Response, ScopeError, ConservativeRobots
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_structure (unittest.loader._FailedTest.test_structure)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_structure
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_structure.py", line 3, in <module>
+    from ax_web_inspector.scope import ScanPlan
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_transport_retirement (unittest.loader._FailedTest.test_transport_retirement)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_transport_retirement
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_transport_retirement.py", line 6, in <module>
+    from ax_web_inspector.scope import ScanPlan, ScopeError, ScopedTransport, PinnedConnection
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_ui_evidence (unittest.loader._FailedTest.test_ui_evidence)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_ui_evidence
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_ui_evidence.py", line 3, in <module>
+    from ax_web_inspector.ui_evidence import capture_ui_evidence, clean_ui_evidence, element_detail, ui_evidence_html
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+ERROR: test_ui_extra (unittest.loader._FailedTest.test_ui_extra)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_ui_extra
+Traceback (most recent call last):
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 403, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "<USER_PROFILE>\AppData\Local\AXWI-val-runtimes-3f878367-20261205\python313\Lib\unittest\loader.py", line 346, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "<WORKSPACE>\work\Freelancer\tests\test_ui_extra.py", line 5, in <module>
+    from ax_web_inspector.checks.ui_extra import UI_EXTRA_SCRIPT, extra_ui_findings
+ModuleNotFoundError: No module named 'ax_web_inspector'
+
+
+======================================================================
+FAIL: test_conflicts_and_tampering_preserve_existing (test_chromium_source_notice.ChromiumSourceNoticeTests.test_conflicts_and_tampering_preserve_existing)
+----------------------------------------------------------------------
+ValueError: CHROMIUM_NOTICE_HASH_MISMATCH
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WORKSPACE>\work\Freelancer\tests\test_chromium_source_notice.py", line 55, in test_conflicts_and_tampering_preserve_existing
+    with self.assertRaisesRegex(ValueError, 'EXISTING_CONFLICT'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "EXISTING_CONFLICT" does not match "CHROMIUM_NOTICE_HASH_MISMATCH"
+
+======================================================================
+FAIL: test_exact_upstream_source_bytes (test_chromium_source_notice.ChromiumSourceNoticeTests.test_exact_upstream_source_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<WORKSPACE>\work\Freelancer\tests\test_chromium_source_notice.py", line 26, in test_exact_upstream_source_bytes
+    self.assertEqual(hashlib.sha256(self.raw).hexdigest(), stage.SOURCE_NOTICE_SHA256)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '1037e762690435cfb9889a3b424cfc3333249ecad9dd398ebeb4da760825a6ad' != '368cca1106be99d39ecd32a38d8305585d802a475effb66380b91ffc9bcf709b'
+- 1037e762690435cfb9889a3b424cfc3333249ecad9dd398ebeb4da760825a6ad
++ 368cca1106be99d39ecd32a38d8305585d802a475effb66380b91ffc9bcf709b
+
+
+======================================================================
+FAIL: test_incomplete_bundle_rejected_before_output (test_packaging.PackagingTests.test_incomplete_bundle_rejected_before_output)
+----------------------------------------------------------------------
+ValueError: APPROVED_LOCAL_DEPENDENCIES_REQUIRED
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<WORKSPACE>\work\Freelancer\tests\test_packaging.py", line 20, in test_incomplete_bundle_rejected_before_output
+    with self.assertRaisesRegex(ValueError, 'RUNTIME_INPUTS_INCOMPLETE'):
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "RUNTIME_INPUTS_INCOMPLETE" does not match "APPROVED_LOCAL_DEPENDENCIES_REQUIRED"
+
+----------------------------------------------------------------------
+Ran 118 tests in 2.577s
+
+FAILED (failures=3, errors=73, skipped=7)
