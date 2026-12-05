@@ -1,6 +1,8 @@
 # AX Web Inspector — 웹사이트 종합 진단 최종설계 v1.1 — 상세 구현 기준안
 2026-12-04 KST · CAT-01 / WEB-01, WEB-03, WEB-04, WEB-05 · 사용자 승인 상품 방향, 신규 설계·구현 후보. 기존 REA_WEB/SITECRAFT 재구축 서비스와 분리: 본 상품은 고객이 직접 반복 사용하는 진단 프로그램이며 재구축·수정 용역이 아니다. REA_WEB 및 FFAX 코드는 권리·실제 호환성 확인 전 복사하지 않는다.
 
+> **[OWNER-KMONG-WEEKLY-QUALITY-20261205 · ACTIVE · 사용자 확정]** [중앙 정본 §0J](https://github.com/hibi89/hackathon-command-center-2026/blob/424fffa2c04f9d3a4bd5c091170c6b1b1dedc2c4/docs/strategy/OWNER_DEV_EXECUTION_CANONICAL_20261116.md) / [SWU §0E](https://github.com/hibi89/hackathon-command-center-2026/blob/424fffa2c04f9d3a4bd5c091170c6b1b1dedc2c4/docs/strategy/GPT6_HIGH_STANDARD_WORK_UNIT_20261117.md). 크몽 상품화 주간 기본 1개, 최대 2개 고유 상품(게시 단위), 기존 이틀당 1개·주 3개 속도 목표 및 그 전제의 일정은 현행 확약으로 사용하지 않는다. 품질·권리·보안·필수 검사 미충족 시 이월, 기능 축소·진척 부풀리기·강제 출시 금지. 적정가 평가의 50% 판매 정책 및 기존 상품별 가격 유지. High 핵심 BE 수직 구현 직후 Luna EH 최소 실행물 조기 실환경 검증 → High 호환성 수정·나머지 BE/FE 구현·통합 → Luna 전체 P2 및 High 수정·재검증 → V3.1 선행 게이트 충족 후 Sol Max 독립 기술·보안 및 UI/UX 두 감사 → High/Luna 최종 재검증·인수 → 사용자 GO 후 등록. AXWI는 이미 전체 실환경 검증 단계이므로 초기 구현 재시작 없이 현 Luna 검증을 유지한다. 기존 필수 CI·안전·권리·승인·SWU/REQ·2+2·임무 잠금 유지. 현재 소스·빌드 입력·요구조건·가격·감사 증거·출시 HOLD 불변. 정책만 변경, 제품 진척 +0, 효율 UNMEASURED.
+
 ## 상품 구성 (원)
 | 메뉴 | 시장 적정가 추정 | 제안 판매가 50% | 기능 |
 |---|---:|---:|---|
