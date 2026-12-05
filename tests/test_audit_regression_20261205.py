@@ -1,8 +1,14 @@
 import unittest
+import asyncio
+from unittest.mock import patch
 from types import SimpleNamespace
 from ax_web_inspector.diagnosis_status import diagnosis_status
 from ax_web_inspector.gui_actions import status_text
 from ax_web_inspector.checks.structure import is_sitemap_response
+from ax_web_inspector.scope import ScopeError, ScanPlan, Budget
+from ax_web_inspector.gui_web_evidence import evidence_rows, finding_detail
+from ax_web_inspector.report_trace import check_trace
+from ax_web_inspector.browser_live import within_stage
 
 class AuditRegression(unittest.TestCase):
     def test_zero_and_incomplete_diagnosis_not_success(self):
@@ -24,3 +30,31 @@ class AuditRegression(unittest.TestCase):
         response.content_type='application/xml'
         response.final_url='https://fixture.test/other.xml'
         self.assertFalse(is_sitemap_response(url,response))
+
+    def test_detail_identity_survives_filter_and_does_not_open_path(self):
+        row=dict(req='R04',rule='http_status',page=0,outcome='PASS',severity='INFO',count=1,viewport='')
+        result={'findings':[dict(row),dict(row,page=1)]}
+        result['check_trace']=check_trace(result)
+        rows=evidence_rows(result)
+        self.assertNotEqual(rows[0]['check_id'],rows[1]['check_id'])
+        detail=finding_detail(result,rows[1]['check_id'])
+        self.assertEqual(detail['row']['page'],1)
+        self.assertIsNone(detail['observed_at'])
+        self.assertEqual(detail['details'],[])
+        with self.assertRaises(ScopeError):
+            finding_detail(result,'../../report.pdf')
+
+    def test_startup_budget_not_request_timeout(self):
+        async def run():
+            plan=ScanPlan('https://fixture.test/',True,True,request_seconds=1,total_seconds=10)
+            transport=SimpleNamespace(plan=plan,budget=Budget(plan),cancelled=lambda:False)
+            with patch.object(transport.budget,'remaining',return_value=0.001):
+                async def operation():
+                    await asyncio.sleep(.02)
+                    return 'ready'
+                with self.assertRaisesRegex(ScopeError,'BROWSER_TIMEOUT'):
+                    await within_stage(operation(),transport,'BROWSER_TIMEOUT')
+                self.assertEqual(await within_stage(operation(),transport,'BROWSER_START_TIMEOUT',startup_limit=.1),'ready')
+                with self.assertRaisesRegex(ScopeError,'BROWSER_START_TIMEOUT'):
+                    await within_stage(operation(),transport,'BROWSER_START_TIMEOUT',startup_limit=.001)
+        asyncio.run(run())

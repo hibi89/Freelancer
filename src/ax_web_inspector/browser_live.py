@@ -130,7 +130,7 @@ async def _inspect(pw, proxy, network, executable, observations, responses, fail
 
     transport = network.transport
     browser = await startup_stage(pw.chromium.launch(**proxy.launch_options(executable), timeout=STARTUP_LIMIT*1000),
-                                  transport, "BROWSER_START_TIMEOUT", "Chromium 시작", progress)
+                                  transport, "BROWSER_START_TIMEOUT", "Chromium 프로세스", progress)
     try:
         probe = await startup_stage(browser.new_context(**CONTEXT_OPTIONS), transport,
                                     "BROWSER_CONTEXT_TIMEOUT", "Chromium 초기 컨텍스트", progress)

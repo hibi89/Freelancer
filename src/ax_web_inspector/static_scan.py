@@ -7,6 +7,7 @@ from .report_context import capture_context
 from .checks.behavior_resources import inspect_resources
 from .orchestrator_priority import improvement_plan
 from .orchestrator_score import attach_score
+from .diagnosis_status import diagnosis_status
 
 
 def inspect_http(package, plan, *, cancelled=lambda: False, lighthouse_path=None, progress=lambda _: None):
@@ -170,7 +171,7 @@ def main(argv=None):
         from .report import export_report
         try:
             folder, manifest=export_report(result,args.output,executable_path=executable)
-            print(json.dumps({'status':manifest['status'],'folder':str(folder),'sale_approved':False},ensure_ascii=False))
+            print(json.dumps({'status':manifest['status'],'diagnosis':diagnosis_status(result),'folder':str(folder),'sale_approved':False},ensure_ascii=False))
         except (OSError,ScopeError):
             print(json.dumps({'status':'REPORT_EXPORT_FAILED','sale_approved':False}))
     else:

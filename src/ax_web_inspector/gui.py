@@ -330,7 +330,7 @@ def main(argv=None):
         if not args.output:parser.error('--output is required')
         try:
             import sys
-            result=run_full_demo(args.package,args.output,progress=lambda stage: print(stage, file=sys.stderr, flush=True))
+            result=run_full_demo(args.package,args.output,progress=lambda stage: print(json.dumps({'stage':stage},ensure_ascii=True), file=sys.stderr, flush=True))
         except ScopeError as exc:
             print(json.dumps({'status':str(exc),'sale_approved':False},ensure_ascii=False));return 2
         except Exception:

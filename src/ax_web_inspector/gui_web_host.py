@@ -220,6 +220,29 @@ def attach(page, session):
     page.expose_binding('axHost', dispatch)
 
 
+def startup_failure(code, *, notify=False):
+    message = guidance_for(code, REMEDIES)
+    print(json.dumps({'status': code, 'guidance': message, 'sale_approved': False}, ensure_ascii=True))
+    # The default Windows desktop entry point has no persistent console.
+    # Never silently fall back or ask for permission to bypass security.
+    if notify:
+        import os
+        if os.name == 'nt':
+            root = None
+            try:
+                import tkinter as tk
+                from tkinter import messagebox
+                root = tk.Tk()
+                root.withdraw()
+                messagebox.showerror('AX Web Inspector — 시작 실패', code+'\n'+message, parent=root)
+            except Exception:
+                pass  # Safe console JSON remains available.
+            finally:
+                if root is not None:
+                    root.destroy()
+    return 2
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description='AX Web Inspector local web UI development host',
@@ -263,11 +286,9 @@ def main(argv=None):
     except ScopeError as exc:
         code = str(exc)
         code = code if re.fullmatch('[A-Z_]{1,64}', code) else 'EXECUTION_FAILED'
-        print(json.dumps({'status': code, 'guidance': guidance_for(code, REMEDIES), 'sale_approved': False}, ensure_ascii=True))
-        return 2
+        return startup_failure(code, notify=args.output is None)
     except Exception:
-        print(json.dumps({'status': 'WEB_UI_START_FAILED', 'sale_approved': False}))
-        return 2
+        return startup_failure('WEB_UI_START_FAILED', notify=args.output is None)
     finally:
         if session is not None:
             session.close()

@@ -91,7 +91,8 @@ def open_report_folder(folder):
 def status_text(status, verified_folder=False, diagnosis=None):
     if status in SAVED:
         if diagnosis and diagnosis['state'] in ('FAILED_NO_RESPONSE', 'INCOMPLETE', 'CANCELLED'):
-            return diagnosis['label'] + (' · 실패/부분 보고서 파일 저장' if verified_folder else ' · 파일 무결성 확인 실패')
+            reasons = ', '.join(diagnosis['reasons'][:3])
+            return diagnosis['label'] + (' · '+reasons if reasons else '') + (' · 실패/부분 보고서 파일 저장' if verified_folder else ' · 파일 무결성 확인 실패')
         return '부분 진단 보고서 저장 완료' if verified_folder else '보고서 저장 응답 수신 · 파일 무결성 확인 실패'
     if status == 'CANCELLED':
         return '진단 취소 완료 · 결과 미저장'
