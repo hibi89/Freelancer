@@ -58,3 +58,23 @@ class AuditRegression(unittest.TestCase):
                 with self.assertRaisesRegex(ScopeError,'BROWSER_START_TIMEOUT'):
                     await within_stage(operation(),transport,'BROWSER_START_TIMEOUT',startup_limit=.001)
         asyncio.run(run())
+
+    def test_lighthouse_failure_counters_unknown(self):
+        from ax_web_inspector.checks.performance_runner import unmeasured
+        from ax_web_inspector.checks.performance_report import clean_lab_runs
+        from ax_web_inspector.checks.performance_status import complete_lab_runs
+        counters = ('blocked_requests', 'network_errors', 'http_errors')
+        for status, reason in (('ERROR', 'LIGHTHOUSE_TIMEOUT'), ('NOT_RUN', 'LIGHTHOUSE_RUNTIME_MISSING')):
+            row = unmeasured(0, status, reason)
+            self.assertTrue(all(row[k] is None for k in counters))
+            self.assertEqual(clean_lab_runs([row], 1), [row])
+            legacy = dict(row, **{k: 0 for k in counters})
+            self.assertEqual(clean_lab_runs([legacy], 1), [row])
+            self.assertFalse(complete_lab_runs([row], 1))
+            for invalid in (True, -1, '0', 10000001):
+                with self.assertRaises(ScopeError):
+                    clean_lab_runs([dict(row, blocked_requests=invalid)], 1)
+            missing = dict(row)
+            del missing['blocked_requests']
+            with self.assertRaises(ScopeError):
+                clean_lab_runs([missing], 1)

@@ -72,8 +72,16 @@ def clean_lab_runs(runs, count):
         elif (status not in ('ERROR', 'NOT_RUN') or evidence is not None or not isinstance(reason, str)
               or not re.fullmatch(r'[A-Z_]{1,64}', reason)):
             raise ScopeError('LIGHTHOUSE_EVIDENCE_INVALID')
-        if any(type(run.get(key)) is not int or not 0 <= run[key] <= 10000000 for key in counters):
-            raise ScopeError('LIGHTHOUSE_EVIDENCE_INVALID')
+        for key in counters:
+            if key not in run:
+                raise ScopeError('LIGHTHOUSE_EVIDENCE_INVALID')
+            value = run[key]
+            if status != 'MEASURED' and value is None:
+                continue
+            if type(value) is not int or not 0 <= value <= 10000000:
+                raise ScopeError('LIGHTHOUSE_EVIDENCE_INVALID')
+        # Earlier failure rows emitted placeholder zeroes, not observations.
+        # Without measured evidence no counter is asserted, even on import.
         result.append({'page':page, 'status':status, 'reason':reason, 'evidence':evidence,
-                       **{key:run[key] for key in counters}})
+                       **{key:run[key] if status == 'MEASURED' else None for key in counters}})
     return result

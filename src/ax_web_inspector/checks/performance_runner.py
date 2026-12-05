@@ -217,7 +217,7 @@ async def _audit_page(proxy, network, executable, runtime, index, response):
 
 def unmeasured(index, status, reason):
     return {"page": index, "status": status, "reason": reason, "evidence": None,
-            "blocked_requests": 0, "network_errors": 0, "http_errors": 0}
+            "blocked_requests": None, "network_errors": None, "http_errors": None}
 
 
 async def audit_pages(proxy, network, executable, responses, *, progress=lambda _: None):

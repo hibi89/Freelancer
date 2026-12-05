@@ -521,3 +521,8 @@
 - 잔여 출시 차단: T01 Chromium/Playwright 드라이버 Node/Python/OpenSSL 보안 패치된 지원 배포판 확보·검증; T02 고객 OS egress 독립 경계, T05 정리 단계 무한 대기/실패 측정의 미확인값 표기, T07 깨끗한 DELUXE 실환경 재검증, T08 재배포 권리/SBOM/고지 의무 검증. T06 신뢰 모델 잔여, UI 실제 작은 창/DPI/키보드 및 독립 재검수도 미완료. 원래 감사·실패 로그와 산출물 보존.
 - 다음 우선 실행: 네트워크 비활성 새 Windows Sandbox의 DELUXE 1차 시작과 실패 증거를 먼저 수집; 변경 경로 테스트만 선행. 제품 코드 및 권리 조건이 달라지면 필요한 추가 회귀, 별도 독립 재감사 및 High 최종 인수. 상세: [FOLLOWUP_RUNTIME_AND_REGRESSION_20261205.md](docs/audits/FOLLOWUP_RUNTIME_AND_REGRESSION_20261205.md).
 - P1/P2 공식률 UNASSESSED 유지. 이전 독립 감사 결과를 완료로 전환하지 않음. RELEASE HOLD, 권한 변경·유료 결제·상용 출시·크몽 등록 금지.
+
+## 2026-12-05 KST — T05 Lighthouse 실패 카운터의 미관측 상태 수정
+- 시작 HEAD 08d5e3dd10d8d533645bff45f71029ab46fa20a0; 감사 기준 c43636894f11319d5194a5e8ee45832ed229d501. SWU-06/08, R09/R13. 본 커밋에서 실패/미실행 카운터를 null로 반환하고 보고서 검증 경계에서도 이전 실패 행의 수치 placeholder를 null로 정규화한다. 정상 MEASURED의 정수 카운터 및 전체 지표 수용 기준은 유지. HTML에는 미관측을 명시한다. 기존 감사 로그/산출물은 수정하지 않는다.
+- 변경 경로 performance_runner.py, performance_report.py, report.py 및 기존 감사/브라우저 회귀 2종. Linux Python 3.13.5 발췌 하네스 3/3 PASS, py_compile PASS. 실제 변경 함수 FNV-1a/문자수 unmeasured 52a1b9b5/202, clean_lab_runs 7c6d0ae8/1696; measured evidence 검증 의존성은 통제 stub 사용(전체 제품 테스트 아님). Git checkout DNS 실패, 실제 저장소 전체 테스트/HTML 렌더/Windows/EXE/CI NOT_RUN.
+- T05 부분 수정: 종료 유예 및 소유 프로세스 회수는 미완료. 정리 await를 단순 취소해 네트워크 소유권을 해제하지 않는다. 다음 Windows Luna 인계: 기존 DELUXE clean Sandbox 실패 보존 및 정확 최신 SHA의 1차 실행; test_audit_regression_20261205.py, test_browser_live.py, test_performance_report.py, test_performance_status.py 관련 회귀. T01/T02/T07/T08와 T06, 실제 UI/재감사 차단 유지. P1/P2 공식률 UNASSESSED; P1 후보 0/10, P2 수용 0/16 유지. RELEASE HOLD. 권한/비용/운영/main/원본/상용 변경 없음.

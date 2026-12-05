@@ -180,7 +180,7 @@ def render_html(result):
             label = 'FULL_METRICS' if complete else 'PARTIAL_METRICS' if measured else run['status']
             performance += '<h3>페이지 '+e(run['page'])+' · '+e(label)+'</h3><p>성능 지표 측정 '+e(len(measured))+' / '+e(len(LAB_TARGETS))+' · 미측정: '+e(', '.join(key for key in LAB_TARGETS if key not in measured) or '없음')+' · 측정 완료는 성능 품질 통과를 뜻하지 않습니다.</p>'
             if run['evidence'] is None:
-                performance += '<p>'+e(run['reason'])+'</p>'
+                performance += '<p>'+e(run['reason'])+'</p><p>정책 차단 · 자원 연결 오류 · 자원 HTTP 오류: 미관측 (0건으로 판정하지 않음)</p>'
             else:
                 performance += ('<p>정책 차단 '+e(run['blocked_requests'])+' · 자원 연결 오류 '
                                 +e(run['network_errors'])+' · 자원 HTTP 오류 '+e(run['http_errors'])+'</p>'

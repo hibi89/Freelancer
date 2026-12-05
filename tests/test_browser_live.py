@@ -14,7 +14,7 @@ import time
 import unittest
 from unittest.mock import patch
 
-from ax_web_inspector.report import export_report, validate_result
+from ax_web_inspector.report import export_report, render_html, validate_result
 from ax_web_inspector.scope import PinnedConnection, ScanPlan, ScopeError
 from ax_web_inspector.static_scan import inspect_browser, main
 
@@ -212,6 +212,9 @@ class ScopedBrowserTests(unittest.TestCase):
             result = inspect_browser('DELUXE', plan, executable_path=CHROMIUM)
         self.assertEqual(result['coverage']['received'], 1)
         self.assertEqual(result['lighthouse_runs'][0]['reason'], 'LIGHTHOUSE_RUNTIME_MISSING')
+        run = validate_result(result)['lighthouse_runs'][0]
+        self.assertTrue(all(run[k] is None for k in ('blocked_requests', 'network_errors', 'http_errors')))
+        self.assertIn('미관측 (0건으로 판정하지 않음)', render_html(result))
         self.assertTrue(any(row['req'] == 'R07' and row['outcome'] == 'PASS' for row in result['findings']))
 
     @unittest.skipUnless(os.environ.get('DISPLAY') or os.name == 'nt', 'GUI display required')
