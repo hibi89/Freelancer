@@ -59,3 +59,57 @@ class BoundaryTests(unittest.IsolatedAsyncioTestCase):
         await routes.route(retired)
         retired.abort.assert_awaited_once()
         self.assertEqual(network.get.await_count, 1)
+
+    async def test_lighthouse_seed_uses_only_empty_scoped_document_with_original_policy(self):
+        from ax_web_inspector.checks.performance_runner import _prepare_audit_page
+
+        target = 'https://fixture.test/'
+        resource = target + 'approved.js'
+        plan = ScanPlan(target, True, True, resources=(resource,))
+        network = BrowserResponses(ScopedTransport(plan))
+        network.get = AsyncMock()
+        body = b'<h1>Only the measured navigation can load this body</h1>'
+        headers = (('cross-origin-opener-policy', 'same-origin'),
+                   ('cross-origin-embedder-policy', 'require-corp'),
+                   ('content-security-policy', "object-src 'none'"))
+        response = Response(200, body, None, 'text/html; charset=utf-8', target, headers)
+        frame = object()
+        page = SimpleNamespace(main_frame=frame, route=AsyncMock(), unroute_all=AsyncMock())
+
+        def request(url, *, resource_type='document', method='GET', request_frame=frame):
+            return SimpleNamespace(
+                request=SimpleNamespace(url=url, method=method, resource_type=resource_type, frame=request_frame,
+                                        is_navigation_request=lambda: resource_type == 'document'),
+                abort=AsyncMock(), fulfill=AsyncMock())
+
+        foreign = request('https://other.test/')
+        subframe = request(target, request_frame=object())
+        non_get = request(target, method='POST')
+        script = request(resource, resource_type='script')
+        document = request(target)
+        second = request(target)
+
+        async def navigate(url, *, wait_until):
+            self.assertEqual((url, wait_until), (target, 'load'))
+            handler = page.route.await_args.args[1]
+            for route in (foreign, subframe, non_get, script, document, second):
+                await handler(route)
+            return SimpleNamespace(status=200)
+
+        page.goto = AsyncMock(side_effect=navigate)
+        await _prepare_audit_page(page, network, target, response)
+
+        for denied in (foreign, subframe, non_get, script, second):
+            denied.abort.assert_awaited_once()
+            denied.fulfill.assert_not_awaited()
+        document.fulfill.assert_awaited_once()
+        delivered = document.fulfill.await_args.kwargs
+        self.assertNotIn(body, delivered['body'])
+        self.assertEqual(delivered['headers']['cross-origin-opener-policy'], 'same-origin')
+        self.assertEqual(delivered['headers']['cross-origin-embedder-policy'], 'require-corp')
+        self.assertIn('sandbox allow-scripts allow-same-origin', delivered['headers']['content-security-policy'])
+        self.assertIn("object-src 'none',", delivered['headers']['content-security-policy'])
+        self.assertEqual(delivered['headers']['cache-control'], 'no-store')
+        self.assertEqual(response.body, body)
+        network.get.assert_not_awaited()
+        page.unroute_all.assert_awaited_once_with(behavior='wait')

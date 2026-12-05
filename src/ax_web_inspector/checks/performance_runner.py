@@ -1,6 +1,7 @@
 """Run the pinned Lighthouse locally in a Chromium page owned by the guard."""
 import asyncio
 from contextlib import suppress
+from dataclasses import replace
 import json
 import os
 from pathlib import Path
@@ -20,6 +21,7 @@ from .performance import ACCESSIBILITY, LAB_HEIGHT, LAB_SCALE, LAB_WIDTH, LIGHTH
 
 
 _OUTPUT_LIMIT = 64 * 1024
+_EMPTY_DOCUMENT = b'<!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"><head><title></title></head><body></body></html>'
 _NODE_RUNNER = NODE_AUDIT_DIAGNOSTICS + r"""
 import {createRequire} from 'node:module';
 import {join} from 'node:path';
@@ -36,7 +38,7 @@ const {default: puppeteer} = createRequire(entry)('puppeteer-core');
 const browser = await puppeteer.connect({browserWSEndpoint: endpoint, defaultViewport: null});
 try {
   const pages = await browser.pages();
-  if (pages.length !== 1 || pages[0].url() !== 'about:blank') process.exitCode = 22;
+  if (pages.length !== 1 || pages[0].url() !== new URL(url).href) process.exitCode = 22;
   else {
     const {lhr} = await lighthouse(url, {logLevel: 'silent'}, {
       extends: 'lighthouse:default',
@@ -44,7 +46,7 @@ try {
         onlyAudits: ids,
         formFactor: 'mobile', throttlingMethod: 'simulate',
         screenEmulation: {...screen, mobile: true, disabled: false},
-        disableStorageReset: true,
+        disableStorageReset: true, skipAboutBlank: true,
       },
     }, pages[0]);
     const {width, height, deviceScaleFactor} = lhr.configSettings.screenEmulation;
@@ -204,6 +206,35 @@ async def _close_audit_resource(operation, label, progress):
     progress(f'Lighthouse {label} 정리 완료 · {time.monotonic()-started:.3f}초')
 
 
+async def _prepare_audit_page(page, network, target, response):
+    """Commit an empty document under the target policy before tracing starts."""
+    from playwright.async_api import Error
+
+    # A first navigation from about:blank can change renderers mid-trace and
+    # lose navigationStart (upstream Lighthouse #15382). Keep the real body
+    # for the measured navigation and preserve the target's response headers.
+    seed = PageRoutes(network, page, target, replace(response, body=_EMPTY_DOCUMENT))
+
+    async def only_seed_document(route):
+        if route.request.resource_type == 'document':
+            await seed.route(route)
+        else:
+            await route.abort()
+
+    # The context already has its deny proxy, offline routing and WebSocket
+    # guard. This temporary page route never fetches from the transport.
+    await page.route('**/*', only_seed_document)
+    try:
+        try:
+            committed = await page.goto(target, wait_until='load')
+        except Error:
+            raise ScopeError(seed.error or network.failure or 'LIGHTHOUSE_RENDERER_PREPARATION_FAILED') from None
+        if seed.error or network.failure or not seed.response or committed is None or committed.status != response.status:
+            raise ScopeError(seed.error or network.failure or 'LIGHTHOUSE_RENDERER_PREPARATION_FAILED')
+    finally:
+        await page.unroute_all(behavior='wait')
+
+
 async def _run_audit(browser, endpoint, proxy, network, runtime, index, response,
                      *, owner=None, progress=lambda _: None):
     from playwright.async_api import Error
@@ -216,6 +247,7 @@ async def _run_audit(browser, endpoint, proxy, network, runtime, index, response
         routes = PageRoutes(network, page, target, response)
         try:
             await routes.install(context)
+            await _prepare_audit_page(page, network, target, response)
             started = time.monotonic()
             raw = await _node(runtime, endpoint, target, job=owner.job if owner is not None else None)
             progress(f'Lighthouse 측정 및 Node 종료 완료 · {time.monotonic()-started:.3f}초')

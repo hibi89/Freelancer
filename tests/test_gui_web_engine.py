@@ -3,6 +3,7 @@
 Run full lab only with AXWI_TEST_FULL_LAB=1 and approved local runtimes.
 No mocks for worker, result validation, report files or history.
 """
+from dataclasses import replace
 import os
 from pathlib import Path
 import shutil
@@ -102,6 +103,30 @@ class EngineWebTests(unittest.TestCase):
     @unittest.skipUnless(os.environ.get('AXWI_TEST_FULL_LAB') == '1', 'explicit local full lab test')
     def test_three_packages_actual_browser_and_lab(self):
         self._exercise('SYNTHETIC_BROWSER_FIXTURE', 'PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED')
+
+    @unittest.skipUnless(os.environ.get('AXWI_TEST_FULL_LAB') == '1', 'explicit local full lab test')
+    def test_https_lab_with_coop_and_coep(self):
+        from ax_web_inspector.checks.performance_status import complete_lab_runs
+        from ax_web_inspector.static_scan import _SyntheticScopedTransport, inspect_synthetic_browser
+
+        original = _SyntheticScopedTransport._request
+        requests = []
+
+        def isolated_fixture(transport, url, method='GET', **kwargs):
+            requests.append((url, method))
+            response = original(transport, url, method, **kwargs)
+            if response.content_type.startswith('text/html'):
+                return replace(response, render_headers=(*response.render_headers,
+                    ('cross-origin-opener-policy', 'same-origin'),
+                    ('cross-origin-embedder-policy', 'require-corp')))
+            return response
+
+        with patch.object(_SyntheticScopedTransport, '_request', isolated_fixture):
+            result = inspect_synthetic_browser('DELUXE', executable_path=CHROMIUM)
+        self.assertEqual(requests, [('https://fixture.test/robots.txt', 'GET'),
+                                    ('https://fixture.test/', 'GET')])
+        runs = result['lighthouse_runs']
+        self.assertTrue(complete_lab_runs(runs, result['page_count']), runs)
 
 
 class SyntheticModeTests(unittest.TestCase):
