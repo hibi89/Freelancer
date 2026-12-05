@@ -1,0 +1,107 @@
+[
+  {
+    "profile": "STANDARD",
+    "file": "AXWebInspector-DEV.exe",
+    "version": null,
+    "sha256": "7458a4ce5526e2b42c15fadae2ce6495f18007062e2eecd62961ff65b58e82ac",
+    "bytes": 3883871
+  },
+  {
+    "profile": "STANDARD",
+    "file": "runtime\\chromium\\chrome.exe",
+    "version": "158.0.8127.107",
+    "sha256": "9c481d857073aaeac1129749fa329efda9df5125b956a46c0fffde4b7b419d9d",
+    "bytes": 4209664
+  },
+  {
+    "profile": "STANDARD",
+    "file": "runtime\\chromium\\chrome.dll",
+    "version": "158.0.8127.107",
+    "sha256": "b9d1383ddbc330d81c4d21f667ca89d7955d4d80dbd289853c9d5f6b224b35dd",
+    "bytes": 315174400
+  },
+  {
+    "profile": "STANDARD",
+    "file": "runtime\\node\\node.exe",
+    "version": "24.23.0",
+    "sha256": "1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25",
+    "bytes": 91011912
+  },
+  {
+    "profile": "STANDARD",
+    "file": "_internal\\playwright\\driver\\node.exe",
+    "version": "24.21.0",
+    "sha256": "ba4e6d110e8c1592a1ecd390f6b05f3da124b13871a5be62b341a07a853c6c32",
+    "bytes": 93580104
+  },
+  {
+    "profile": "DELUXE",
+    "file": "AXWebInspector-DEV.exe",
+    "version": null,
+    "sha256": "a33ccc2f294700a7c97085e089e0154fbf3f250a069aa8d159793678d8253108",
+    "bytes": 3883869
+  },
+  {
+    "profile": "DELUXE",
+    "file": "runtime\\chromium\\chrome.exe",
+    "version": "158.0.8127.107",
+    "sha256": "9c481d857073aaeac1129749fa329efda9df5125b956a46c0fffde4b7b419d9d",
+    "bytes": 4209664
+  },
+  {
+    "profile": "DELUXE",
+    "file": "runtime\\chromium\\chrome.dll",
+    "version": "158.0.8127.107",
+    "sha256": "b9d1383ddbc330d81c4d21f667ca89d7955d4d80dbd289853c9d5f6b224b35dd",
+    "bytes": 315174400
+  },
+  {
+    "profile": "DELUXE",
+    "file": "runtime\\node\\node.exe",
+    "version": "24.23.0",
+    "sha256": "1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25",
+    "bytes": 91011912
+  },
+  {
+    "profile": "DELUXE",
+    "file": "_internal\\playwright\\driver\\node.exe",
+    "version": "24.21.0",
+    "sha256": "ba4e6d110e8c1592a1ecd390f6b05f3da124b13871a5be62b341a07a853c6c32",
+    "bytes": 93580104
+  },
+  {
+    "profile": "PREMIUM",
+    "file": "AXWebInspector-DEV.exe",
+    "version": null,
+    "sha256": "5e1b2e2d9c8a40bb3bed1433289121af2b86781479823ca0b9b29a8d2ad1fcc7",
+    "bytes": 3883867
+  },
+  {
+    "profile": "PREMIUM",
+    "file": "runtime\\chromium\\chrome.exe",
+    "version": "158.0.8127.107",
+    "sha256": "9c481d857073aaeac1129749fa329efda9df5125b956a46c0fffde4b7b419d9d",
+    "bytes": 4209664
+  },
+  {
+    "profile": "PREMIUM",
+    "file": "runtime\\chromium\\chrome.dll",
+    "version": "158.0.8127.107",
+    "sha256": "b9d1383ddbc330d81c4d21f667ca89d7955d4d80dbd289853c9d5f6b224b35dd",
+    "bytes": 315174400
+  },
+  {
+    "profile": "PREMIUM",
+    "file": "runtime\\node\\node.exe",
+    "version": "24.23.0",
+    "sha256": "1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25",
+    "bytes": 91011912
+  },
+  {
+    "profile": "PREMIUM",
+    "file": "_internal\\playwright\\driver\\node.exe",
+    "version": "24.21.0",
+    "sha256": "ba4e6d110e8c1592a1ecd390f6b05f3da124b13871a5be62b341a07a853c6c32",
+    "bytes": 93580104
+  }
+]

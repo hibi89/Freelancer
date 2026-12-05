@@ -1,0 +1,46 @@
+[
+  {
+    "profile": "STANDARD",
+    "report_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lh_runs": 0,
+    "lh_metric_counts": [],
+    "lh_reasons": [],
+    "manifest_file_count": 3,
+    "manifest_match": true,
+    "pdf_signature": "%PDF-",
+    "report_sale_approved": false,
+    "result_schema": null
+  },
+  {
+    "profile": "DELUXE",
+    "report_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lh_runs": 1,
+    "lh_metric_counts": [
+      5
+    ],
+    "lh_reasons": [
+      null
+    ],
+    "manifest_file_count": 3,
+    "manifest_match": true,
+    "pdf_signature": "%PDF-",
+    "report_sale_approved": false,
+    "result_schema": null
+  },
+  {
+    "profile": "PREMIUM",
+    "report_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lh_runs": 1,
+    "lh_metric_counts": [
+      0
+    ],
+    "lh_reasons": [
+      "LIGHTHOUSE_METRICS_UNAVAILABLE_AUDIT_TRACE"
+    ],
+    "manifest_file_count": 3,
+    "manifest_match": true,
+    "pdf_signature": "%PDF-",
+    "report_sale_approved": false,
+    "result_schema": null
+  }
+]

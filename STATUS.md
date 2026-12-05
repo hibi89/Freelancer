@@ -630,3 +630,10 @@
 - 같은 SHA의 첫 전체 회귀는 빌드와 브라우저 검증이 겹친 상태에서 FAIL (317 PASS, 2 FAIL, 0 ERROR, 8 SKIP (327개 실행, 379.397초)). 실제 보고서 통합 검사와 DELUXE 웹 GUI 검사에서 각각 `LIGHTHOUSE_METRICS_UNAVAILABLE_AUDIT_TRACE`가 발생했다. 추적 오류 원인은 미확정이며 실패 로그를 보존했다. 이 회차에서 브라우저 종료 정리와 5/5 실측은 빌드 EXE에서 별도로 확인했다.
 - 기존 허가된 요청, 프록시, 오프라인·서비스 워커 차단 경계를 유지하고 로컬 UI Chromium의 샌드박스를 활성화했다. 회사·시스템 브라우저를 대상으로 PID 검색이나 종료를 수행하는 코드가 없다. Playwright Windows 드라이버 접점은 사용 버전의 내부 API에 의존하므로 버전 변경 때 다시 검증한다.
 - 확인 범위는 이번 기술 결함 해결이다. 별도 독립 검수 대기, 외부 GitHub Actions CI NOT_RUN, Windows Sandbox 재검증 NOT_RUN, 바이너리 재배포 권리 미확인. **RELEASE HOLD**.
+
+## 2026-12-05 — Sol Max independent Windows revalidation of 6f0997c
+- Product HEAD 1d24a1546d566e5643fbf84484f5e3260cd94e01; verified source SHA 6f0997c3839565e7e3e6816aadf8d72118dc4cee (src/packaging/scripts/tests identical).
+- Reused prior successful STANDARD/DELUXE/PREMIUM bundles after EXE and bundle-manifest hash checks; no rebuild. STANDARD PASS; DELUXE direct Lighthouse 5/5 PASS; PREMIUM FAIL 0/5 LIGHTHOUSE_METRICS_UNAVAILABLE_AUDIT_TRACE.
+- Full Windows serial suite: 318 PASS / 1 FAIL / 0 ERROR / 8 SKIP (327, 376.5 s). DELUXE integrated Lighthouse reproduced the same trace error. RELEASE HOLD.
+- Windows Job Object lifecycle/cancellation/failed-close tests PASS; bundle-owned process count 0. One scratch profile remains from the GUI automation failure; cleanup request was blocked by automatic review and was not bypassed.
+- Real GUI and Windows Sandbox NOT_RUN due repeated CUA window-owner error and read-only feature query Error 740. Independent runtime lock absent; runtime and redistribution rights UNASSESSED. See docs/audits/INDEPENDENT_SOLMAX_REVALIDATION_6F0997_20261205.md and evidence/solmax-6f0997-20261205/.

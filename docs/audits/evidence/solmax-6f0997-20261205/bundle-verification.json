@@ -1,0 +1,32 @@
+[
+  {
+    "profile": "s",
+    "verification": {
+      "status": "BUNDLE_INTEGRITY_PASS",
+      "sha256": "32a95f7080e7d2f6974864b172b8d709a679a525f0f6a5f425a2a519499cd2c6",
+      "file_count": 6783,
+      "total_bytes": 792034187,
+      "release_approved": false
+    }
+  },
+  {
+    "profile": "d",
+    "verification": {
+      "status": "BUNDLE_INTEGRITY_PASS",
+      "sha256": "ba09042db9738d3de552caedf551bd6adbfe98611df1447da07567b7cfc35f4d",
+      "file_count": 6783,
+      "total_bytes": 792034185,
+      "release_approved": false
+    }
+  },
+  {
+    "profile": "p",
+    "verification": {
+      "status": "BUNDLE_INTEGRITY_PASS",
+      "sha256": "75e08955f1479194f0f11766c66ebad5a9c6917b0d47059a6e370d846c43b8af",
+      "file_count": 6783,
+      "total_bytes": 792034183,
+      "release_approved": false
+    }
+  }
+]

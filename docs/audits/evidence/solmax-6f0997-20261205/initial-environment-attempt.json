@@ -1,0 +1,10 @@
+{
+  "result": "FAIL_ENVIRONMENT_CONFIGURATION",
+  "python_version": "3.13.17",
+  "command": "python -m unittest discover -s tests -v",
+  "total": 120,
+  "fail": 1,
+  "errors": 72,
+  "skip": 7,
+  "cause": "PYTHONPATH=src missing: 72 import errors plus one environment-specific expectation mismatch. Original result preserved; corrected system Python run was separate."
+}

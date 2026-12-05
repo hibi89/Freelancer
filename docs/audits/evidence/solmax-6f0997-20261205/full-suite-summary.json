@@ -1,0 +1,17 @@
+{
+  "result": "FAIL",
+  "source_head": "1d24a1546d566e5643fbf84484f5e3260cd94e01",
+  "code_sha": "6f0997c3839565e7e3e6816aadf8d72118dc4cee",
+  "python_version": "3.11.9",
+  "command": "python -m unittest discover -s tests -p 'test_*.py' -v",
+  "serial": true,
+  "full_lighthouse_lab": true,
+  "elapsed_seconds": 376.5,
+  "total": 327,
+  "pass": 318,
+  "fail": 1,
+  "error": 0,
+  "skip": 8,
+  "failed_case": "test_gui_web_engine.EngineWebTests.test_three_packages_actual_browser_and_lab [DELUXE, SYNTHETIC_BROWSER_FIXTURE]",
+  "reason": "LIGHTHOUSE_METRICS_UNAVAILABLE_AUDIT_TRACE"
+}

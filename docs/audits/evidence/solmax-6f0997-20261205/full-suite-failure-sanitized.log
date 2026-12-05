@@ -1,0 +1,5 @@
+FAIL: test_three_packages_actual_browser_and_lab [package=DELUXE, mode=SYNTHETIC_BROWSER_FIXTURE]
+Expected all lighthouse_runs to have status MEASURED. Actual:
+[{"page":0,"status":"ERROR","reason":"LIGHTHOUSE_METRICS_UNAVAILABLE_AUDIT_TRACE","evidence":null,"blocked_requests":null,"network_errors":null,"http_errors":null}]
+Ran 327 tests in 376.500s
+FAILED (failures=1, skipped=8)

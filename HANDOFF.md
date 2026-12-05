@@ -610,3 +610,9 @@
 8. 직렬 전체 Windows 회귀 PASS (319 PASS, 0 FAIL, 0 ERROR, 8 SKIP (327개 실행, 268.342초)). 첫 전체 회귀의 Lighthouse 추적 오류 2건과 검증 로그를 보존했다. 소스 고지 파일 원본 바이트를 유지하려면 Windows 검증 worktree를 `core.autocrlf=false`로 체크아웃한다.
 9. 독립 검수에서 Windows 작업 개체의 중첩 여부, Playwright 내부 API 호환, 취소·오류·강제 종료 경로를 재확인한다. Windows Sandbox 및 상용 바이너리 권리 확인은 남아 있다.
 10. RELEASE HOLD 유지. 회귀 또는 호환 문제 발생 시 검증 SHA와 해당 환경 로그를 대조하고, 이 작업의 세 코드 커밋을 함께 검토해 복구한다.
+
+## 2026-12-05 KST — Sol Max independent revalidation return
+- Product HEAD 1d24a1546d566e5643fbf84484f5e3260cd94e01, code SHA 6f0997c3839565e7e3e6816aadf8d72118dc4cee. Evidence branch validation/axwi-solmax-independent-20261205; see docs/audits/INDEPENDENT_SOLMAX_REVALIDATION_6F0997_20261205.md.
+- Critical reproduction: direct PREMIUM 0/5 and exit 2; full serial suite DELUXE integration subtest returns LIGHTHOUSE_METRICS_UNAVAILABLE_AUDIT_TRACE. Preserve both logs and do not label 5/5 overall.
+- Windows Job Object cancellation/close-failure sibling-protection tests pass; direct Lighthouse browser close 0.065/0.068 sec, no bundle processes remain. One GUI-attempt scratch profile remains; cleanup request was blocked by policy review.
+- Next: web GPT investigates the trace-state/Lighthouse contract at this product SHA. After a new product SHA, request Luna revalidation. Actual GUI and Sandbox remain NOT_RUN; runtime lock, notices/rights unresolved. RELEASE HOLD and product branch unchanged.

@@ -1,0 +1,29 @@
+동봉 런타임 사전 점검
+외부 요청 없는 합성 Chromium 진단
+Playwright 드라이버 시작
+Playwright 드라이버 및 로컬 프록시 준비 · 1.980초
+Chromium 프로세스 시작
+Chromium 프로세스 완료 · 2.491초
+Chromium 초기 컨텍스트 시작
+Chromium 초기 컨텍스트 완료 · 0.030초
+Chromium 프록시 확인 시작
+Chromium 프록시 확인 완료 · 0.879초
+Chromium 초기 컨텍스트 정리 시작
+Chromium 초기 컨텍스트 정리 완료 · 0.048초
+Chromium 페이지 1/1 · 1280x720 검사 중
+Chromium 페이지 컨텍스트 정리 시작
+Chromium 페이지 컨텍스트 정리 완료 · 0.030초
+Chromium 페이지 1/1 · 390x844 검사 중
+Chromium 페이지 컨텍스트 정리 시작
+Chromium 페이지 컨텍스트 정리 완료 · 0.025초
+Chromium 프로세스 정리 시작 · Windows 작업 개체
+Chromium 프로세스 정리 완료 · 0.064초 · 소유 프로세스 0개
+전용 Chromium 임시 폴더 정리 완료 · 0.313초
+Lighthouse 페이지 1/1 측정 중
+Lighthouse 측정 및 Node 종료 완료 · 14.951초
+Lighthouse 컨텍스트 정리 시작
+Lighthouse 컨텍스트 정리 완료 · 0.043초
+Lighthouse 브라우저 정리 시작 · Windows 작업 개체
+Lighthouse 브라우저 정리 완료 · 0.068초 · 소유 프로세스 0개
+전용 Chromium 임시 폴더 정리 완료 · 0.330초
+HTML / PDF / JSON 생성

@@ -1,0 +1,26 @@
+{
+  "matching_bundle_processes_after_test": 0,
+  "axwi_profile_processes_after_test": 0,
+  "deluxe_browser_job_close_seconds": 0.065,
+  "premium_browser_job_close_seconds": 0.068,
+  "processes_after_close": 0,
+  "lifecycle_regression_cases": [
+    "failed close reaps only owned tree; sibling survives",
+    "launch failure clears driver and scratch",
+    "caller cancellation closes browser",
+    "Lighthouse cancellation reaps Node"
+  ],
+  "lifecycle_regressions": "PASS",
+  "baseline_user_chrome_main_survived": true,
+  "unrelated_processes_explicitly_terminated": 0,
+  "natural_exits_observed": [
+    "one Chrome renderer",
+    "two idle Codex helper Node processes"
+  ],
+  "remaining_profile_directories": 6,
+  "current_gui_attempt_leftover_profile": {
+    "cleanup": "automatic review rejected removal; no bypass",
+    "file_count": 147,
+    "bytes": 11114743
+  }
+}

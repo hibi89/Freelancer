@@ -1,0 +1,4 @@
+Headful STANDARD app launched and target window appeared.
+CUA failed twice because the target window could not be activated; its reported current owner was Chrome.
+Stopped after the single permitted retry per the computer-use skill.
+Actual 7-menu navigation, save/reopen, cancel, and keyboard checks: NOT_RUN.

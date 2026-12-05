@@ -1,0 +1,42 @@
+{
+  "package_count": 77,
+  "notice_count": 93,
+  "rights_status": "UNASSESSED",
+  "release_approved": false,
+  "missing_notice_records": [
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/@puppeteer/browsers/package.json",
+      "name": "@puppeteer/browsers",
+      "version": "3.3.1",
+      "declared_license": "Apache-2.0",
+      "reason": "PACKAGE_NOTICE_NOT_LOCATED"
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/puppeteer-core/package.json",
+      "name": "puppeteer-core",
+      "version": "26.0.0",
+      "declared_license": "Apache-2.0",
+      "reason": "PACKAGE_NOTICE_NOT_LOCATED"
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/speedline-core/package.json",
+      "name": "speedline-core",
+      "version": "1.4.3",
+      "declared_license": "MIT",
+      "reason": "PACKAGE_NOTICE_NOT_LOCATED"
+    },
+    {
+      "path": "runtime/chromium/",
+      "component": "chromium",
+      "reason": "COMPONENT_NOTICE_NOT_LOCATED"
+    }
+  ],
+  "native_security_status": "UNASSESSED",
+  "native_rights_status": "UNASSESSED",
+  "embedded_pdf_fonts": "NOT_RUN",
+  "independent_runtime_lock": "NOT_PROVIDED",
+  "runtime_lock_json_file_count": 0
+}
