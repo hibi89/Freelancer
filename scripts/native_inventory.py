@@ -92,14 +92,21 @@ def write_native_inventory(directory):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--bundle', required=True)
+    parser.add_argument('--expected-lock', help='Independently supplied local runtime identity lock')
     args = parser.parse_args(argv)
     try:
         data = inventory(args.bundle)
+        if args.expected_lock is not None:
+            if __package__:
+                from .runtime_lock import compare_inventory
+            else:
+                from runtime_lock import compare_inventory
+            data['runtime_lock'] = compare_inventory(data, args.expected_lock)
     except (OSError, ValueError):
         print(json.dumps({'status': 'NATIVE_INVENTORY_FAILED', 'release_approved': False}))
         return 2
     print(json.dumps(data, ensure_ascii=True, indent=2))
-    return 2 if data['critical_gaps'] else 0
+    return 2 if data['critical_gaps'] or data.get('runtime_lock', {}).get('status') == 'MISMATCH' else 0
 
 
 if __name__ == '__main__':
