@@ -192,7 +192,7 @@ async def _run_audit(browser, profile, proxy, network, runtime, index, response)
 
 
 async def _audit_page(proxy, network, executable, runtime, index, response):
-    from playwright.async_api import async_playwright
+    from playwright.async_api import async_playwright, Error
 
     profile = None
     transport = network.transport
@@ -208,8 +208,12 @@ async def _audit_page(proxy, network, executable, runtime, index, response):
                 return await within_stage(_run_audit(browser, profile, proxy, network, runtime, index, response),
                                           transport, "LIGHTHOUSE_TIMEOUT")
             finally:
-                with suppress(TimeoutError):
+                try:
                     await asyncio.wait_for(browser.close(), timeout=3)
+                except TimeoutError:
+                    raise ScopeError("LIGHTHOUSE_CLEANUP_DELAYED") from None
+                except (OSError, Error):
+                    raise ScopeError("LIGHTHOUSE_CLEANUP_FAILED") from None
     finally:
         if profile is not None and profile.exists():
             raise ScopeError("LIGHTHOUSE_PROFILE_CLEANUP_FAILED")
@@ -228,11 +232,14 @@ async def audit_pages(proxy, network, executable, responses, *, progress=lambda 
     except ScopeError as exc:
         return [unmeasured(index, "NOT_RUN", str(exc)) for index in range(len(network.plan.pages))]
     result = []
+    cleanup_failure = None
     for index, url in enumerate(network.plan.pages):
         response = responses.get(url)
         if network.transport.cancelled() or network.failure:
             reason = "CANCELLED" if network.transport.cancelled() else network.failure
             result.append(unmeasured(index, "NOT_RUN", reason))
+        elif cleanup_failure:
+            result.append(unmeasured(index, "NOT_RUN", "LIGHTHOUSE_PREVIOUS_CLEANUP_FAILED"))
         elif response is None or not 200 <= response.status < 300:
             result.append(unmeasured(index, "NOT_RUN", "LIGHTHOUSE_PAGE_UNAVAILABLE"))
         elif response.content_type.split(";", 1)[0].strip().lower() not in ("text/html", "application/xhtml+xml"):
@@ -244,5 +251,8 @@ async def audit_pages(proxy, network, executable, responses, *, progress=lambda 
             except (OSError, Error, ScopeError) as exc:
                 reason = str(exc) if isinstance(exc, ScopeError) else "LIGHTHOUSE_RUN_FAILED"
                 row = unmeasured(index, "NOT_RUN" if reason == "CANCELLED" else "ERROR", reason)
+                if reason in ("LIGHTHOUSE_CLEANUP_DELAYED", "LIGHTHOUSE_CLEANUP_FAILED", "LIGHTHOUSE_PROFILE_CLEANUP_FAILED"):
+                    cleanup_failure = reason
+                    progress('Lighthouse 정리 실패 · 후속 측정 중단')
             result.append(row)
     return result

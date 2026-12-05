@@ -127,3 +127,37 @@ class BrowserProgressTests(unittest.IsolatedAsyncioTestCase):
             _, _, failures, _ = await _run(transport, None, False, Mock())
         self.assertEqual(order, ['proxy open','driver open','driver close','proxy close'])
         self.assertEqual(failures, [{'page':0,'reason':'BROWSER_PAGE_TIMEOUT'}])
+
+    async def test_cleanup_failure_preserves_single_page_coverage(self):
+        from ax_web_inspector.browser_live import _run
+        from ax_web_inspector.scope import ScopeError
+        transport = SimpleNamespace(cancelled=lambda:False, plan=object())
+        progress = []
+
+        @asynccontextmanager
+        async def manager():
+            yield object()
+
+        async def inspect(pw, proxy, network, executable, observations, responses, failures, record, progress):
+            failures.append({'page':0,'reason':'BROWSER_PAGE_TIMEOUT'})
+            raise ScopeError('BROWSER_CLEANUP_DELAYED')
+
+        with patch('ax_web_inspector.browser_live.DenyProxy', return_value=SimpleNamespace(listening=manager)), patch('playwright.async_api.async_playwright', manager), patch('ax_web_inspector.browser_live._inspect', inspect):
+            _, _, failures, _ = await _run(transport, None, False, Mock(), progress.append)
+        self.assertEqual(failures, [{'page':0,'reason':'BROWSER_PAGE_TIMEOUT'}])
+        self.assertTrue(any('최초 실패 사유 보존' in line for line in progress))
+
+    async def test_lighthouse_cleanup_failure_stops_subsequent_pages(self):
+        from ax_web_inspector.checks.performance_runner import audit_pages
+        from ax_web_inspector.scope import ScopeError
+        urls = ('https://fixture.test/a', 'https://fixture.test/b')
+        network = SimpleNamespace(plan=SimpleNamespace(pages=urls), transport=SimpleNamespace(cancelled=lambda:False), failure=None)
+        responses = {u:SimpleNamespace(status=200, content_type='text/html') for u in urls}
+        for reason in ('LIGHTHOUSE_CLEANUP_DELAYED', 'LIGHTHOUSE_CLEANUP_FAILED', 'LIGHTHOUSE_PROFILE_CLEANUP_FAILED'):
+            with self.subTest(reason=reason), patch('ax_web_inspector.checks.performance_runner._runtime', return_value=object()), patch('ax_web_inspector.checks.performance_runner._audit_page', new_callable=AsyncMock) as audit:
+                audit.side_effect = ScopeError(reason)
+                rows = await audit_pages(None, network, None, responses)
+                self.assertEqual([r['status'] for r in rows], ['ERROR','NOT_RUN'])
+                self.assertEqual(rows[0]['reason'], reason)
+                self.assertEqual(rows[1]['reason'], 'LIGHTHOUSE_PREVIOUS_CLEANUP_FAILED')
+                audit.assert_awaited_once()

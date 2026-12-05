@@ -233,7 +233,9 @@ async def _run(transport, executable, lighthouse, record, progress=lambda _: Non
         if not failures:
             failures.append({"page": 0, "reason": reason})
         elif reason == 'BROWSER_CLEANUP_DELAYED':
-            failures.append({"page": failures[-1]['page'], "reason": reason})
+            # Keep the original page failure; report coverage permits at most
+            # one failure row per requested page. Cleanup delay is in progress.
+            progress('Chromium 추가 정리 지연 · 최초 실패 사유 보존')
     return observations, responses, failures, audits
 
 
