@@ -64,7 +64,7 @@ def verified_report(root, run_id):
         root = local_directory(root, allow_relative=True)
         path, manifest, _ = _candidate(root, run_id)
         require_package(manifest['package'])
-        verified = report_folder(path, root, manifest['status'])
+        verified = report_folder(path, root, manifest['status'], expected_manifest=manifest)
         if verified is None:
             raise ValueError('HISTORY_INTEGRITY')
         result_path = verified / 'result.json'

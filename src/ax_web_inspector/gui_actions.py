@@ -23,7 +23,7 @@ HELP = ('AX Web Inspector · 로컬 진단 안내\n\n'
         '현재 개발 검증용 부분 진단이며 상용 출시 승인이 아닙니다.')
 
 
-def report_folder(folder, parent, status):
+def report_folder(folder, parent, status, *, expected_manifest=None):
     """Return a completed local run directory only after checking actual hashes."""
     if status not in SAVED or not folder or not parent:
         return None
@@ -35,8 +35,11 @@ def report_folder(folder, parent, status):
         if run.parent != root or not re.fullmatch(r'axwi-[0-9a-f]{32}', run.name):
             return None
         manifest = run / 'manifest.json'
-        data = json.loads(read_report_bytes(manifest, 16384))
+        raw = read_report_bytes(manifest, 16384)
+        data = json.loads(raw)
         if not isinstance(data, dict) or data.get('status') != status or data.get('sale_approved') is not False:
+            return None
+        if expected_manifest is not None and data != expected_manifest:
             return None
         files = data.get('files')
         if not isinstance(files, dict) or set(files) != FILES:
@@ -44,6 +47,8 @@ def report_folder(folder, parent, status):
         for name, digest in files.items():
             if not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest) or _report_digest(run / name) != digest:
                 return None
+        if read_report_bytes(manifest, 16384) != raw:
+            return None
         return run
     except (OSError, ValueError, RuntimeError, RecursionError):
         return None

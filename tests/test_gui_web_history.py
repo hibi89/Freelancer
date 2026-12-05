@@ -61,12 +61,25 @@ class HistoryTests(unittest.TestCase):
     def test_result_changed_after_folder_check(self):
         original = h.report_folder
 
-        def replace_after_check(*args):
-            verified = original(*args)
+        def replace_after_check(*args, **kwargs):
+            verified = original(*args, **kwargs)
             self.assertIsNotNone(verified)
             (self.path/'result.json').write_text(json.dumps(self.result) + '\n', encoding='utf-8')
             return verified
 
         with patch.object(h, 'report_folder', side_effect=replace_after_check):
+            with self.assertRaisesRegex(ScopeError, 'REPORT_NOT_VERIFIED'):
+                h.verified_report(self.root, self.run_id)
+
+    def test_manifest_swap_before_hash_check(self):
+        original = h.report_folder
+
+        def replace_before_check(*args, **kwargs):
+            (self.path/'report.pdf').write_bytes(b'replacement')
+            self.manifest['files']['report.pdf'] = hashlib.sha256(b'replacement').hexdigest()
+            self.write_manifest()
+            return original(*args, **kwargs)
+
+        with patch.object(h, 'report_folder', side_effect=replace_before_check):
             with self.assertRaisesRegex(ScopeError, 'REPORT_NOT_VERIFIED'):
                 h.verified_report(self.root, self.run_id)

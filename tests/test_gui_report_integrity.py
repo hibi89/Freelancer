@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
+from ax_web_inspector import gui_actions
 from ax_web_inspector.gui_actions import report_folder, FILES
 
 STATUS = 'PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED'
@@ -44,3 +46,19 @@ class ReportIntegrityTests(unittest.TestCase):
             except OSError:
                 self.skipTest('symlink unavailable')
             self.assertIsNone(report_folder(run, d, STATUS))
+
+    def test_manifest_changed_during_hash_check(self):
+        with tempfile.TemporaryDirectory() as d:
+            run = self.fixture(d)
+            original = gui_actions._report_digest
+
+            def change_manifest(path):
+                digest = original(path)
+                manifest = run/'manifest.json'
+                data = json.loads(manifest.read_text())
+                data['changed'] = True
+                manifest.write_text(json.dumps(data))
+                return digest
+
+            with patch.object(gui_actions, '_report_digest', side_effect=change_manifest):
+                self.assertIsNone(report_folder(run, d, STATUS))
