@@ -685,3 +685,9 @@
 - STANDARD/DELUXE/PREMIUM EXE 빌드·실행 및 6,479파일 번들 무결성 통과, Chrome 실행 바이너리 0개. npm 3개 검토 고지를 각 3/3 SHA 일치 포함. DELUXE/PREMIUM 각각 첫 시도 10/10의 Lighthouse 5/5, HTML/PDF/JSON 저장·해시·재열기 통과. 회수 단계·기존 사용자 Chrome 보호 및 전체 직렬 회귀 상세는 [감사 보고서](docs/audits/INSTALLED_CHROME_WINDOWS_VALIDATION_4CC83E1_20261206.md)와 evidence 참조.
 - 첫 전체 회귀는 `AX_LIGHTHOUSE_ROOT` 미설정으로 3 FAIL/1 ERROR/11 SKIP (329 PASS), 실패 보존. 런타임 지정 보정 재실행 344 테스트: 335 PASS/0 FAIL/0 ERROR/9 SKIP. 초기 PyInstaller MAX_PATH 실패도 짧은 출력 루트 사용 후 재빌드 PASS로 기록.
 - 남은 차단: npm 인벤토리의 `runtime/node/` 고지 누락, 전체 재배포/상용 권리 및 보안 승인 UNASSESSED. GUI 7개 항목은 관찰했지만 실제 수동 조작은 사용자 입력/게임 화면으로 중지. Sandbox는 DISM 오류 740으로 확인·실행 SKIP, 깨끗한 Windows와 OS egress NOT_RUN. GUI 검증 세션의 소유 Node/Chrome은 데스크톱 사용자 입력 감지로 종료하지 않아 현재 실행 중이며 고아는 아님. RELEASE HOLD 유지, main 병합·상용 출시 없음.
+
+
+## 2026-12-06 KST — SWU-10/R15/R16 Node 고지 및 검증 인수
+- 823a4afac66cd009f82a983f2d57566ce5cef022 검증 증거 16파일 fast-forward 완료, 제품 코드 4cc83e168e06fb6aeb9e669bb4a2e91928c91d27 동일. 독립 lock 5/5, EXE 3종, 20회 연속 5/5, npm 고지 3/3, 전체 335 PASS/9 SKIP, GUI 수동 SKIP, clean Windows/OS egress NOT_RUN. 기존 실패 및 사용자 Chrome 보존.
+- 새 코드 bc127d8a569248d2fc928193d9bebaa7ef3e657f: Node 공식 tag LICENSE 원본과 검증된 win-x64 Node SHA-256에 제한된 자동 staging. 원본과 로컬 입력 불변, 국소 fixture 4/4 PASS 및 py_compile PASS, 실제 Windows/전체 build_dev/CI NOT_RUN. [상세 근거 및 남은 권리·보안](docs/audits/RUNTIME_NOTICE_RIGHTS_PRE_REVIEW_20261206.md). 새 bundle 고지 포함 실증 필요.
+- lock 실제 73개 license/integrity 선언 조사; axe-core MPL source 제공·안내, 타 구성요소/폰트 권리 확인 필요. OpenSSL 3.5.10 보안 패치 및 Python 3.13.18 source-only, Node 후속 패치 검토; 지원 Windows 신뢰 원천 및 적용성 확인 전 임의 바이너리 교체 금지. 기존 실측과 독립 lock은 역사 증거이며 새 버전/빌드 입력 승인 아님. P1/P2 공식 UNASSESSED, RELEASE HOLD. Sol Max 추가 호출 없음.
