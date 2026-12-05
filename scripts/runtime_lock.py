@@ -64,8 +64,11 @@ def read_lock(path):
 
 
 def compare_inventory(data, lock_path):
+    return compare_expected_inventory(data, *read_lock(lock_path))
+
+
+def compare_expected_inventory(data, expected, lock_hash):
     """Never use lock-supplied filenames to open files. Match observed rows only."""
-    expected, lock_hash = read_lock(lock_path)
     mismatches = []
     for role in CRITICAL:
         matches = [row for row in data['files'] if row['role'] == role]

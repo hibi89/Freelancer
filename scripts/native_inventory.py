@@ -78,15 +78,25 @@ def inventory(directory):
             'release_approved': False}
 
 
-def write_native_inventory(directory):
+def write_native_inventory(directory, *, expected_lock=None):
     root = Path(directory)
     data = inventory(root)
+    if expected_lock is not None:
+        if __package__:
+            from .runtime_lock import compare_expected_inventory
+        else:
+            from runtime_lock import compare_expected_inventory
+        data['runtime_lock'] = compare_expected_inventory(data, *expected_lock)
     raw = json.dumps(data, ensure_ascii=True, separators=(',', ':')).encode('utf-8')
     with (root / OUTPUT).open('xb') as stream:
         stream.write(raw)
-    return {'sha256': hashlib.sha256(raw).hexdigest(), 'file_count': len(data['files']),
-            'critical_gap_count': len(data['critical_gaps']),
-            'security_status': 'UNASSESSED', 'rights_status': 'UNASSESSED'}
+    summary = {'sha256': hashlib.sha256(raw).hexdigest(), 'file_count': len(data['files']),
+               'critical_gap_count': len(data['critical_gaps']),
+               'security_status': 'UNASSESSED', 'rights_status': 'UNASSESSED',
+               'runtime_lock': data.get('runtime_lock', {'status': 'NOT_PROVIDED'})}
+    if expected_lock is not None and (data['critical_gaps'] or summary['runtime_lock']['status'] != 'MATCHED'):
+        raise ValueError('RUNTIME_LOCK_MISMATCH')
+    return summary
 
 
 def main(argv=None):

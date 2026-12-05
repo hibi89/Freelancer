@@ -82,3 +82,31 @@ class RuntimeLockTests(unittest.TestCase):
                 self.assertEqual(json.loads(output.getvalue())['runtime_lock']['status'], 'MISMATCH')
             self.assertEqual(lock.read_bytes(), original)
             self.assertFalse((bundle/n.OUTPUT).exists())
+
+    def test_build_inventory_lock_match_and_mismatch(self):
+        with tempfile.TemporaryDirectory() as d:
+            bundle, lock, _ = self.fixture(Path(d))
+            original = lock.read_bytes()
+            expected = read_lock(lock)
+            # Even if the local lock changes after preflight, compare the same snapshot.
+            lock.write_text('{}', encoding='utf-8')
+            with patch.object(n, 'os', type('Platform', (), {'name':'nt'})), patch.object(n, 'windows_file_version', return_value=(1,2,3,4)):
+                summary = n.write_native_inventory(bundle, expected_lock=expected)
+                self.assertEqual(summary['runtime_lock']['status'], 'MATCHED')
+                self.assertFalse(summary['runtime_lock']['release_approved'])
+                evidence = bundle/n.OUTPUT
+                self.assertEqual(summary['sha256'], hashlib.sha256(evidence.read_bytes()).hexdigest())
+                evidence.unlink()
+                (bundle/'runtime/node/node.exe').write_bytes(b'changed')
+                with self.assertRaisesRegex(ValueError, 'RUNTIME_LOCK_MISMATCH'):
+                    n.write_native_inventory(bundle, expected_lock=expected)
+                self.assertEqual(json.loads(evidence.read_bytes())['runtime_lock']['status'], 'MISMATCH')
+            self.assertEqual(lock.read_text(encoding='utf-8'), '{}')
+            self.assertNotEqual(lock.read_bytes(), original)
+
+    def test_unlocked_development_build_explicitly_not_provided(self):
+        with tempfile.TemporaryDirectory() as d:
+            bundle, _, _ = self.fixture(Path(d))
+            summary = n.write_native_inventory(bundle)
+            self.assertEqual(summary['runtime_lock'], {'status':'NOT_PROVIDED'})
+            self.assertEqual(summary['security_status'], 'UNASSESSED')

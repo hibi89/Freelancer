@@ -103,5 +103,17 @@ class PackagingTests(unittest.TestCase):
                 self.assertTrue(all('\\' not in name for name in archive.namelist()))
                 self.assertEqual(archive.read(WEB_ASSET.as_posix()), (ROOT/'src'/WEB_ASSET).read_bytes())
 
+    def test_runtime_lock_cli_forwarding_and_mode_guard(self):
+        from scripts.build_dev import main
+        from contextlib import redirect_stdout, redirect_stderr
+        from io import StringIO
+        with patch('scripts.build_dev.windows_build', return_value=Path('candidate.exe')) as build, redirect_stdout(StringIO()):
+            self.assertEqual(main(['windows','--output','out','--runtime-lock','expected.json']),0)
+            self.assertEqual(build.call_args.kwargs['runtime_lock_path'],'expected.json')
+        with patch('scripts.build_dev.source_archive') as archive, redirect_stderr(StringIO()):
+            with self.assertRaises(SystemExit):
+                main(['source','--output','out','--runtime-lock','expected.json'])
+            archive.assert_not_called()
+
     def test_inventory_not_release(self):
         self.assertFalse(runtime_inventory()['release_approved'])
