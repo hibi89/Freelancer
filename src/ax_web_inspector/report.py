@@ -8,6 +8,7 @@ import re
 from uuid import uuid4
 
 from .scope import ScopeError
+from .report_paths import local_directory
 from .orchestrator import PACKAGES
 from .orchestrator_profile import require_package
 from .orchestrator_priority import improvement_plan
@@ -234,11 +235,9 @@ def _pdf(markup, path, executable_path):
 
 
 def export_report(result, parent, *, executable_path=None):
+    root=local_directory(parent, allow_relative=True)
     r=validate_result(result)
     markup=render_html(r)
-    root=Path(parent).resolve(strict=True)
-    if not root.is_dir():
-        raise ScopeError('OUTPUT_PARENT_INVALID')
     run=root/('axwi-'+uuid4().hex)
     run.mkdir(exist_ok=False)
     files={}

@@ -57,3 +57,16 @@ class HistoryTests(unittest.TestCase):
         self.write_manifest()
         with self.assertRaises(ScopeError):
             h.verified_report(self.root, self.run_id)
+
+    def test_result_changed_after_folder_check(self):
+        original = h.report_folder
+
+        def replace_after_check(*args):
+            verified = original(*args)
+            self.assertIsNotNone(verified)
+            (self.path/'result.json').write_text(json.dumps(self.result) + '\n', encoding='utf-8')
+            return verified
+
+        with patch.object(h, 'report_folder', side_effect=replace_after_check):
+            with self.assertRaisesRegex(ScopeError, 'REPORT_NOT_VERIFIED'):
+                h.verified_report(self.root, self.run_id)

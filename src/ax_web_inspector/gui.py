@@ -11,6 +11,7 @@ import time
 from .browser import FixtureResource
 from .orchestrator import PACKAGES, inspect_fixture
 from .report import export_report, validate_result
+from .report_paths import local_directory
 from .scope import ScanPlan, ScopeError
 from .static_scan import inspect_browser, inspect_http, inspect_synthetic_browser
 from .orchestrator_profile import allowed_packages, require_package
@@ -30,6 +31,7 @@ def run_demo(package, output, cancelled=lambda:False, *, progress=lambda _:None)
     require_package(package)
     if cancelled():
         return {'status':'CANCELLED','result':None,'folder':None}
+    output=local_directory(output, allow_relative=True)
     progress('런타임 사전 점검')
     exe=preflight()
     plan=ScanPlan('https://fixture.test/',True,True)
@@ -49,8 +51,7 @@ def run_demo(package, output, cancelled=lambda:False, *, progress=lambda _:None)
 def run_full_demo(package, output, *, cancelled=lambda:False, progress=lambda _:None):
     """Exercise the frozen Chromium/Lighthouse/report path on memory-only HTML."""
     require_package(package)
-    if not Path(output).is_dir():
-        raise ScopeError('OUTPUT_PARENT_INVALID')
+    output=local_directory(output, allow_relative=True)
     if cancelled():
         return {'status':'CANCELLED','result':None,'folder':None}
     progress('동봉 런타임 사전 점검')
@@ -82,6 +83,7 @@ def _run_scoped(package, output, plan, cancelled, *, browser, progress=lambda _:
     require_package(package)
     if cancelled():
         return {'status':'CANCELLED','result':None,'folder':None}
+    output=local_directory(output, allow_relative=True)
     progress('런타임 사전 점검')
     exe=preflight()
     if browser and package in ('DELUXE', 'PREMIUM'):
@@ -224,8 +226,11 @@ class InspectorApp:
     def start(self):
         if self.worker is not None:return
         package,output=self.package.get(),self.output.get()
-        if not output or not Path(output).is_dir():
+        try:
+            report_parent=local_directory(output, allow_relative=True)
+        except ScopeError:
             self.start_failure('OUTPUT_PARENT_INVALID','저장 폴더를 선택하십시오');return
+        output=str(report_parent)
         try:
             require_package(package)
         except ScopeError as exc:
@@ -241,10 +246,6 @@ class InspectorApp:
             self.start_failure('MODE_DENIED');return
         if plan is not None:
             self.approved.set(False);self.terms_checked.set(False)
-        try:
-            report_parent=Path(output).resolve(strict=True)
-        except (OSError, RuntimeError):
-            self.start_failure('OUTPUT_PARENT_INVALID');return
         self.cancelled.clear()
         self.report_parent=report_parent
         self.saved_folder=None

@@ -1,11 +1,13 @@
 """Bounded read-only index of existing report folders; no new database."""
 from datetime import datetime, timezone
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
 
-from .gui_actions import _plain, report_folder
+from .gui_actions import report_folder
+from .report_paths import local_directory, plain as _plain, read_report_bytes
 from .orchestrator_profile import allowed_packages, require_package
 from .report import MODES, validate_result
 from .scope import ScopeError
@@ -27,8 +29,7 @@ def _candidate(root, run_id):
     info = _plain(manifest)
     if not 0 < info.st_size <= 16384:
         raise ValueError('HISTORY_MANIFEST_INVALID')
-    with manifest.open('rb') as f:
-        data = json.loads(f.read(16385))
+    data = json.loads(read_report_bytes(manifest, 16384))
     if (not isinstance(data, dict) or data.get('manifest_version') != 1
             or data.get('sale_approved') is not False or data.get('package') not in allowed_packages()
             or data.get('mode') not in MODES or data.get('status') != MODES[data['mode']][0]):
@@ -37,7 +38,7 @@ def _candidate(root, run_id):
 
 
 def list_reports(root):
-    root = Path(root).resolve(strict=True)
+    root = local_directory(root, allow_relative=True)
     records = []
     limited = False
     with os.scandir(root) as entries:
@@ -59,20 +60,18 @@ def list_reports(root):
 
 
 def verified_report(root, run_id):
-    root = Path(root).resolve(strict=True)
     try:
+        root = local_directory(root, allow_relative=True)
         path, manifest, _ = _candidate(root, run_id)
         require_package(manifest['package'])
         verified = report_folder(path, root, manifest['status'])
         if verified is None:
             raise ValueError('HISTORY_INTEGRITY')
         result_path = verified / 'result.json'
-        if not 0 < _plain(result_path).st_size <= MAX_RESULT:
-            raise ValueError('HISTORY_RESULT_SIZE')
-        with result_path.open('rb') as f:
-            raw = f.read(MAX_RESULT + 1)
-        if len(raw) > MAX_RESULT:
-            raise ValueError('HISTORY_RESULT_SIZE')
+        raw = read_report_bytes(result_path, MAX_RESULT)
+        # Parse precisely the bytes checked against this manifest snapshot.
+        if hashlib.sha256(raw).hexdigest() != manifest['files']['result.json']:
+            raise ValueError('HISTORY_RESULT_CHANGED')
         result = validate_result(json.loads(raw))
         if (result['package'], result['mode']) != (manifest['package'], manifest['mode']):
             raise ValueError('HISTORY_RESULT_MISMATCH')

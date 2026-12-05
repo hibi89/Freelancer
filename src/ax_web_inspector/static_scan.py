@@ -149,8 +149,9 @@ def main(argv=None):
     try:
         plan = ScanPlan(args.url,args.authorized,args.terms_checked,tuple(args.page),resources=tuple(args.resource))
         executable = None
-        if args.output and not Path(args.output).is_dir():
-            raise ScopeError('OUTPUT_PARENT_INVALID')
+        if args.output is not None:
+            from .report_paths import local_directory
+            args.output = local_directory(args.output, allow_relative=True)
         if args.browser or args.output:
             from .gui import preflight
             executable = preflight()

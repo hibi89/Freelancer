@@ -1,8 +1,6 @@
 """Local web UI finishing helpers; no renderer-supplied filesystem paths."""
-from pathlib import Path
-import os
-
 from .scope import ScopeError
+from .report_paths import local_directory as _local_directory
 
 OUTCOMES = ('PASS', 'FAIL', 'WARN', 'NOT_RUN', 'ERROR')
 SEVERITIES = ('HIGH', 'MEDIUM', 'INFO')
@@ -23,25 +21,6 @@ def filter_findings(rows, data):
     if offset and offset >= len(selected):
         raise ScopeError('FILTER_INVALID')
     return {'rows': selected[offset:offset+PAGE_SIZE], 'matched': len(selected), 'total': len(rows), 'offset': offset, 'page_size': PAGE_SIZE}
-
-
-def _local_directory(value):
-    path = Path(value)
-    if not path.is_absolute():
-        raise ScopeError('OUTPUT_PARENT_INVALID')
-    if os.name == 'nt':
-        import ctypes
-        if not path.drive or path.drive.startswith('\\\\') or ctypes.windll.kernel32.GetDriveTypeW(path.anchor) not in (2, 3, 6):
-            raise ScopeError('OUTPUT_PARENT_INVALID')
-    try:
-        path = path.resolve(strict=True)
-        if os.name == 'nt' and (path.drive.startswith('\\\\') or ctypes.windll.kernel32.GetDriveTypeW(path.anchor) not in (2, 3, 6)):
-            raise ScopeError('OUTPUT_PARENT_INVALID')
-        if not path.is_dir():
-            raise ScopeError('OUTPUT_PARENT_INVALID')
-    except (OSError, RuntimeError):
-        raise ScopeError('OUTPUT_PARENT_INVALID') from None
-    return path
 
 
 def choose_output(current):
