@@ -221,8 +221,6 @@ async def _inspect(pw, proxy, network, executable, observations, responses, fail
     finally:
         if owner is None:
             await cleanup_stage(browser.close(), progress, 'Chromium 프로세스')
-        else:
-            await owner.close_browser(browser, 'Chromium 프로세스')
 
 
 async def _run(transport, executable, lighthouse, record, progress=lambda _: None):
@@ -238,7 +236,7 @@ async def _run(transport, executable, lighthouse, record, progress=lambda _: Non
         start = time.monotonic()
         progress('Playwright 드라이버 시작')
         async with DenyProxy().listening() as proxy:
-            async with managed_playwright(progress=progress) as pw:
+            async with managed_playwright(progress=progress, disposable_label='Chromium 프로세스') as pw:
                 progress(f'Playwright 드라이버 및 로컬 프록시 준비 · {time.monotonic()-start:.3f}초')
                 await _inspect(pw, proxy, network, executable, observations, responses, failures, record, progress,
                                owner=pw if pw.job is not None else None)

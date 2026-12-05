@@ -173,7 +173,7 @@ class ScopedBrowserTests(unittest.TestCase):
         routes = {'/':page(b'<title>One</title><h1>One</h1>'),
                   '/sitemap.xml':(200,'application/xml',xml,{}),
                   '/next':page(b'<title>Next</title><h1>Next</h1>')}
-        async def lab(proxy, network, executable, runtime, index, response):
+        async def lab(proxy, network, executable, runtime, index, response, *, progress):
             return unmeasured(index,'NOT_RUN','TEST_FIXTURE')
         with fixture(routes) as (requests, _), patch('ax_web_inspector.checks.performance_runner._runtime', return_value=object()), patch('ax_web_inspector.checks.performance_runner._audit_page', new_callable=AsyncMock) as audit:
             audit.side_effect = lab
