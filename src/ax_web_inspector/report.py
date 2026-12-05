@@ -198,7 +198,7 @@ def render_html(result):
         score = readiness['score']
         headline = '관측 범위 점수 후보: '+str(score)+' / 100' if score is not None else 'INCOMPLETE — 필수 점수 근거 미충족'
         rules = ''.join('<li>'+e(req)+': '+e(', '.join(rule+' ('+(vp or '페이지')+')' for rule,vp in slots))+'</li>' for req,slots in readiness['catalog'].items())
-        priorities += ('<h2>PREMIUM 관측 범위 점수</h2><p><b>'+e(headline)+'</b></p><p>정책: '+e(readiness['policy'])+' · 7개 분야 동일 가중치 승인. 각 분야 PASS 슬롯 / 예정 슬롯 × 100의 평균. WARN/FAIL은 0점, 누락·충돌은 미산정. 산정 분모 가중치 합: '+e(readiness['weight_denominator'])+' · 출시 검증 전 후보 점수.</p>'
+        priorities += ('<h2>PREMIUM 관측 범위 점수</h2><p><b>'+e(headline)+'</b></p><p>정책: '+e(readiness['policy'])+' · 내부 가중치: 7개 분야 동일 가중치 승인. 최종 고객용 점수 정책 미승인. 각 분야 PASS 슬롯 / 예정 슬롯 × 100의 평균. WARN/FAIL은 0점, 누락·충돌은 미산정. 산정 분모 가중치 합: '+e(readiness['weight_denominator'])+' · 출시 검증 전 후보 점수.</p>'
                        '<p>미산정 사유: '+e(', '.join(readiness['reasons']) or '없음')+'</p>'
                        '<table><thead><tr><th>분야</th><th>가중치</th><th>측정 / 예정</th><th>PASS</th><th>후보 점수</th></tr></thead><tbody>'
                        +domain_rows+'</tbody></table><p>평가 대상 규칙:</p><ul>'+rules+'</ul><p>개발 기준 lab 상한: '+e(', '.join(k+': '+str(v['maximum'])+' '+v['unit'] for k,v in readiness['lab_targets'].items()))+'</p><p>승인된 응답 재사용 조건의 제한된 관측이며 전체 사이트·실사용자 네트워크 성능·전체 접근성·제품 완성률을 뜻하지 않습니다. 나머지 관측 항목은 상세 결과 및 개선 후보로 별도 표시합니다. 합성·정적·취소·근거 미충족 실행에는 점수를 표시하지 않습니다.</p>')
@@ -214,7 +214,7 @@ def render_html(result):
 def _pdf(markup, path, executable_path):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
-        options={'headless':True}
+        options={'headless':True,'chromium_sandbox':True}
         if executable_path:
             options['executable_path']=executable_path
         browser=pw.chromium.launch(**options)
@@ -224,7 +224,7 @@ def _pdf(markup, path, executable_path):
                 context.route('**/*',lambda route:route.abort())
                 page=context.new_page()
                 page.set_content(markup,wait_until='load',timeout=10000)
-                page.pdf(path=str(path),format='A4',print_background=True,prefer_css_page_size=True)
+                page.pdf(path=str(path),format='A4',print_background=True,prefer_css_page_size=True,tagged=True,outline=True)
             finally:
                 context.close()
         finally:

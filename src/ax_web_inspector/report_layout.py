@@ -4,7 +4,7 @@ from html import escape
 OUTCOMES = ('PASS', 'FAIL', 'WARN', 'NOT_RUN', 'ERROR')
 STATUS_CLASSES = {key: key.lower().replace('_', '-') for key in OUTCOMES}
 CSS = '''
-@page{size:A4;margin:14mm 12mm}
+@page{size:A4;margin:14mm 12mm 17mm;@bottom-center{content:"AX Web Inspector | " counter(page) " / " counter(pages);font:10px Arial,sans-serif;color:#53677c}}
 *{box-sizing:border-box}
 html{color:#192235;background:#e9edf5;font-family:Arial,"Malgun Gothic","NanumGothic",sans-serif;font-size:12px;line-height:1.55}
 body{max-width:1060px;margin:24px auto;padding:26px;background:#fff;border:1px solid #dce2ed;border-radius:12px}
@@ -78,12 +78,12 @@ def render_layout(result, warning, *, coverage='', provenance='', priorities='',
         '<title>AX Web Inspector</title><style>'+CSS+'</style></head><body>'
         '<header><div class="kicker">AX WEB INSPECTOR / DIAGNOSTIC REPORT</div>'
         '<h1>웹사이트 진단 보고서</h1><p>'+e(result['package'])+' · 상태: PARTIAL</p></header>'
-        '<div class="warning">'+e(warning)+'<br>'+e(score_text)+'</div>'
+        '<main><div class="warning">'+e(warning)+'<br>'+e(score_text)+'</div>'
         '<h2>진단 요약</h2><p>페이지 수: '+e(result['page_count'])+' · 검사 관측 행: '+e(len(findings))+'</p>'
         '<div class="metrics">'+cards+'</div><p>NOT_RUN 및 ERROR는 통과가 아닙니다. 집계는 관측 행 수이며 고유 결함 수가 아닙니다.</p>'
         +coverage+provenance+priorities+performance+
-        '<h2>검사 결과</h2><p>검사 ID는 보고서 내 관측 행 식별값입니다. 직접 연결 가능한 근거의 기록 시각만 표시하며 외부 검증을 의미하지 않습니다.</p><table class="findings"><thead><tr><th>REQ</th><th>검사 규칙</th><th>페이지 ID(0부터)</th><th>화면</th><th>결과</th><th>중요도</th><th>건수</th></tr></thead><tbody>'
+        '<h2>검사 결과</h2><p>검사 ID는 보고서 내 관측 행 식별값입니다. 직접 연결 가능한 근거의 기록 시각만 표시하며 외부 검증을 의미하지 않습니다.</p><table class="findings"><thead><tr><th scope="col">REQ</th><th scope="col">검사 규칙</th><th scope="col">페이지 ID(0부터)</th><th scope="col">화면</th><th scope="col">결과</th><th scope="col">중요도</th><th scope="col">건수</th></tr></thead><tbody>'
         +(''.join(rows) or '<tr><td colspan="7">관측 결과 없음</td></tr>')+'</tbody></table>'
         '<h2>관찰된 링크 관계(0부터)</h2><p>'+edges+'</p><h2>제한</h2><ul>'+limits+'</ul>'
-        '<footer>AX Web Inspector · 로컬 부분 진단 · 판매 승인 미완료</footer></body></html>'
+        '</main><footer>AX Web Inspector · 로컬 부분 진단 · 판매 승인 미완료</footer></body></html>'
     )

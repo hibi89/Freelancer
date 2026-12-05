@@ -41,7 +41,10 @@ class ReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             run,manifest=export_report(r,d,executable_path=exe)
             self.assertEqual(manifest['status'],'PARTIAL_SYNTHETIC_REPORT_SAVED')
-            self.assertEqual((run/'report.pdf').read_bytes()[:5],b'%PDF-')
+            pdf_bytes = (run/'report.pdf').read_bytes()
+            self.assertEqual(pdf_bytes[:5],b'%PDF-')
+            self.assertIn(b'/StructTreeRoot', pdf_bytes)
+            self.assertIn(b'/Outlines', pdf_bytes)
             self.assertIn('합성 검증 전용',(run/'index.html').read_text(encoding='utf-8'))
             for name,digest in manifest['files'].items():
                 self.assertEqual(hashlib.sha256((run/name).read_bytes()).hexdigest(),digest)
@@ -100,6 +103,7 @@ class ReportTests(unittest.TestCase):
     def test_report_score_missing_slots_and_standard_graph_denied(self):
         markup = render_html(self.result())
         self.assertIn('필수 점수 검사 미산정 상세', markup)
+        self.assertIn('최종 고객용 점수 정책 미승인', markup)
         self.assertIn('MISSING', markup)
         plan = ScanPlan('https://fixture.test/', True, True)
         r = summarize('STANDARD', plan, {}, [])

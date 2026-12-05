@@ -24,6 +24,10 @@ class LayoutTests(unittest.TestCase):
         self.assertNotIn('<script>', html)
         self.assertIn('&lt;unsafe&gt;', html)
         self.assertIn("default-src 'none'", html)
+        self.assertIn('<main>', html)
+        self.assertIn('</main><footer>', html)
+        self.assertIn('<th scope="col">검사 규칙</th>', html)
+        self.assertIn('counter(page) " / " counter(pages)', html)
 
     def test_score_headline_respects_package_and_evidence(self):
         r = sample()
