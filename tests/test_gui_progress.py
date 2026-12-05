@@ -22,10 +22,10 @@ class ProgressTests(unittest.TestCase):
         events, progress = queue.Queue(), []
         package = allowed_packages()[0]
         result = fixture_result(package)
-        with patch('ax_web_inspector.gui.preflight', return_value=None), \
+        with tempfile.TemporaryDirectory() as directory, patch('ax_web_inspector.gui.preflight', return_value=None), \
              patch('ax_web_inspector.gui.inspect_fixture', return_value=result), \
              patch('ax_web_inspector.gui.export_report', return_value=('output', {'status':'PARTIAL_SYNTHETIC_REPORT_SAVED'})):
-            _run_worker(events, threading.Event(), package, 'output', None, 'SYNTHETIC_ONLY', progress.append)
+            _run_worker(events, threading.Event(), package, directory, None, 'SYNTHETIC_ONLY', progress.append)
         self.assertEqual(progress, ['런타임 사전 점검', '합성 Chromium 진단', 'HTML / PDF / JSON 생성'])
         actual = events.get_nowait()
         self.assertEqual(actual['status'], 'PARTIAL_SYNTHETIC_REPORT_SAVED')
@@ -35,10 +35,10 @@ class ProgressTests(unittest.TestCase):
 
     def test_worker_rejects_unvalidated_result_before_export(self):
         events = queue.Queue()
-        with patch('ax_web_inspector.gui.preflight', return_value=None), \
+        with tempfile.TemporaryDirectory() as directory, patch('ax_web_inspector.gui.preflight', return_value=None), \
              patch('ax_web_inspector.gui.inspect_fixture', return_value={'findings': []}), \
              patch('ax_web_inspector.gui.export_report') as export:
-            _run_worker(events, threading.Event(), allowed_packages()[0], 'output', None, 'SYNTHETIC_ONLY')
+            _run_worker(events, threading.Event(), allowed_packages()[0], directory, None, 'SYNTHETIC_ONLY')
         export.assert_not_called()
         self.assertEqual(events.get_nowait(), dict(status='RESULT_NOT_SUPPORTED', result=None, folder=None))
 

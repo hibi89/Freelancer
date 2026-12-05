@@ -234,31 +234,51 @@ def _pdf(markup, path, executable_path):
             raise ScopeError('PDF_INVALID')
 
 
-def export_report(result, parent, *, executable_path=None):
+class _ExportCancelled(Exception):
+    pass
+
+
+def export_report(result, parent, *, executable_path=None, cancelled=lambda: False):
     root=local_directory(parent, allow_relative=True)
     r=validate_result(result)
+    if cancelled():
+        return None, report_manifest(r, 'CANCELLED', {})
     markup=render_html(r)
+    if cancelled():
+        return None, report_manifest(r, 'CANCELLED', {})
     run=root/('axwi-'+uuid4().hex)
     run.mkdir(exist_ok=False)
     files={}
     names=('index.html','result.json','report.pdf')
     staged=run/'.staging'
     staged.mkdir(exist_ok=False)
+
+    def check_cancel():
+        if cancelled():
+            raise _ExportCancelled()
+
     try:
         for name,data in [('index.html',markup.encode('utf-8')),('result.json',json.dumps(r,ensure_ascii=False,indent=2,allow_nan=False).encode('utf-8'))]:
+            check_cancel()
             with (staged/name).open('xb') as f:
                 f.write(data);f.flush();os.fsync(f.fileno())
+        check_cancel()
         _pdf(markup,staged/'report.pdf',executable_path)
+        check_cancel()
         for name in names:
+            check_cancel()
             files[name]=hashlib.sha256((staged/name).read_bytes()).hexdigest()
         for name in names:
+            check_cancel()
             os.replace(staged/name,run/name)
+        check_cancel()
         manifest=report_manifest(r, MODES[r['mode']][0], files)
-    except Exception:
+    except Exception as exc:
         # Only the newly allocated run's known filenames may be removed.
         for name in names:
             (run/name).unlink(missing_ok=True)
-        manifest=report_manifest(r, 'REPORT_EXPORT_FAILED', {})
+        status='CANCELLED' if isinstance(exc, _ExportCancelled) else 'REPORT_EXPORT_FAILED'
+        manifest=report_manifest(r, status, {})
     finally:
         for name in names:
             (staged/name).unlink(missing_ok=True)

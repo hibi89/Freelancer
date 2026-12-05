@@ -1,4 +1,5 @@
 import hashlib
+import json
 import os
 import shutil
 import tempfile
@@ -105,3 +106,41 @@ class ReportTests(unittest.TestCase):
         r['edges'] = [[0,0]]
         with self.assertRaisesRegex(ScopeError, 'RESULT_EDGE_PACKAGE_DENIED'):
             render_html(r)
+
+    def test_cancel_before_report_allocation(self):
+        with tempfile.TemporaryDirectory() as d, patch('ax_web_inspector.report._pdf') as pdf:
+            run, manifest = export_report(self.result(), d, cancelled=lambda: True)
+            self.assertIsNone(run)
+            self.assertEqual(manifest['status'], 'CANCELLED')
+            self.assertEqual(list(Path(d).iterdir()), [])
+            pdf.assert_not_called()
+
+    def test_cancel_during_pdf_leaves_only_cancellation_manifest(self):
+        state = [False]
+        def pdf(markup, path, executable):
+            path.write_bytes(b'%PDF-fixture')
+            state[0] = True
+        with tempfile.TemporaryDirectory() as d, patch('ax_web_inspector.report._pdf', side_effect=pdf):
+            old = Path(d)/'index.html'
+            old.write_text('keep')
+            run, manifest = export_report(self.result(), d, cancelled=lambda: state[0])
+            self.assertEqual(manifest['status'], 'CANCELLED')
+            self.assertEqual(manifest['files'], {})
+            self.assertEqual([p.name for p in run.iterdir()], ['manifest.json'])
+            self.assertEqual(json.loads((run/'manifest.json').read_text(encoding='utf-8')), manifest)
+            self.assertEqual(old.read_text(), 'keep')
+
+    def test_cancel_during_publish_does_not_expose_partial_success(self):
+        state = [False]
+        real_replace = os.replace
+        def replace(src, dst):
+            real_replace(src, dst)
+            if Path(src).parent.name == '.staging':
+                state[0] = True
+        def pdf(markup, path, executable):
+            path.write_bytes(b'%PDF-fixture')
+        with tempfile.TemporaryDirectory() as d, patch('ax_web_inspector.report._pdf', side_effect=pdf), patch.object(os, 'replace', side_effect=replace):
+            run, manifest = export_report(self.result(), d, cancelled=lambda: state[0])
+            self.assertEqual(manifest['status'], 'CANCELLED')
+            self.assertEqual(manifest['files'], {})
+            self.assertEqual([p.name for p in run.iterdir()], ['manifest.json'])

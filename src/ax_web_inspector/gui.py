@@ -42,8 +42,10 @@ def run_demo(package, output, cancelled=lambda:False, *, progress=lambda _:None)
         return {'status':'CANCELLED','result':None,'folder':None}
     progress('HTML / PDF / JSON 생성')
     result=validate_result(result)
-    folder,manifest=export_report(result,output,executable_path=exe)
-    if cancelled():
+    folder,manifest=export_report(result,output,executable_path=exe,cancelled=cancelled)
+    if manifest['status']=='CANCELLED':
+        return {'status':'CANCELLED','result':None,'folder':None}
+    if cancelled() and manifest['status']!='REPORT_EXPORT_FAILED':
         return {'status':'CANCELLED_AFTER_EXPORT','result':None,'folder':str(folder)}
     return {'status':manifest['status'],'result':result,'folder':str(folder)}
 
@@ -69,8 +71,10 @@ def run_full_demo(package, output, *, cancelled=lambda:False, progress=lambda _:
         return {'status':'CANCELLED','result':None,'folder':None}
     progress('HTML / PDF / JSON 생성')
     result=validate_result(result)
-    folder,manifest=export_report(result,output,executable_path=exe)
-    if cancelled():
+    folder,manifest=export_report(result,output,executable_path=exe,cancelled=cancelled)
+    if manifest['status']=='CANCELLED':
+        return {'status':'CANCELLED','result':None,'folder':None}
+    if cancelled() and manifest['status']!='REPORT_EXPORT_FAILED':
         return {'status':'CANCELLED_AFTER_EXPORT','result':None,'folder':str(folder)}
     return {'status':manifest['status'],'result':result,'folder':str(folder),'manifest':manifest}
 
@@ -100,8 +104,10 @@ def _run_scoped(package, output, plan, cancelled, *, browser, progress=lambda _:
         return {'status':'CANCELLED','result':None,'folder':None}
     progress('HTML / PDF / JSON 생성')
     result=validate_result(result)
-    folder,manifest=export_report(result,output,executable_path=exe)
-    if cancelled():
+    folder,manifest=export_report(result,output,executable_path=exe,cancelled=cancelled)
+    if manifest['status']=='CANCELLED':
+        return {'status':'CANCELLED','result':None,'folder':None}
+    if cancelled() and manifest['status']!='REPORT_EXPORT_FAILED':
         return {'status':'CANCELLED_AFTER_EXPORT','result':None,'folder':str(folder)}
     return {'status':manifest['status'],'result':result,'folder':str(folder)}
 
