@@ -649,3 +649,8 @@
 ## 2026-12-06 KST — Lighthouse trace 수정본 통합 인수
 - SWU-02/06, R02/R03/R09/R14. 시작 제품 HEAD 5ce3dabb4bcb5d521bee4bdbf38dae228c41f78c; fix evidence c47f0f3f12acd31a671d5da981df52f088b7e81b; 실검증 코드 34d1aef50c26881c9be1f60caac869bfc0fb8123. 두 브랜치 공통 기준 1d24a1546d566e5643fbf84484f5e3260cd94e01. V3.2 정책 4개 문서 및 양측 기록 보존. 실제 소스/테스트 변경은 검증된 fix blob 그대로 통합, 런타임/빌드 입력 동일. Windows 합성 연속 DELUXE/PREMIUM 10/10씩, 각 5/5, retry 0; 전체 직렬 321 PASS/0 FAIL/8 SKIP; 새 EXE 3종 exit 0 및 보고서 재열기 3/3; Job Object 잔존 0은 기존 Windows 증거로 인수(이번 웹 실행 아님). 초기 trace/CRLF/출력 판독 실패 기록 보존. [검증 보고서](docs/audits/LIGHTHOUSE_TRACE_WINDOWS_34D1AEF_20261205.md).
 - 정식 독립 감사 A/B 미실시. T01 독립 runtime lock·패치·공급원, T02 OS egress, T07 깨끗한 Windows/GUI, T08 고지·재배포 권리, R12 승인 등 기존 차단 유지. P1/P2 공식률 UNASSESSED, RELEASE HOLD. 다음 READY: 고지 원본 바이트 체크아웃 재현성 및 패키징 입력 정리; 권리/공급 방식의 중요 변경은 사용자 승인. 기존 검증 증거와 소스 일치 확인 전 PASS 확대 금지. main/권한/비용/상용 변경 없음.
+
+
+## 2026-12-06 KST — SWU-10/R15/R16 고지 원본 바이트 체크아웃 재현성
+- 시작 HEAD c9bf61953e941a42015b2caf498ea20226b1489b. Lighthouse 34d1aef Windows 검증 첫 회귀에서 CRLF 변환으로 고지 관련 4개 실패가 발생했다. Git checkout의 해당 원본 파일에만 `chromium.LICENSE -text` 적용. 소스 LICENSE blob 2249a28657f86c645f8978b75babc1bd52aca318 / SHA256 368cca1106be99d39ecd32a38d8305585d802a475effb66380b91ffc9bcf709b 불변. 기존 해시 검증·권리 판정 완화 없음. 전역 Git 설정/권한 변경 없음.
+- 실제 Linux 임시 Git 저장소 /tmp/axwi-notice-check.JvvWwe에서 원격 원본과 SHA256/Blob 일치 확인, 속성 미적용 autocrlf=true의 CRLF 해시 불일치 재현, 적용 후 true/input/false 각각 checkout-index에서 정확 SHA256 및 blob 일치 PASS 3/3, git check-attr text unset 확인. 실제 Windows 재체크아웃 및 전체 회귀/EXE 재빌드 NOT_RUN; 기존 34d1aef Windows 검증 증거는 동일 코드·빌드 입력 원본 기준으로 보존. 기존 Chromium 소스 고지가 전체 바이너리 재배포 권리를 증명하지 않음. 독립 lock·패치·고지 누락 및 T02/T07/T08 등 기존 차단 유지. RELEASE HOLD.
