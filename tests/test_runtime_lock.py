@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from scripts import native_inventory as n
-from scripts.runtime_lock import compare_inventory, read_lock
+from scripts.runtime_lock import compare_inventory, read_lock, verify_external_inputs
 
 
 class RuntimeLockTests(unittest.TestCase):
@@ -110,3 +110,39 @@ class RuntimeLockTests(unittest.TestCase):
             summary = n.write_native_inventory(bundle)
             self.assertEqual(summary['runtime_lock'], {'status':'NOT_PROVIDED'})
             self.assertEqual(summary['security_status'], 'UNASSESSED')
+
+    def test_external_preflight_exact_lock_and_rejections(self):
+        with tempfile.TemporaryDirectory() as d:
+            bundle, lock, _ = self.fixture(Path(d))
+            expected, _ = read_lock(lock)
+            chrome, node = bundle/'runtime/chromium', bundle/'runtime/node/node.exe'
+            with patch('scripts.runtime_lock.windows_file_version', return_value=(1,2,3,4)) as version:
+                verify_external_inputs(expected, chrome, node)
+                self.assertEqual(version.call_count, 3)
+                node.write_bytes(b'changed')
+                with self.assertRaisesRegex(ValueError, 'RUNTIME_LOCK_INPUT_MISMATCH'):
+                    verify_external_inputs(expected, chrome, node)
+                node.write_bytes(b'fixture')
+                (chrome/'chrome.dll').unlink()
+                with self.assertRaisesRegex(ValueError, 'RUNTIME_LOCK_INPUT_MISMATCH'):
+                    verify_external_inputs(expected, chrome, node)
+                (chrome/'chrome.dll').write_bytes(b'fixture')
+                version.return_value = (1,2,3,5)
+                with self.assertRaisesRegex(ValueError, 'RUNTIME_LOCK_INPUT_MISMATCH'):
+                    verify_external_inputs(expected, chrome, node)
+                version.return_value = (1,2,3,4)
+                def change(path):
+                    path.write_bytes(b'mutated during version read')
+                    return (1,2,3,4)
+                version.side_effect = change
+                with self.assertRaisesRegex(ValueError, 'RUNTIME_LOCK_INPUT_MISMATCH'):
+                    verify_external_inputs(expected, chrome, node)
+
+    def test_external_preflight_does_not_open_lock_supplied_path(self):
+        with tempfile.TemporaryDirectory() as d:
+            bundle, lock, _ = self.fixture(Path(d))
+            expected, _ = read_lock(lock)
+            expected['lighthouse_node']['path'] = 'runtime/node/other.exe'
+            with patch('scripts.runtime_lock.windows_file_version', return_value=(1,2,3,4)):
+                with self.assertRaisesRegex(ValueError, 'RUNTIME_LOCK_INPUT_MISMATCH'):
+                    verify_external_inputs(expected, bundle/'runtime/chromium', bundle/'runtime/node/node.exe')

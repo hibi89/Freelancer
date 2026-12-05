@@ -15,14 +15,14 @@ if __package__:
     from .bundle_manifest import check_source, file_digest, verify_manifest, write_manifest
     from .license_inventory import write_inventory
     from .native_inventory import write_native_inventory
-    from .runtime_lock import read_lock
+    from .runtime_lock import read_lock, verify_external_inputs
     from .npm_notice_stage import select_notice_source, stage_npm_notices
     from .chromium_notice_stage import stage_chromium_notice
 else:
     from bundle_manifest import check_source, file_digest, verify_manifest, write_manifest
     from license_inventory import write_inventory
     from native_inventory import write_native_inventory
-    from runtime_lock import read_lock
+    from runtime_lock import read_lock, verify_external_inputs
     from npm_notice_stage import select_notice_source, stage_npm_notices
     from chromium_notice_stage import stage_chromium_notice
 
@@ -154,6 +154,8 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
             raise ValueError('OUTPUT_INSIDE_RUNTIME_SOURCE')
         if not (chromium_dir / 'chrome.exe').is_file() or not node_exe.is_file():
             raise ValueError('RUNTIME_INPUT_INVALID')
+        if expected_lock is not None:
+            verify_external_inputs(expected_lock[0], chromium_dir, node_exe)
         package_file = lighthouse_root / 'node_modules' / 'lighthouse' / 'package.json'
         try:
             package = json.loads(package_file.read_text(encoding='utf-8'))
@@ -261,7 +263,8 @@ def main(argv=None):
             chromium_notice_dir=args.chromium_notice_dir, runtime_lock_path=args.runtime_lock)
         print(json.dumps({'artifact':str(path),'release_approved':False}));return 0
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        print(json.dumps({'status':'BUILD_FAILED','reason':type(exc).__name__,'release_approved':False}));return 2
+        reason = str(exc) if isinstance(exc, ValueError) and str(exc) in ('RUNTIME_LOCK_INPUT_MISMATCH', 'RUNTIME_LOCK_MISMATCH') else type(exc).__name__
+        print(json.dumps({'status':'BUILD_FAILED','reason':reason,'release_approved':False}));return 2
 
 if __name__=='__main__':
     raise SystemExit(main())

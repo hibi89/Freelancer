@@ -133,3 +133,22 @@ class PackagingTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 _copy_lighthouse_modules(source, runtime)
             self.assertEqual((module/'package.json').read_bytes(), b'fixture')
+
+    def test_locked_build_rejects_bad_external_input_before_pyinstaller(self):
+        from types import SimpleNamespace
+        from scripts import build_dev
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            out = root/'out'; out.mkdir()
+            chrome = root/'chrome'; chrome.mkdir()
+            (chrome/'chrome.exe').write_bytes(b'fixture')
+            (chrome/'chrome.dll').write_bytes(b'fixture')
+            node = root/'node.exe'; node.write_bytes(b'fixture')
+            lighthouse = root/'lighthouse'
+            (lighthouse/'node_modules').mkdir(parents=True)
+            with patch.object(build_dev, 'os', SimpleNamespace(name='nt')), patch.object(build_dev.platform, 'machine', return_value='AMD64'), patch.object(build_dev, 'runtime_inventory', return_value={'dependencies': {'playwright':'fixture','pyinstaller':'fixture'}}), patch.object(build_dev, 'read_lock', return_value=({}, 'fixture')), patch.object(build_dev, 'verify_external_inputs', side_effect=ValueError('RUNTIME_LOCK_INPUT_MISMATCH')) as verify, patch.object(build_dev.subprocess, 'run') as run:
+                with self.assertRaisesRegex(ValueError, 'RUNTIME_LOCK_INPUT_MISMATCH'):
+                    windows_build(out, chromium_dir=chrome, node_exe=node, lighthouse_root=lighthouse, runtime_lock_path='expected.json')
+                verify.assert_called_once_with({}, chrome.resolve(), node.resolve())
+                run.assert_not_called()
+            self.assertEqual(list(out.iterdir()), [])

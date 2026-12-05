@@ -6,11 +6,11 @@ import re
 import stat
 
 if __package__:
-    from .bundle_manifest import _plain
-    from .native_inventory import CRITICAL, role_for
+    from .bundle_manifest import _plain, file_digest
+    from .native_inventory import CRITICAL, role_for, windows_file_version
 else:
-    from bundle_manifest import _plain
-    from native_inventory import CRITICAL, role_for
+    from bundle_manifest import _plain, file_digest
+    from native_inventory import CRITICAL, role_for, windows_file_version
 
 MAX_LOCK = 64 * 1024
 
@@ -87,3 +87,28 @@ def compare_expected_inventory(data, expected, lock_hash):
     return {'lock_sha256': lock_hash, 'status': 'MATCHED' if not mismatches else 'MISMATCH',
             'mismatches': mismatches, 'security_status': 'UNASSESSED',
             'rights_status': 'UNASSESSED', 'release_approved': False}
+
+
+def verify_external_inputs(expected, chromium_dir, node_exe):
+    """Check the three explicitly supplied native files before expensive packaging.
+
+    The independent lock is already parsed; never open a lock-supplied path.
+    The four PyInstaller-managed roles and all copied identities are still
+    checked against the same snapshot by the final bundle inventory.
+    """
+    inputs = (
+        ('chromium_exe', 'runtime/chromium/chrome.exe', Path(chromium_dir) / 'chrome.exe'),
+        ('chromium_dll', 'runtime/chromium/chrome.dll', Path(chromium_dir) / 'chrome.dll'),
+        ('lighthouse_node', 'runtime/node/node.exe', Path(node_exe)),
+    )
+    for role, destination, source in inputs:
+        wanted = expected[role]
+        try:
+            before = file_digest(source)
+            version = '.'.join(map(str, windows_file_version(source)))
+            after = file_digest(source)
+        except (OSError, ValueError):
+            raise ValueError('RUNTIME_LOCK_INPUT_MISMATCH') from None
+        if (before != after or not before['bytes'] or wanted['path'] != destination or
+                wanted['version'] != version or wanted['sha256'] != before['sha256']):
+            raise ValueError('RUNTIME_LOCK_INPUT_MISMATCH')
