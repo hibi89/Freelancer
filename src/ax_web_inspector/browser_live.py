@@ -125,6 +125,35 @@ async def _observe(page, routes, index, viewport):
     raise ScopeError("REDIRECT_LIMIT")
 
 
+async def cleanup_stage(operation, progress, label, *, grace=3):
+    """Signal slow cleanup, but never abandon a task that still owns resources."""
+    task = asyncio.create_task(operation)
+    interrupted = False
+    try:
+        await asyncio.wait((task,), timeout=grace)
+    except asyncio.CancelledError:
+        interrupted = True
+    delayed = not task.done()
+    if delayed:
+        progress(f'{label} 정리 지연 · 안전 종료 대기')
+    while not task.done():
+        try:
+            await asyncio.shield(task)
+        except asyncio.CancelledError:
+            if not task.cancelled():
+                interrupted = True
+        except Exception:
+            break
+    if interrupted:
+        if not task.cancelled():
+            task.exception()
+        raise asyncio.CancelledError
+    result = task.result()
+    if delayed:
+        raise ScopeError('BROWSER_CLEANUP_DELAYED')
+    return result
+
+
 async def _inspect(pw, proxy, network, executable, observations, responses, failures, record, progress=lambda _: None):
     from playwright.async_api import Error
 
@@ -140,7 +169,7 @@ async def _inspect(pw, proxy, network, executable, observations, responses, fail
             await within_stage(proxy.verify(probe, timeout=2500), transport, "BROWSER_PROXY_UNVERIFIED")
             progress(f'Chromium 프록시 확인 완료 · {time.monotonic()-start:.3f}초')
         finally:
-            await probe.close()
+            await cleanup_stage(probe.close(), progress, 'Chromium 초기 컨텍스트')
         for index, target in enumerate(network.plan.pages):
             for viewport in VIEWPORTS:
                 if transport.cancelled():
@@ -148,34 +177,37 @@ async def _inspect(pw, proxy, network, executable, observations, responses, fail
                     return
                 width, height = viewport
                 progress(f'Chromium 페이지 {index + 1}/{len(network.plan.pages)} · {width}x{height} 검사 중')
-                context = await browser.new_context(**CONTEXT_OPTIONS, viewport={"width": width, "height": height})
+                routes = None
                 try:
-                    page = await context.new_page()
-                    routes = PageRoutes(network, page, target)
-                    await routes.install(context)
+                    context = await within_stage(browser.new_context(**CONTEXT_OPTIONS, viewport={"width": width, "height": height}),
+                                                 transport, "BROWSER_CONTEXT_TIMEOUT")
                     try:
-                        row = await within_stage(_observe(page, routes, index, viewport),
-                                                 transport, "BROWSER_TIMEOUT")
-                        observations.append(row)
-                    except (ScopeError, Error) as exc:
-                        reason = str(exc) if isinstance(exc, ScopeError) else "BROWSER_OBSERVATION_FAILED"
-                        if (reason == "BROWSER_DOCUMENT_UNSUPPORTED" and not network.failure
-                                and routes.target == target and is_sitemap_response(target, routes.response)):
-                            # The response was already authorized and fetched by PageRoutes.
-                            # Never render XML or follow its links. Structure parser consumes bytes.
-                            progress(f'페이지 {index + 1} · 사이트맵 데이터만 관측')
-                            break
-                        failures.append({"page": index, "reason": reason})
-                        return
+                        page = await within_stage(context.new_page(), transport, "BROWSER_PAGE_TIMEOUT")
+                        routes = PageRoutes(network, page, target)
+                        try:
+                            await within_stage(routes.install(context), transport, "BROWSER_ROUTE_TIMEOUT")
+                            row = await within_stage(_observe(page, routes, index, viewport),
+                                                     transport, "BROWSER_TIMEOUT")
+                            observations.append(row)
+                        finally:
+                            await cleanup_stage(routes.retire(context), progress, 'Chromium 요청 경계')
+                            if routes.response is not None and target not in responses:
+                                responses[target] = routes.response
+                                record(index, routes.response)
                     finally:
-                        await routes.retire(context)
-                        if routes.response is not None and target not in responses:
-                            responses[target] = routes.response
-                            record(index, routes.response)
-                finally:
-                    await context.close()
+                        await cleanup_stage(context.close(), progress, 'Chromium 페이지 컨텍스트')
+                except (ScopeError, Error) as exc:
+                    reason = str(exc) if isinstance(exc, ScopeError) else "BROWSER_OBSERVATION_FAILED"
+                    if (reason == "BROWSER_DOCUMENT_UNSUPPORTED" and routes is not None and not network.failure
+                            and routes.target == target and is_sitemap_response(target, routes.response)):
+                        # The response was already authorized and fetched by PageRoutes.
+                        # Never render XML or follow its links. Structure parser consumes bytes.
+                        progress(f'페이지 {index + 1} · 사이트맵 데이터만 관측')
+                        break
+                    failures.append({"page": index, "reason": reason})
+                    return
     finally:
-        await browser.close()
+        await cleanup_stage(browser.close(), progress, 'Chromium 프로세스')
 
 
 async def _run(transport, executable, lighthouse, record, progress=lambda _: None):
@@ -190,15 +222,18 @@ async def _run(transport, executable, lighthouse, record, progress=lambda _: Non
     try:
         start = time.monotonic()
         progress('Playwright 드라이버 시작')
-        async with async_playwright() as pw, DenyProxy().listening() as proxy:
+        async with DenyProxy().listening() as proxy, async_playwright() as pw:
             progress(f'Playwright 드라이버 및 로컬 프록시 준비 · {time.monotonic()-start:.3f}초')
             await _inspect(pw, proxy, network, executable, observations, responses, failures, record, progress)
             if lighthouse and not failures and not transport.cancelled():
                 from .checks.performance_runner import audit_pages
                 audits = await audit_pages(proxy, network, executable, responses, progress=progress)
     except (ScopeError, Error, OSError) as exc:
+        reason = str(exc) if isinstance(exc, ScopeError) else "BROWSER_START_FAILED"
         if not failures:
-            failures.append({"page": 0, "reason": str(exc) if isinstance(exc, ScopeError) else "BROWSER_START_FAILED"})
+            failures.append({"page": 0, "reason": reason})
+        elif reason == 'BROWSER_CLEANUP_DELAYED':
+            failures.append({"page": failures[-1]['page'], "reason": reason})
     return observations, responses, failures, audits
 
 
