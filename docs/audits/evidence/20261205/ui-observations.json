@@ -1,0 +1,222 @@
+{
+  "browser": "156.0.8078.4",
+  "screens": [
+    {
+      "file": "dashboard-initial-1534.png",
+      "sha256": "1b9592c9cc7e301107f2df046e9565f2907135bbaf2cacce88370130987696d1",
+      "bytes": 206152
+    },
+    {
+      "file": "scan-1534.png",
+      "sha256": "a235550d47e3efc708794b9e8fcecd1483ead9da1fe83cb23c5529c37a0a24fe",
+      "bytes": 169111
+    },
+    {
+      "file": "history-1534.png",
+      "sha256": "24a1b0da89538aedccf60cc4016bbcf8aacb6b2a1bc63a2af787baf3962e31c7",
+      "bytes": 146575
+    },
+    {
+      "file": "reports-1534.png",
+      "sha256": "b28b6ba440457b008322fbacc8f3ce38ffdc1d2c748bdbd763eabe03b37ee0c0",
+      "bytes": 147840
+    },
+    {
+      "file": "settings-1534.png",
+      "sha256": "7b9fc8a536749f0643645941f546d7ea6b5c33678e56e38e2a4159abbf6923e3",
+      "bytes": 145131
+    },
+    {
+      "file": "license-1534.png",
+      "sha256": "d93a9e2220297458545a970e24e5cf005f05f1a11da9991ce3b2e030edb3662c",
+      "bytes": 127363
+    },
+    {
+      "file": "help-1534.png",
+      "sha256": "345e694bf5bfad0a53a710be45a8e28d3ab547937d46ac9402fabdd5c008e027",
+      "bytes": 156642
+    },
+    {
+      "file": "dashboard-premium-1534.png",
+      "sha256": "73160c582e28d22d29ab9def655ed796c694c5e91e982460c0dabf4eaf3ca74b",
+      "bytes": 217466
+    },
+    {
+      "file": "dashboard-390x500.png",
+      "sha256": "259674e2e7ae5a18cc2e86d4f78b281be4efe15be75f834cab89aafe030e63bc",
+      "bytes": 64224
+    },
+    {
+      "file": "dashboard-390x320.png",
+      "sha256": "839d5690426d3cf0153a538422ac46095d9187ff8e722f16bea75ab32e624552",
+      "bytes": 50143
+    },
+    {
+      "file": "dashboard-720x500-dpr2.png",
+      "sha256": "ad4624047cfebec8b52529b2a6e0a5f193b86d1704ac3a16aa43df6543bf1cc4",
+      "bytes": 220601
+    },
+    {
+      "file": "findings-table.png",
+      "sha256": "77dcb32aa9e1e05f1a989ac426d29070f6f348b32dda6e2576a5db966f938004",
+      "bytes": 344195
+    },
+    {
+      "file": "scan-approval-denial.png",
+      "sha256": "554efa3cfb8803e3d8ab98e8b010c3cc1b319aecc5db15e1923649dc639e449f",
+      "bytes": 119800
+    },
+    {
+      "file": "premium-html-report.png",
+      "sha256": "363353f506d9913d9bb49a365a4d72fd0ba59c259f0921354ab65d97988210d3",
+      "bytes": 59859
+    }
+  ],
+  "navigation": {
+    "scan": "웹사이트 검사 설정",
+    "history": "검사 기록",
+    "reports": "보고서 관리",
+    "settings": "설정",
+    "license": "라이선스",
+    "help": "도움말",
+    "dashboard": "최근 검사 요약"
+  },
+  "packages": {
+    "STANDARD": {
+      "mode": "SYNTHETIC_BROWSER_FIXTURE",
+      "score": null,
+      "score_status": "NOT_APPLICABLE",
+      "lab": "NOT_RUN",
+      "lab_measured": 0,
+      "findings": 7,
+      "keyboard_focus_after_load": "BODY",
+      "report_ready": true
+    },
+    "DELUXE": {
+      "mode": "SYNTHETIC_BROWSER_FIXTURE",
+      "score": null,
+      "score_status": "NOT_APPLICABLE",
+      "lab": "MEASURED",
+      "lab_measured": 5,
+      "findings": 46,
+      "keyboard_focus_after_load": "BODY",
+      "report_ready": true
+    },
+    "PREMIUM": {
+      "mode": "SYNTHETIC_BROWSER_FIXTURE",
+      "score": null,
+      "score_status": "INCOMPLETE",
+      "lab": "MEASURED",
+      "lab_measured": 5,
+      "findings": 53,
+      "keyboard_focus_after_load": "BODY",
+      "report_ready": true
+    }
+  },
+  "lcp_style": {
+    "contrast": 2.475,
+    "rgb": [
+      [
+        155,
+        165,
+        186
+      ],
+      [
+        255,
+        255,
+        255
+      ]
+    ],
+    "font_px": "10px",
+    "displayed": "857ms"
+  },
+  "viewports": [
+    {
+      "width": 1534,
+      "height": 960,
+      "page_width": 1519,
+      "nav_bottom": 451,
+      "sidebar_overflow_y": "visible",
+      "nav_text_visible": true,
+      "recent_table_scroll": false
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "page_width": 1265,
+      "nav_bottom": 451,
+      "sidebar_overflow_y": "visible",
+      "nav_text_visible": true,
+      "recent_table_scroll": false
+    },
+    {
+      "width": 901,
+      "height": 620,
+      "page_width": 886,
+      "nav_bottom": 474,
+      "sidebar_overflow_y": "visible",
+      "nav_text_visible": true,
+      "recent_table_scroll": true
+    },
+    {
+      "width": 900,
+      "height": 620,
+      "page_width": 885,
+      "nav_bottom": 455,
+      "sidebar_overflow_y": "visible",
+      "nav_text_visible": false,
+      "recent_table_scroll": true
+    },
+    {
+      "width": 720,
+      "height": 500,
+      "page_width": 705,
+      "nav_bottom": 455,
+      "sidebar_overflow_y": "visible",
+      "nav_text_visible": false,
+      "recent_table_scroll": true
+    },
+    {
+      "width": 390,
+      "height": 500,
+      "page_width": 375,
+      "nav_bottom": 455,
+      "sidebar_overflow_y": "visible",
+      "nav_text_visible": false,
+      "recent_table_scroll": true
+    },
+    {
+      "width": 390,
+      "height": 320,
+      "page_width": 375,
+      "nav_bottom": 455,
+      "sidebar_overflow_y": "visible",
+      "nav_text_visible": false,
+      "recent_table_scroll": true
+    }
+  ],
+  "dpi_simulated": {
+    "width": 720,
+    "height": 500,
+    "dpr": 2,
+    "page_width": 705
+  },
+  "finding_headers": [
+    "요구",
+    "검사 규칙",
+    "페이지 ID",
+    "상태",
+    "중요도",
+    "건수",
+    "화면"
+  ],
+  "finding_details_controls": 0,
+  "empty_filtered_result": "전체 53행 · 조건 일치 0행 · 일치 결과 없음",
+  "approval_denial": "실행 요청 거부 · APPROVAL_REQUIRED · 대상 검사 권한과 서비스 약관을 모두 확인하십시오.",
+  "running": "진단 및 보고서 생성 중 · 준비 · 0초",
+  "cancelled": "진단 취소 완료 · 결과 미저장 · 작업이 취소되었습니다. 다시 검사하려면 승인 범위를 확인하십시오.",
+  "cancel_output_count": 3,
+  "recovered": "부분 진단 보고서 저장 완료 · 진단 결과의 미측정·오류 및 제한 사항을 확인하십시오.",
+  "http_requests": 0,
+  "javascript_errors": []
+}

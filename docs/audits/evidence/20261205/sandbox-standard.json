@@ -1,0 +1,34 @@
+{
+  "guest_version": "10.0.26100.9974",
+  "guest_python_and_node_path_not_found": true,
+  "sandbox_networking": "Disable",
+  "profile": "STANDARD",
+  "copied_exe_sha256": "c5d192380efbaadad0f5ff9b0fed24126a53c6f27bd6c17515025b4f2022ed5d",
+  "exit_code": 0,
+  "scan_mode": "SYNTHETIC_BROWSER_FIXTURE",
+  "status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+  "browser_failures": [],
+  "lighthouse_runs": [],
+  "report_files": [
+    {
+      "file": "index.html",
+      "bytes": 6797,
+      "sha256": "1376727ea0b31a7e4642690bf32e52b92576436f6d9d072fe8bdcb40da082814",
+      "matches": true
+    },
+    {
+      "file": "report.pdf",
+      "bytes": 108693,
+      "sha256": "37be8e9b5aaf75e3e3822a2af604b985e2f4dcb196907d06fe4665dcc4d5cfec",
+      "matches": true
+    },
+    {
+      "file": "result.json",
+      "bytes": 3462,
+      "sha256": "4dd514330a0a25d8b28e5bba5677b9d16b724d5733c15f2f14a9ebce1f3f6450",
+      "matches": true
+    }
+  ],
+  "pdf_signature": true,
+  "sale_approved": false
+}

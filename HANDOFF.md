@@ -490,3 +490,10 @@
 - 검증 대상 최신 원격 code/test HEAD `22a96a06a2199de70d30f7f1b387759011e77264`. run6 제품 코드 SHA `b045d0c63dbd36022d00f7cb1f07f72d10a9724b`와 `src/`, `packaging/`, `scripts/` 동일 확인. 테스트 수정만 검증했으므로 run6의 EXE 4종·해시/실행/보고서/Lighthouse 결과 재사용, 불필요한 재빌드·10회 LH 반복 생략.
 - 수정된 도움말/보고서 GUI 회귀 2/2 PASS. 전체 Windows `compileall` PASS; unittest 277 run / 269 PASS / 0 FAIL / 8 SKIP, 219.344초. 전체 suite 안의 실제 Lighthouse→HTML/JSON/PDF 회귀 PASS. 세부 로그 위치와 skip 사유는 STATUS run7 기록 참고.
 - 제품 구현 변화 없음. RELEASE HOLD, P1/P2 공식 수용 및 완료율 UNASSESSED 유지. run6에서 NOT_RUN으로 남긴 GUI 화면 캡처·수동 조작·고객 clean install·OS egress·법적 배포권·CI·독립 검수는 이번에도 실행하지 않음.
+
+## 2026-12-05 KST — 독립 검수에서 웹 GPT High로 인계
+
+- 검수 원격 HEAD `3dee385bdc5491f36efa57af8878bb7bc28235b3`, 제품 기준 SHA `b045d0c63dbd36022d00f7cb1f07f72d10a9724b`. 제품 코드 변경 없음. GPT-6.2 Sol 세션의 Max 설정 `MODEL_UNVERIFIED`. 기준 및 복구 지점은 시작 HEAD, 증거는 별도 감사 문서와 합성 캡처·JSON에 보존했다.
+- High가 T01/T02/T08의 Chromium·드라이버 Node·Python 패치와 공급원, OS 경계·권리를 우선 처리한다. T03/T04에서 관측 0건 상태 및 사이트맵 뒤 승인 HTML 처리를 보완하고, T05~T07의 종료·보고서 신뢰 범위·부팅 오류를 해결한다. 깨끗한 Windows Sandbox에서 기존 EXE의 STANDARD·PREMIUM은 exit 0, PREMIUM Lighthouse 5/5다. DELUXE는 exit 2와 `BROWSER_START_TIMEOUT`으로 실패했고 Lighthouse `NOT_RUN`. 3개 보고서 해시는 일치했다. DELUXE의 시작 지연 하위 원인은 미확인이다. [기술·보안 발견과 재현](docs/audits/INDEPENDENT_TECH_SECURITY_20261205.md)
+- High가 U02/U03의 합성/실사이트 설정, 확정 범위와 근거/시각 상세를 우선 처리한다. U01/U04~U07의 대비·반응형·초점·상태·보고서·라이선스/설치 안내를 해당 수용 조건과 대조한다. 실제 Chromium 촬영과 EXE 창 제목 확인은 각각 증거에 기록했고, EXE 창 조작 및 직접 레퍼런스 비교는 `NOT_RUN`. [UI/UX 발견과 캡처](docs/audits/INDEPENDENT_UI_UX_20261205.md)
+- 동일 수정 SHA에서 관련 회귀와 고객 환경을 다시 판정한다. Windows 10, 실제 고객 PC의 GUI 설치·복구, OS egress·권리 확인과 최종 인수는 별도 차단이다. 공식 구현률·검증률 `UNASSESSED`, P1 후보 0/10, P2 공식 수용 0/16, **RELEASE HOLD**.

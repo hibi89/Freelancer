@@ -1,0 +1,108 @@
+{
+  "guest_version": "10.0.26100.9974",
+  "guest_python_and_node_path_not_found": true,
+  "sandbox_networking": "Disable",
+  "profiles": [
+    {
+      "profile": "DELUXE",
+      "exit": "2",
+      "copied_exe_sha256": "a22942822de3ca132623045990d04363e21f0945226d380575b56a925e022ef9",
+      "exe_matches": true,
+      "status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+      "browser_failures": [
+        {
+          "page": 0,
+          "reason": "BROWSER_START_TIMEOUT"
+        }
+      ],
+      "lighthouse_runs": [
+        {
+          "status": "NOT_RUN",
+          "reason": "BROWSER_INSPECTION_INCOMPLETE",
+          "version": null,
+          "chromium_version": null,
+          "measured_metrics": 0,
+          "missing_metrics": [
+            "largest-contentful-paint",
+            "first-contentful-paint",
+            "total-blocking-time",
+            "speed-index",
+            "cumulative-layout-shift"
+          ],
+          "blocked_requests": 0,
+          "network_errors": 0,
+          "http_errors": 0
+        }
+      ],
+      "sale_approved": false,
+      "reports": 1,
+      "report_files": [
+        {
+          "file": "index.html",
+          "bytes": 8234,
+          "sha256": "59b7f1c992476c86d079439d326b8f05738e3f02ae1ab818b0a3efc3ba02c3c4",
+          "matches": true
+        },
+        {
+          "file": "result.json",
+          "bytes": 3546,
+          "sha256": "a68d673155b09f986fbe95ab429e24a0993ea0a3e18e124360af158b8d0bfe73",
+          "matches": true
+        },
+        {
+          "file": "report.pdf",
+          "bytes": 128568,
+          "sha256": "75df13cf43b4276bb477035247e38f48fe3a23a55629736a8cbc1f2fa6c0cf73",
+          "matches": true
+        }
+      ],
+      "pdf_signature": true,
+      "manifest_status_matches": true
+    },
+    {
+      "profile": "PREMIUM",
+      "exit": "0",
+      "copied_exe_sha256": "613b7f08f1af106297054c42242608f97ceaaeeab485bd9d39e0fc185cc4f0a3",
+      "exe_matches": true,
+      "status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+      "browser_failures": [],
+      "lighthouse_runs": [
+        {
+          "status": "MEASURED",
+          "reason": null,
+          "version": "13.7.0",
+          "chromium_version": "156.0.8078.4",
+          "measured_metrics": 5,
+          "missing_metrics": [],
+          "blocked_requests": 0,
+          "network_errors": 0,
+          "http_errors": 0
+        }
+      ],
+      "sale_approved": false,
+      "reports": 1,
+      "report_files": [
+        {
+          "file": "index.html",
+          "bytes": 25877,
+          "sha256": "2543ef95dbbb368dfad69f6910c71045b0097e0defdd773b2fb7fab3057c07e4",
+          "matches": true
+        },
+        {
+          "file": "result.json",
+          "bytes": 41653,
+          "sha256": "f11d2f543547383a5aa0e614568bdd6db4d309a7323ca0e029c75c9086272a1a",
+          "matches": true
+        },
+        {
+          "file": "report.pdf",
+          "bytes": 175651,
+          "sha256": "3cac47e0ed805adf71a5505c91881dd8b1964073460d04c7ada7430a21056ee6",
+          "matches": true
+        }
+      ],
+      "pdf_signature": true,
+      "manifest_status_matches": true
+    }
+  ]
+}

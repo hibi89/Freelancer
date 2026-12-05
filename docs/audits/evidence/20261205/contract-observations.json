@@ -1,0 +1,60 @@
+{
+  "sitemap_order": {
+    "received_page_indices": [
+      0,
+      1
+    ],
+    "rendered_page_indices": [
+      0
+    ],
+    "transport_read_indices": [
+      0,
+      1
+    ],
+    "browser_failures": [
+      {
+        "page": 1,
+        "reason": "BROWSER_DOCUMENT_UNSUPPORTED"
+      }
+    ],
+    "sitemap_checks": [
+      {
+        "page": 2,
+        "rule": "sitemap_lists_approved_page",
+        "outcome": "PASS"
+      },
+      {
+        "page": 1,
+        "rule": "sitemap_entries_outside_scope",
+        "outcome": "PASS"
+      }
+    ]
+  },
+  "zero_observation_ui": {
+    "workflow_status": "PARTIAL_BROWSER_REPORT_SAVED",
+    "coverage": {
+      "requested": 1,
+      "received": 0,
+      "cancelled": false,
+      "failures": [
+        {
+          "page": 0,
+          "reason": "BROWSER_PROXY_UNVERIFIED"
+        }
+      ]
+    },
+    "verified_output": true,
+    "user_status_line": "부분 진단 보고서 저장 완료"
+  },
+  "deadline_with_slow_local_cleanup": {
+    "budget_seconds": 0.05,
+    "artificial_cleanup_seconds": 0.25,
+    "returned_seconds": 0.328,
+    "error": "AUDIT_TIMEOUT"
+  },
+  "missing_runtime_startup": {
+    "status": "CHROMIUM_RUNTIME_MISSING",
+    "guidance": "Chromium 런타임을 설치하거나 완전한 배포 폴더를 복원하십시오.",
+    "sale_approved": false
+  }
+}
