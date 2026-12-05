@@ -37,7 +37,7 @@ GUI/CLI → ScopePolicy → ScanPlan → BrowserRunner / LighthouseRunner → Be
 | R16 | 무료·권리·고객 재현 | C1~C3 실제 확인, 배포 의존성 LICENSE/NOTICE, 계정/유료 API 없이 핵심 작동, 설명서·지원/환불 범위·GO |
 
 ## 검증·판매 게이트
-P1 각 SWU 실제 caller→callee 및 오류 경로, 최소 syntax/type/smoke와 권한/네트워크·원본 안전 검사 즉시. P2 구현 후보 100% 이후 전체 Windows/브라우저·회귀·보안·보고서 검증·독립 기술/UX 검수·최종 인수. 테스트 fixture: 깨진 링크, 404/500, 이미지 오류, JS throw, network error, 잘못된 meta, overflow, 접근성 결함, timeout, redirect/private IP 차단, 악성 HTML 보고서 escape, 부분 실패·취소·출력 충돌, 세 메뉴 격리/통합. 실제 지원 Windows 10/11 clean install·Defender/SmartScreen 안내·브라우저/Lighthouse 버전·사용자 PC 성능 검증. 외부 실사이트 접근은 허가 후. C1 무료 구현, C2 합법 배포, C3 고객 동일 실사용 각각 VERIFIED와 사용자 GO 이후만 판매. 기존 전체 P1/P2·독립검수 정책 우선. 12/04~12/05 등록 신청 목표는 일정 가설, 등록완료/판매 보장 아님.
+P1 각 SWU 실제 caller→callee 및 오류 경로, 최소 syntax/type/smoke와 권한/네트워크·원본 안전 검사 즉시. P2 구현 후보 100% 및 고유 게이트 이후 High 총괄·Luna 실환경 전체 Windows/브라우저·회귀·보안·보고서·UI 검증 → High 일반 결함 수정·Luna 재검증 → 선행 필수 검사/차단 해소 증거 확보 후 Sol Max 동일 기준 SHA 독립 기술/보안 및 별도 UI/UX 검수 → High 수정·Luna 재검증·필요한 독립 재검수·High 최종 인수. [중앙 V3.1 §0J](https://github.com/hibi89/hackathon-command-center-2026/blob/1ce7b9601c55163b16bb801160ee540b019f43f6/docs/strategy/OWNER_DEV_EXECUTION_CANONICAL_20261116.md). 기존 고위험 조기 전문지원·즉시 안전검사·사용자 GO 유지. 테스트 fixture: 깨진 링크, 404/500, 이미지 오류, JS throw, network error, 잘못된 meta, overflow, 접근성 결함, timeout, redirect/private IP 차단, 악성 HTML 보고서 escape, 부분 실패·취소·출력 충돌, 세 메뉴 격리/통합. 실제 지원 Windows 10/11 clean install·Defender/SmartScreen 안내·브라우저/Lighthouse 버전·사용자 PC 성능 검증. 외부 실사이트 접근은 허가 후. C1 무료 구현, C2 합법 배포, C3 고객 동일 실사용 각각 VERIFIED와 사용자 GO 이후만 판매. 기존 전체 P1/P2·독립검수 정책 우선. 12/04~12/05 등록 신청 목표는 일정 가설, 등록완료/판매 보장 아님.
 
 
 ## 상세 설계 v1.1 — 실행·데이터·화면·수용 계약
