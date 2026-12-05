@@ -581,3 +581,5 @@
 - 모든 프로필 EXE는 host-only 구성에서 생성·실행했고 HTML/JSON/PDF를 기록. 실제 런타임 번들 빌드 미완료. DELUXE 첫 Chromium 시작 타임아웃은 재발하지 않았지만 DELUXE/PREMIUM Lighthouse 정리 오류가 남음.
 - GUI 7개 메뉴의 실조작과 Sandbox는 각각 화면 제어 오류 및 DISM Error 740으로 NOT_RUN/SKIP. 런타임의 재배포 권리/전체 notice도 미승인.
 - 다음 작업: Windows file identity 및 build staging 결함을 별도 코드 변경으로 수정한 뒤, 이 기준의 새 후보에서 전체 회귀, 세 runtime-integrated profile, actual GUI 저장·재열기, Sandbox 가능한 권한 환경, 독립 lock/notice/권리 검증을 다시 수행. 그 전까지 RELEASE HOLD 유지.
+
+- 최신 원격 제품 HEAD `3ec5cd1284be7cb59053aa4cf9762560f6ef77e2`는 기준 d389의 자식이며 변경 범위는 policy/status/handoff/blueprint 문서뿐이다. `src/tests/scripts/packaging`과 dependency/build input 차이가 없어 실환경 결과는 명시된 d389 코드 기준으로 유효하다. 검증 브랜치에 종료 시점 HEAD 확인을 추가했다.

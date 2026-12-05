@@ -590,3 +590,7 @@
 - Windows 11 Pro 26300 전체 회귀 318개: 296 PASS, 11 FAIL, 2 ERROR, 9 SKIP. STANDARD/DELUXE/PREMIUM host-only EXE 및 무결성 확인은 PASS; DELUXE/PREMIUM Lighthouse 통합은 `LIGHTHOUSE_CLEANUP_DELAYED`로 0/5.
 - 실패: Windows 보고서 identity 비교로 `REPORT_FILE_CHANGED`/`REPORT_NOT_VERIFIED`; 실제 runtime build에서 `scripts/build_dev.py`의 copytree 대상 부모 누락. 실제 GUI 미검증, Sandbox 권한 제한, 런타임 권리/notice 증거 미완료.
 - 제품 소스 미변경. `RELEASE HOLD` 유지. 제품 브랜치나 main에 병합하지 않음.
+
+## 2026-12-05 KST — 검증 중 최신 제품 HEAD 재확인
+- 원격 제품 HEAD가 검증 작업 도중 `d3897e84e5866c3755f109f819c773a8486bd569`에서 `3ec5cd1284be7cb59053aa4cf9762560f6ef77e2`로 이동했다. 후속 commit은 d389의 자식이며 `AGENTS.md`/`STATUS.md`/`HANDOFF.md`/`docs/FINAL_BLUEPRINT.md`만 수정했다. 소스, 테스트, 스크립트, packaging 및 dependency/build input diff는 없음.
+- 최신 지침/상태/핸드오프를 확인했고, 실제 Windows 검증은 요청된 제품 코드 SHA d389에서 수행했다. 이로써 정책-only 후속 SHA와 구현·빌드 입력의 동일성을 확인했다. 결과는 audit의 종료 시점 최신 HEAD 섹션에 기록했다.

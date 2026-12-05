@@ -112,3 +112,7 @@ DELUXE 추가 실행에서도 HTML/JSON은 동일했고 PDF가 새로 생성되�
 ## 최종 판정
 
 현재 기준은 Windows 전체 실환경 수용 기준을 충족하지 못했다. 보고서 열기 identity 오류, 런타임 번들 빌드 오류, DELUXE/PREMIUM Lighthouse 정리 오류, 실제 GUI 미검증, Sandbox 권한 제한, 런타임 라이선스/권리 증거 미완료가 남아 있다. 이 검증 브랜치는 실패를 기록하는 용도이며 제품 브랜치에 병합하지 않는다. **RELEASE HOLD 유지.**
+
+## 종료 시점 최신 HEAD 확인
+
+검증을 진행하는 동안 원격 `product/ax-web-inspector`가 `d3897e84e5866c3755f109f819c773a8486bd569`에서 `3ec5cd1284be7cb59053aa4cf9762560f6ef77e2`로 전진했다. 새 커밋의 부모는 요청된 `d3897e8`이며, 변경 파일은 `AGENTS.md`, `STATUS.md`, `HANDOFF.md`, `docs/FINAL_BLUEPRINT.md` 네 문서뿐이다. `src/`, `tests/`, `scripts/`, `packaging/` 및 의존성/빌드 입력 파일의 차이는 없음을 확인했다. 최신 `AGENTS.md`, `STATUS.md`, `HANDOFF.md`도 읽었다. 최신 AGENTS의 실행 역할 지침은 사용자 PC의 실제 Windows 검증 후 복잡한 코드 결함을 High에 재현 자료와 함께 반환하라는 것으로, 이 검증 절차와 일치한다. 따라서 검증 기준은 사용자가 지정한 구현 SHA `d3897e8`로 유지하며, 정책 문서 전용 후속 SHA에 구현 변경이 없어 재실행하지 않았다. 이 검증 기록 브랜치는 제품의 `3ec5cd1`에 병합하지 않았다.
