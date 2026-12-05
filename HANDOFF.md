@@ -497,3 +497,14 @@
 - High가 T01/T02/T08의 Chromium·드라이버 Node·Python 패치와 공급원, OS 경계·권리를 우선 처리한다. T03/T04에서 관측 0건 상태 및 사이트맵 뒤 승인 HTML 처리를 보완하고, T05~T07의 종료·보고서 신뢰 범위·부팅 오류를 해결한다. 깨끗한 Windows Sandbox에서 기존 EXE의 STANDARD·PREMIUM은 exit 0, PREMIUM Lighthouse 5/5다. DELUXE는 exit 2와 `BROWSER_START_TIMEOUT`으로 실패했고 Lighthouse `NOT_RUN`. 3개 보고서 해시는 일치했다. DELUXE의 시작 지연 하위 원인은 미확인이다. [기술·보안 발견과 재현](docs/audits/INDEPENDENT_TECH_SECURITY_20261205.md)
 - High가 U02/U03의 합성/실사이트 설정, 확정 범위와 근거/시각 상세를 우선 처리한다. U01/U04~U07의 대비·반응형·초점·상태·보고서·라이선스/설치 안내를 해당 수용 조건과 대조한다. 실제 Chromium 촬영과 EXE 창 제목 확인은 각각 증거에 기록했고, EXE 창 조작 및 직접 레퍼런스 비교는 `NOT_RUN`. [UI/UX 발견과 캡처](docs/audits/INDEPENDENT_UI_UX_20261205.md)
 - 동일 수정 SHA에서 관련 회귀와 고객 환경을 다시 판정한다. Windows 10, 실제 고객 PC의 GUI 설치·복구, OS egress·권리 확인과 최종 인수는 별도 차단이다. 공식 구현률·검증률 `UNASSESSED`, P1 후보 0/10, P2 공식 수용 0/16, **RELEASE HOLD**.
+
+## 2026-12-05 KST — 독립 감사 후속 수정, 변경 경로 국소 확인 (RELEASE HOLD)
+
+- 감사 기준: c43636894f11319d5194a5e8ee45832ed229d501 / 감사 제품 기준 b045d0c63dbd36022d00f7cb1f07f72d10a9724b.
+- 이번 제품 변경 HEAD: 980687e3ed6357744f9037d6393e3231c467e053. 코드 커밋: 5c0fb0b8e71a6fdb6ff769238fed55e54ddadde8, 9f9bfef7a9e9f9ba1ef3d99d307e89ec408fcda5, 980687e3ed6357744f9037d6393e3231c467e053.
+- T03 실패/부분 관측과 파일 저장 상태 분리, T04 승인 XML 사이트맵은 데이터로만 처리하고 다음 HTML 검사를 계속하며 Lighthouse 비HTML 제외, T07 Chromium 시작 시간 분리 및 단계별 시간/오류 기록과 기본 GUI 시작 실패 안내. 하위 지연 원인 UNCONFIRMED. 자동 재시도 없음.
+- U01/U04 작은 창 스크롤·KPI 높이·글자 대비·초점 수정 후보, U02 실사이트 범위 사전 표시 및 동일 정규화 ScanPlan 확인·승인 필요, 합성 입력 분리, U03 검사 근거 ID 상세 연결, U05 결과/상태 분리, U06 보고서 열기 동선 개선. 기존 안전장치 유지.
+- 국소 시험 5 PASS (Python 하네스 3, evidence 모듈 1, 원격 HTML JS 통제 DOM 1), 실제 원격 HTML JavaScript 문법/ID 검사 PASS. 실제 Windows 수정 경로 회귀·EXE·DELUXE clean Sandbox 재검증·실제 Lighthouse 및 전체 CI NOT_RUN. Linux sandboxed Chromium 시작은 성공했으나 관리자 정책으로 fixture.test 탐색 차단, 우회하지 않음. XML 루프 시험은 실제 Chromium 컨텍스트 + 통제 응답/관측/가짜 Lighthouse 실행 경계로 한정. 기존 269 PASS/8 SKIP은 이전 코드의 증거이며 새 제품 검증률 아님.
+- 잔여 출시 차단: T01 Chromium/Playwright 드라이버 Node/Python/OpenSSL 보안 패치된 지원 배포판 확보·검증; T02 고객 OS egress 독립 경계, T05 정리 단계 무한 대기/실패 측정의 미확인값 표기, T07 깨끗한 DELUXE 실환경 재검증, T08 재배포 권리/SBOM/고지 의무 검증. T06 신뢰 모델 잔여, UI 실제 작은 창/DPI/키보드 및 독립 재검수도 미완료. 원래 감사·실패 로그와 산출물 보존.
+- 다음 우선 실행: 네트워크 비활성 새 Windows Sandbox의 DELUXE 1차 시작과 실패 증거를 먼저 수집; 변경 경로 테스트만 선행. 제품 코드 및 권리 조건이 달라지면 필요한 추가 회귀, 별도 독립 재감사 및 High 최종 인수. 상세: [FOLLOWUP_RUNTIME_AND_REGRESSION_20261205.md](docs/audits/FOLLOWUP_RUNTIME_AND_REGRESSION_20261205.md).
+- P1/P2 공식률 UNASSESSED 유지. 이전 독립 감사 결과를 완료로 전환하지 않음. RELEASE HOLD, 권한 변경·유료 결제·상용 출시·크몽 등록 금지.
