@@ -10,9 +10,14 @@ import shutil
 import sys
 
 from .scope import ScopeError
+from .installed_chrome import INSTALLED, browser_supply, locate_installed_chrome
 
 
 REMEDIES = {
+    'CHROME_INSTALL_REQUIRED': '정식 Google Chrome을 공식 설치 경로에 설치한 뒤 다시 실행하십시오. 프로그램은 브라우저를 자동 설치하지 않습니다.',
+    'CHROME_INSTALL_UNVERIFIED': '설치된 Chrome의 서명·버전 또는 경로를 확인하지 못했습니다. 공식 Chrome 설치 상태와 시스템 정책을 확인하십시오.',
+    'CHROME_WINDOWS_REQUIRED': '이 배포 후보는 Windows용입니다.',
+    'BROWSER_SUPPLY_INVALID': '배포 파일의 브라우저 공급 설정이 올바르지 않습니다.',
     'BROWSER_CLEANUP_DELAYED': '브라우저 정리가 지연되었습니다. 실행이 안전하게 종료될 때까지 새 진단을 시작하지 마십시오.',
     'BROWSER_CLEANUP_FAILED': '브라우저 정리를 완료하지 못했습니다. 오류를 기록하고 런타임 상태를 확인하십시오.',
     'BROWSER_PROCESS_OWNERSHIP_FAILED': '브라우저 프로세스를 실행 전용 작업에 연결하지 못했습니다. 실행 환경을 확인하십시오.',
@@ -37,6 +42,8 @@ REMEDIES = {
 
 
 def explicit_chromium():
+    if browser_supply() == INSTALLED:
+        return locate_installed_chrome()
     # Preserve the user's explicit override. Otherwise prefer the shipped
     # runtime over a system executable in a frozen distribution.
     value = os.environ.get('AX_CHROMIUM')
