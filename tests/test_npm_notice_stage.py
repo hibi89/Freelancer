@@ -56,5 +56,48 @@ class NoticeStageTests(unittest.TestCase):
         self.assertEqual(target.read_bytes(), b'existing')
 
 
+
+class ReviewedNoticeSourceTests(unittest.TestCase):
+    def test_exact_upstream_notices_are_staged_and_inventory_reports_no_npm_gaps(self):
+        from scripts.license_inventory import inventory
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            modules = root / 'runtime/lighthouse/node_modules'
+            for name, version, filename, dest, digest in stage.NOTICES:
+                package = modules / name
+                package.mkdir(parents=True)
+                (package / 'package.json').write_text(json.dumps({'name': name, 'version': version, 'license': 'MIT' if name == 'speedline-core' else 'Apache-2.0'}))
+                self.assertEqual(hashlib.sha256((stage.REVIEWED_NOTICE_DIR / filename).read_bytes()).hexdigest(), digest)
+                self.assertFalse((package / dest).exists())
+            source = stage.select_notice_source(modules)
+            self.assertEqual(source, stage.REVIEWED_NOTICE_DIR)
+            self.assertEqual(stage.stage_npm_notices(modules, source, validate_only=True)['copied'], 0)
+            self.assertEqual(stage.stage_npm_notices(modules, source)['copied'], 3)
+            self.assertEqual(stage.stage_npm_notices(modules, source)['copied'], 0)
+            result = inventory(root)
+            self.assertEqual(len(result['packages']), 3)
+            self.assertFalse(any(x['reason'] == 'PACKAGE_NOTICE_NOT_LOCATED' for x in result['issues']))
+            self.assertEqual(result['rights_status'], 'UNASSESSED')
+            self.assertFalse(result['release_approved'])
+            for name, _, filename, dest, _ in stage.NOTICES:
+                self.assertEqual((modules / name / dest).read_bytes(), (source / filename).read_bytes())
+
+    def test_unknown_versions_and_missing_package_do_not_get_reviewed_notices(self):
+        with tempfile.TemporaryDirectory() as d:
+            modules = Path(d)
+            self.assertIsNone(stage.select_notice_source(modules))
+            for name, version, _, _, _ in stage.NOTICES:
+                package = modules / name
+                package.mkdir(parents=True)
+                (package / 'package.json').write_text(json.dumps({'name': name, 'version': version}))
+            self.assertEqual(stage.select_notice_source(modules), stage.REVIEWED_NOTICE_DIR)
+            last = modules / stage.NOTICES[-1][0] / 'package.json'
+            last.write_text(json.dumps({'name': stage.NOTICES[-1][0], 'version': '0.0.0'}))
+            self.assertIsNone(stage.select_notice_source(modules))
+            self.assertEqual(stage.select_notice_source(modules, 'explicit'), Path('explicit'))
+            last.write_text('{invalid')
+            self.assertIsNone(stage.select_notice_source(modules))
+
+
 if __name__ == '__main__':
     unittest.main()

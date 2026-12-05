@@ -27,6 +27,35 @@ def _read(path):
     return data
 
 
+
+REVIEWED_NOTICE_DIR = (Path(__file__).resolve().parents[1] /
+                       'docs/audits/evidence/20261206/npm-reviewed-notices')
+
+
+def select_notice_source(modules, explicit=None):
+    """Use retained upstream bytes only for the exact reviewed package identities.
+
+    Explicit caller input retains the existing strict staging behavior. A different
+    development dependency set remains unassessed, not silently given these notices.
+    """
+    if explicit is not None:
+        return Path(explicit)
+    modules = Path(modules)
+    try:
+        _plain(modules, True)
+        for name, version, _, _, _ in NOTICES:
+            package = modules
+            for segment in name.split('/'):
+                package = package / segment
+                _plain(package, True)
+            meta = json.loads(_read(package / 'package.json'))
+            if not isinstance(meta, dict) or (meta.get('name'), meta.get('version')) != (name, version):
+                return None
+    except (OSError, ValueError, RecursionError):
+        return None
+    return REVIEWED_NOTICE_DIR
+
+
 def stage_npm_notices(modules, source, *, validate_only=False):
     """Validate all inputs before copying; never modify the input runtime or replace a notice."""
     modules, source = Path(modules), Path(source)

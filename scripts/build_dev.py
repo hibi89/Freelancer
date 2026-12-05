@@ -16,14 +16,14 @@ if __package__:
     from .license_inventory import write_inventory
     from .native_inventory import write_native_inventory
     from .runtime_lock import read_lock
-    from .npm_notice_stage import stage_npm_notices
+    from .npm_notice_stage import select_notice_source, stage_npm_notices
     from .chromium_notice_stage import stage_chromium_notice
 else:
     from bundle_manifest import check_source, file_digest, verify_manifest, write_manifest
     from license_inventory import write_inventory
     from native_inventory import write_native_inventory
     from runtime_lock import read_lock
-    from npm_notice_stage import stage_npm_notices
+    from npm_notice_stage import select_notice_source, stage_npm_notices
     from chromium_notice_stage import stage_chromium_notice
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -161,6 +161,7 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
             raise ValueError('LIGHTHOUSE_RUNTIME_INVALID') from None
         if not isinstance(package, dict) or package.get('version') != '13.7.0':
             raise ValueError('LIGHTHOUSE_VERSION_UNSUPPORTED')
+        notice_dir = select_notice_source(lighthouse_root / 'node_modules', notice_dir)
         # Detect exact-version/hash conflicts before expensive build work.
         # Validation is read-only here; repeat against the newly copied bundle.
         if notice_dir is not None:
@@ -236,7 +237,7 @@ def main(argv=None):
     parser.add_argument('--chromium-dir')
     parser.add_argument('--node-exe')
     parser.add_argument('--lighthouse-root')
-    parser.add_argument('--notice-dir', help='Local directory containing the three exact-version npm LICENSE files')
+    parser.add_argument('--notice-dir', help='Local override for exact npm LICENSE files; reviewed versions use retained originals by default')
     parser.add_argument('--chromium-notice-dir', help='Local directory containing pinned chromium.LICENSE (158: source evidence only)')
     parser.add_argument('--runtime-lock', help='Independent expected runtime identity JSON (optional development build check)')
     parser.add_argument('--bundle', help='Existing onedir bundle to verify')
