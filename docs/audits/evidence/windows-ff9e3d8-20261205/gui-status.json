@@ -1,0 +1,7 @@
+{
+  "window_title": "AX Web Inspector - Chrome for Testing",
+  "launch": "PASS",
+  "automation": "NOT_RUN",
+  "reason": "CUA getApp owner mismatch: window id 2492688 no longer belongs to Chrome; current owner is Chrome. Refreshed window list returned same ID; seven menu checks were not run.",
+  "report_open_save_actual_gui": "NOT_RUN"
+}

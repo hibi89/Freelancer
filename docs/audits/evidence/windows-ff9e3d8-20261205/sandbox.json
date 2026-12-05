@@ -1,0 +1,8 @@
+{
+  "windows_sandbox_executable": "C:\\Windows\\System32\\WindowsSandbox.exe",
+  "file_version": "10.0.26100.9949",
+  "optional_feature": "Containers-DisposableClientVM",
+  "feature_state": "NOT_VERIFIED",
+  "status": "SKIP",
+  "reason": "Get-WindowsOptionalFeature -Online requires elevation; no elevation or feature change performed"
+}

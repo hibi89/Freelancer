@@ -1,0 +1,7 @@
+Executing <Task finished name='Task-2' coro=<BrowserProgressTests.test_cleanup_failure_preserves_single_page_coverage() done, defined at <VALIDATION_WORKSPACE>\work\Freelancer\tests\test_browser_progress.py:131> result=None created at <PYTHON_RUNTIME>\python313\Lib\asyncio\runners.py:101> took 0.276 seconds
+...Executing <Task finished name='Task-20' coro=<BrowserProgressTests.test_lighthouse_cleanup_failure_stops_subsequent_pages() done, defined at <VALIDATION_WORKSPACE>\work\Freelancer\tests\test_browser_progress.py:150> result=None created at <PYTHON_RUNTIME>\python313\Lib\asyncio\runners.py:101> took 0.140 seconds
+.......
+----------------------------------------------------------------------
+Ran 10 tests in 1.170s
+
+OK

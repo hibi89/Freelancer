@@ -1,0 +1,48 @@
+{
+  "profiles": [
+    {
+      "package": "STANDARD",
+      "run_id": "axwi-beab3041956f49b6a0d4c89e1478cbbc",
+      "manifest_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+      "report_folder_validation": "PASS",
+      "history_reopen": "PASS",
+      "files_sha256": {
+        "index.html": "fa0a31bcad3eb9c7e878f35bc2cf387b30f52d3194f433b00071c1d57a666fe3",
+        "result.json": "4dd514330a0a25d8b28e5bba5677b9d16b724d5733c15f2f14a9ebce1f3f6450",
+        "report.pdf": "c020dbe60ba6f65f4a53811e8d27710295cd41c5d57a436be0f7dfcb852cbbcc"
+      },
+      "lighthouse_status": "NOT_APPLICABLE"
+    },
+    {
+      "package": "DELUXE",
+      "run_id": "axwi-64db76a6c07c4008b57d2cb7f4a249ca",
+      "manifest_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+      "report_folder_validation": "PASS",
+      "history_reopen": "PASS",
+      "files_sha256": {
+        "index.html": "7a035db5c796866d692a4e1151e7caf8743f4cc75dfb2327bd204122745662b5",
+        "result.json": "2e6980a9a28b9d899268bd95d6e254a52a7132b4b84802f5486182518a229248",
+        "report.pdf": "7d6b3e10c00d0a409063547dc09586139cb6be28e4bc06b5a7c290a6a15535b0"
+      },
+      "lighthouse_status": "ERROR_0_OF_5"
+    },
+    {
+      "package": "PREMIUM",
+      "run_id": "axwi-78e990c320af475b8a06da5e54ccff43",
+      "manifest_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+      "report_folder_validation": "PASS",
+      "history_reopen": "PASS",
+      "files_sha256": {
+        "index.html": "6b9999419d3c21c5f54b2c5283a5c30e03cae609345fc83738d3822230483daf",
+        "result.json": "9dbe6c32a9874ccc12ba30d0cea9d0b33f932e4aa494f9b7ece16d16c3babbd3",
+        "report.pdf": "5a9d5ede2d460adac1c76b8e7005a9061fc53638d757d4be7afd12c48f4a2f69"
+      },
+      "lighthouse_status": "ERROR_0_OF_5"
+    }
+  ],
+  "html_pdf_json_created": true,
+  "reopen_apis": [
+    "ax_web_inspector.gui_actions.report_folder",
+    "ax_web_inspector.gui_web_history.verified_report"
+  ]
+}

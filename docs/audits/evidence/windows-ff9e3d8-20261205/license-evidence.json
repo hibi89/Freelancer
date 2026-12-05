@@ -1,0 +1,32 @@
+{
+  "source_notice_sha256": "368cca1106be99d39ecd32a38d8305585d802a475effb66380b91ffc9bcf709b",
+  "source_notice_copied": true,
+  "notice_scope": "CHROMIUM_SOURCE_ONLY",
+  "binary_rights": "UNASSESSED",
+  "node_package_notice_issues": [
+    {
+      "name": "@puppeteer/browsers",
+      "version": "3.3.1",
+      "path": "runtime/lighthouse/node_modules/@puppeteer/browsers/package.json",
+      "reason": "PACKAGE_NOTICE_NOT_LOCATED"
+    },
+    {
+      "name": "puppeteer-core",
+      "version": "26.0.0",
+      "path": "runtime/lighthouse/node_modules/puppeteer-core/package.json",
+      "reason": "PACKAGE_NOTICE_NOT_LOCATED"
+    },
+    {
+      "name": "speedline-core",
+      "version": "1.4.3",
+      "path": "runtime/lighthouse/node_modules/speedline-core/package.json",
+      "reason": "PACKAGE_NOTICE_NOT_LOCATED"
+    },
+    {
+      "name": null,
+      "version": null,
+      "path": "runtime/chromium/",
+      "reason": "COMPONENT_NOTICE_NOT_LOCATED"
+    }
+  ]
+}

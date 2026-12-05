@@ -1,0 +1,95 @@
+{
+  "validation_target": {
+    "repository": "hibi89/Freelancer",
+    "product_branch": "product/ax-web-inspector",
+    "product_sha": "ff9e3d8891eceb876c435320df1e881b2f5b2d7f",
+    "verification_branch": "validation/ax-web-inspector-ff9e3d8-20261205",
+    "windows": "Windows 11 Pro x64 build 26300"
+  },
+  "versions": {
+    "python": "Python 3.13.17 | OpenSSL OpenSSL 3.5.9 29 Sep 2026 | Playwright 1.64.0 | PyInstaller 6.22.3",
+    "node": "v24.23.0",
+    "chromium": "158.0.8127.107",
+    "lighthouse": "13.7.0",
+    "pyinstaller": "6.22.3",
+    "playwright": "1.64.0"
+  },
+  "profiles": {
+    "STANDARD": {
+      "exe_sha256": "b7423661efcf00b6d0882942667acde1b6dae61751121a46bbeda827345f789f",
+      "runtime_node_sha256": "1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25",
+      "chromium_sha256": "9c481d857073aaeac1129749fa329efda9df5125b956a46c0fffde4b7b419d9d",
+      "chromium_dll_sha256": "b9d1383ddbc330d81c4d21f667ca89d7955d4d80dbd289853c9d5f6b224b35dd",
+      "lighthouse_package_json_sha256": "6b51000c7eb1e50f9b017b19f20f198d1184bc35407b8f1e9474b3caa646da03",
+      "runtime_inputs_copied": null,
+      "release_approved": false,
+      "package_count": 77,
+      "npm_package_count": 73,
+      "license_issue_count": 4,
+      "native_file_count": 93,
+      "critical_native_gaps": 0
+    },
+    "DELUXE": {
+      "exe_sha256": "c3b8736a702a9a7f218bc129c713ae82e14071d93386328fc23937f3e3acbec8",
+      "runtime_node_sha256": "1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25",
+      "chromium_sha256": "9c481d857073aaeac1129749fa329efda9df5125b956a46c0fffde4b7b419d9d",
+      "chromium_dll_sha256": "b9d1383ddbc330d81c4d21f667ca89d7955d4d80dbd289853c9d5f6b224b35dd",
+      "lighthouse_package_json_sha256": "6b51000c7eb1e50f9b017b19f20f198d1184bc35407b8f1e9474b3caa646da03",
+      "runtime_inputs_copied": null,
+      "release_approved": false,
+      "package_count": 77,
+      "npm_package_count": 73,
+      "license_issue_count": 4,
+      "native_file_count": 93,
+      "critical_native_gaps": 0
+    },
+    "PREMIUM": {
+      "exe_sha256": "6260f0831ea64417a950980d331966db7433e68a58bb9391b84ae853c01e54c7",
+      "runtime_node_sha256": "1a86b01b32f129527aaf4226c334a8f75a0d318fd021c9f05112f3b8bac08c25",
+      "chromium_sha256": "9c481d857073aaeac1129749fa329efda9df5125b956a46c0fffde4b7b419d9d",
+      "chromium_dll_sha256": "b9d1383ddbc330d81c4d21f667ca89d7955d4d80dbd289853c9d5f6b224b35dd",
+      "lighthouse_package_json_sha256": "6b51000c7eb1e50f9b017b19f20f198d1184bc35407b8f1e9474b3caa646da03",
+      "runtime_inputs_copied": null,
+      "release_approved": false,
+      "package_count": 77,
+      "npm_package_count": 73,
+      "license_issue_count": 4,
+      "native_file_count": 93,
+      "critical_native_gaps": 0
+    }
+  },
+  "runtime_lock": "NOT_PROVIDED",
+  "chromium_source_notice": {
+    "sha256": "368cca1106be99d39ecd32a38d8305585d802a475effb66380b91ffc9bcf709b",
+    "scope": "CHROMIUM_SOURCE_ONLY",
+    "distribution_notice_status": "UNASSESSED",
+    "binary_redistribution_rights": "UNASSESSED"
+  },
+  "license_issues": [
+    {
+      "name": "@puppeteer/browsers",
+      "version": "3.3.1",
+      "path": "runtime/lighthouse/node_modules/@puppeteer/browsers/package.json",
+      "reason": "PACKAGE_NOTICE_NOT_LOCATED"
+    },
+    {
+      "name": "puppeteer-core",
+      "version": "26.0.0",
+      "path": "runtime/lighthouse/node_modules/puppeteer-core/package.json",
+      "reason": "PACKAGE_NOTICE_NOT_LOCATED"
+    },
+    {
+      "name": "speedline-core",
+      "version": "1.4.3",
+      "path": "runtime/lighthouse/node_modules/speedline-core/package.json",
+      "reason": "PACKAGE_NOTICE_NOT_LOCATED"
+    },
+    {
+      "name": null,
+      "version": null,
+      "path": "runtime/chromium/",
+      "reason": "COMPONENT_NOTICE_NOT_LOCATED"
+    }
+  ],
+  "rights_assessment": "NOT_CONFIRMED; release approval remains false"
+}

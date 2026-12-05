@@ -1,0 +1,20 @@
+[
+  {
+    "profile": "STANDARD",
+    "exit": 2,
+    "output": "C:\\Users\\haein\\Documents\\Codex\\2026-12-05\\ax-web-inspector-windows-repo-hibi89\\work\\f9\\s",
+    "log": "C:\\Users\\haein\\Documents\\Codex\\2026-12-05\\ax-web-inspector-windows-repo-hibi89\\work\\validation-ff9e3d8-20261205\\build-shortpath-full-runtime-standard.txt"
+  },
+  {
+    "profile": "DELUXE",
+    "exit": 2,
+    "output": "C:\\Users\\haein\\Documents\\Codex\\2026-12-05\\ax-web-inspector-windows-repo-hibi89\\work\\f9\\d",
+    "log": "C:\\Users\\haein\\Documents\\Codex\\2026-12-05\\ax-web-inspector-windows-repo-hibi89\\work\\validation-ff9e3d8-20261205\\build-shortpath-full-runtime-deluxe.txt"
+  },
+  {
+    "profile": "PREMIUM",
+    "exit": 2,
+    "output": "C:\\Users\\haein\\Documents\\Codex\\2026-12-05\\ax-web-inspector-windows-repo-hibi89\\work\\f9\\p",
+    "log": "C:\\Users\\haein\\Documents\\Codex\\2026-12-05\\ax-web-inspector-windows-repo-hibi89\\work\\validation-ff9e3d8-20261205\\build-shortpath-full-runtime-premium.txt"
+  }
+]

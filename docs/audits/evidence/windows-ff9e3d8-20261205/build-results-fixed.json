@@ -1,0 +1,20 @@
+[
+  {
+    "profile": "STANDARD",
+    "exit": 2,
+    "output": "C:\\Users\\haein\\Documents\\Codex\\2026-12-05\\ax-web-inspector-windows-repo-hibi89\\work\\validation-ff9e3d8-20261205\\builds-fixed-parent\\STANDARD",
+    "log": "C:\\Users\\haein\\Documents\\Codex\\2026-12-05\\ax-web-inspector-windows-repo-hibi89\\work\\validation-ff9e3d8-20261205\\build-full-fixed-standard.txt"
+  },
+  {
+    "profile": "DELUXE",
+    "exit": 2,
+    "output": "C:\\Users\\haein\\Documents\\Codex\\2026-12-05\\ax-web-inspector-windows-repo-hibi89\\work\\validation-ff9e3d8-20261205\\builds-fixed-parent\\DELUXE",
+    "log": "C:\\Users\\haein\\Documents\\Codex\\2026-12-05\\ax-web-inspector-windows-repo-hibi89\\work\\validation-ff9e3d8-20261205\\build-full-fixed-deluxe.txt"
+  },
+  {
+    "profile": "PREMIUM",
+    "exit": 2,
+    "output": "C:\\Users\\haein\\Documents\\Codex\\2026-12-05\\ax-web-inspector-windows-repo-hibi89\\work\\validation-ff9e3d8-20261205\\builds-fixed-parent\\PREMIUM",
+    "log": "C:\\Users\\haein\\Documents\\Codex\\2026-12-05\\ax-web-inspector-windows-repo-hibi89\\work\\validation-ff9e3d8-20261205\\build-full-fixed-premium.txt"
+  }
+]

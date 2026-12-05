@@ -1,0 +1,23 @@
+{
+  "observed_at_local": "2026-12-05 19:51:19 +09:00",
+  "matching_test_binary_root": "<BUILD_WORKSPACE>\\q\\{std,del,prem>",
+  "owned_test_processes_before": [
+    28600,
+    21784,
+    15392,
+    10428,
+    18824,
+    17944,
+    13924,
+    9588,
+    23532,
+    10648,
+    20200
+  ],
+  "owned_test_processes_remaining": 0,
+  "termination": "Stopped only processes whose ExecutablePath was under the test-only std/del/prem build roots",
+  "unrelated_installed_chrome_and_codex_node": "not targeted",
+  "failed_playwright_profile": "%LOCALAPPDATA%\\Temp\\playwright_chromiumdev_profile-w47EWe",
+  "profile_directory_remains": true,
+  "profile_deleted": false
+}

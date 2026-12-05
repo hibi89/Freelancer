@@ -1,0 +1,1285 @@
+{
+  "schema": 1,
+  "kind": "DEVELOPMENT_LICENSE_EVIDENCE",
+  "packages": [
+    {
+      "kind": "python",
+      "path": "_internal/greenlet-3.5.6.dist-info/METADATA",
+      "name": "greenlet",
+      "version": "3.5.6",
+      "declared_license": "MIT AND PSF-2.0",
+      "notice_paths": [
+        "_internal/greenlet-3.5.6.dist-info/licenses/LICENSE",
+        "_internal/greenlet-3.5.6.dist-info/licenses/LICENSE.PSF"
+      ]
+    },
+    {
+      "kind": "python",
+      "path": "_internal/playwright-1.64.0.dist-info/METADATA",
+      "name": "playwright",
+      "version": "1.64.0",
+      "declared_license": "Apache-2.0",
+      "notice_paths": [
+        "_internal/playwright-1.64.0.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "kind": "python",
+      "path": "_internal/pyee-14.0.0.dist-info/METADATA",
+      "name": "pyee",
+      "version": "14.0.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "_internal/pyee-14.0.0.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "kind": "python",
+      "path": "_internal/typing_extensions-4.16.0.dist-info/METADATA",
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "declared_license": "PSF-2.0",
+      "notice_paths": [
+        "_internal/typing_extensions-4.16.0.dist-info/licenses/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/@formatjs/fast-memoize/package.json",
+      "name": "@formatjs/fast-memoize",
+      "version": "3.1.8",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/@formatjs/fast-memoize/LICENSE.md"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/@formatjs/icu-messageformat-parser/package.json",
+      "name": "@formatjs/icu-messageformat-parser",
+      "version": "3.5.23",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/@formatjs/icu-messageformat-parser/LICENSE.md"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/@formatjs/icu-skeleton-parser/package.json",
+      "name": "@formatjs/icu-skeleton-parser",
+      "version": "2.1.13",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/@formatjs/icu-skeleton-parser/LICENSE.md"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/@paulirish/trace_engine/package.json",
+      "name": "@paulirish/trace_engine",
+      "version": "0.0.70",
+      "declared_license": "BSD-3-Clause",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/@paulirish/trace_engine/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/@puppeteer/browsers/package.json",
+      "name": "@puppeteer/browsers",
+      "version": "3.3.1",
+      "declared_license": "Apache-2.0",
+      "notice_paths": []
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/@types/node/package.json",
+      "name": "@types/node",
+      "version": "26.6.11",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/@types/node/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/ansi-colors/package.json",
+      "name": "ansi-colors",
+      "version": "4.1.3",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/ansi-colors/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/ansi-regex/package.json",
+      "name": "ansi-regex",
+      "version": "5.0.1",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/ansi-regex/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/ansi-styles/package.json",
+      "name": "ansi-styles",
+      "version": "6.2.3",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/ansi-styles/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/atomically/package.json",
+      "name": "atomically",
+      "version": "2.1.1",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/atomically/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/axe-core/package.json",
+      "name": "axe-core",
+      "version": "4.14.1",
+      "declared_license": "MPL-2.0",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/axe-core/LICENSE",
+        "runtime/lighthouse/node_modules/axe-core/LICENSE-3RD-PARTY.txt"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/chrome-launcher/package.json",
+      "name": "chrome-launcher",
+      "version": "1.2.3",
+      "declared_license": "Apache-2.0",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/chrome-launcher/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/chromium-bidi/package.json",
+      "name": "chromium-bidi",
+      "version": "157.0.8090-0",
+      "declared_license": "Apache-2.0",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/chromium-bidi/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/cliui/node_modules/ansi-regex/package.json",
+      "name": "ansi-regex",
+      "version": "6.6.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/cliui/node_modules/ansi-regex/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/cliui/node_modules/string-width/package.json",
+      "name": "string-width",
+      "version": "7.2.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/cliui/node_modules/string-width/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/cliui/node_modules/strip-ansi/package.json",
+      "name": "strip-ansi",
+      "version": "7.2.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/cliui/node_modules/strip-ansi/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/cliui/package.json",
+      "name": "cliui",
+      "version": "9.0.1",
+      "declared_license": "ISC",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/cliui/LICENSE.txt"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/configstore/package.json",
+      "name": "configstore",
+      "version": "8.0.0",
+      "declared_license": "BSD-2-Clause",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/configstore/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/csp_evaluator/package.json",
+      "name": "csp_evaluator",
+      "version": "1.1.8",
+      "declared_license": "Apache-2.0",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/csp_evaluator/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/debug/package.json",
+      "name": "debug",
+      "version": "4.4.3",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/debug/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/devtools-protocol/package.json",
+      "name": "devtools-protocol",
+      "version": "0.0.1759784",
+      "declared_license": "BSD-3-Clause",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/devtools-protocol/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/dot-prop/package.json",
+      "name": "dot-prop",
+      "version": "10.2.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/dot-prop/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/emoji-regex/package.json",
+      "name": "emoji-regex",
+      "version": "10.6.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/emoji-regex/LICENSE-MIT.txt"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/enquirer/package.json",
+      "name": "enquirer",
+      "version": "2.4.1",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/enquirer/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/escalade/package.json",
+      "name": "escalade",
+      "version": "3.2.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/escalade/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/escape-string-regexp/package.json",
+      "name": "escape-string-regexp",
+      "version": "4.0.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/escape-string-regexp/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/get-caller-file/package.json",
+      "name": "get-caller-file",
+      "version": "2.0.5",
+      "declared_license": "ISC",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/get-caller-file/LICENSE.md"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/get-east-asian-width/package.json",
+      "name": "get-east-asian-width",
+      "version": "1.7.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/get-east-asian-width/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/graceful-fs/package.json",
+      "name": "graceful-fs",
+      "version": "4.2.12",
+      "declared_license": "BlueOak-1.0.0",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/graceful-fs/LICENSE.md"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/http-link-header/package.json",
+      "name": "http-link-header",
+      "version": "1.1.4",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/http-link-header/LICENSE.md"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/image-ssim/package.json",
+      "name": "image-ssim",
+      "version": "0.2.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/image-ssim/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/intl-messageformat/package.json",
+      "name": "intl-messageformat",
+      "version": "12.2.1",
+      "declared_license": "BSD-3-Clause",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/intl-messageformat/LICENSE.md"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/is-docker/package.json",
+      "name": "is-docker",
+      "version": "2.2.1",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/is-docker/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/is-safe-filename/package.json",
+      "name": "is-safe-filename",
+      "version": "0.1.1",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/is-safe-filename/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/is-wsl/package.json",
+      "name": "is-wsl",
+      "version": "2.2.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/is-wsl/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/jpeg-js/package.json",
+      "name": "jpeg-js",
+      "version": "0.4.4",
+      "declared_license": "BSD-3-Clause",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/jpeg-js/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/js-library-detector/package.json",
+      "name": "js-library-detector",
+      "version": "6.7.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/js-library-detector/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/lighthouse/package.json",
+      "name": "lighthouse",
+      "version": "13.7.0",
+      "declared_license": "Apache-2.0",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/lighthouse/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/lighthouse-logger/package.json",
+      "name": "lighthouse-logger",
+      "version": "2.0.2",
+      "declared_license": "Apache-2.0",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/lighthouse-logger/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/lighthouse-stack-packs/package.json",
+      "name": "lighthouse-stack-packs",
+      "version": "1.12.3",
+      "declared_license": "Apache-2.0",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/lighthouse-stack-packs/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/marky/package.json",
+      "name": "marky",
+      "version": "1.3.0",
+      "declared_license": "Apache-2.0",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/marky/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/mitt/package.json",
+      "name": "mitt",
+      "version": "3.0.1",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/mitt/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/modern-tar/package.json",
+      "name": "modern-tar",
+      "version": "0.8.7",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/modern-tar/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/ms/package.json",
+      "name": "ms",
+      "version": "2.1.3",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/ms/license.md"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/puppeteer-core/node_modules/devtools-protocol/package.json",
+      "name": "devtools-protocol",
+      "version": "0.0.1724436",
+      "declared_license": "BSD-3-Clause",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/puppeteer-core/node_modules/devtools-protocol/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/puppeteer-core/package.json",
+      "name": "puppeteer-core",
+      "version": "26.0.0",
+      "declared_license": "Apache-2.0",
+      "notice_paths": []
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/robots-parser/package.json",
+      "name": "robots-parser",
+      "version": "3.0.1",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/robots-parser/LICENSE.md"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/speedline-core/package.json",
+      "name": "speedline-core",
+      "version": "1.4.3",
+      "declared_license": "MIT",
+      "notice_paths": []
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/string-width/node_modules/ansi-regex/package.json",
+      "name": "ansi-regex",
+      "version": "6.6.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/string-width/node_modules/ansi-regex/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/string-width/node_modules/strip-ansi/package.json",
+      "name": "strip-ansi",
+      "version": "7.2.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/string-width/node_modules/strip-ansi/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/string-width/package.json",
+      "name": "string-width",
+      "version": "8.3.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/string-width/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/strip-ansi/package.json",
+      "name": "strip-ansi",
+      "version": "6.0.1",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/strip-ansi/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/stubborn-fs/package.json",
+      "name": "stubborn-fs",
+      "version": "2.0.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/stubborn-fs/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/stubborn-utils/package.json",
+      "name": "stubborn-utils",
+      "version": "1.0.2",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/stubborn-utils/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/tagged-tag/package.json",
+      "name": "tagged-tag",
+      "version": "1.0.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/tagged-tag/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/third-party-web/package.json",
+      "name": "third-party-web",
+      "version": "0.30.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/third-party-web/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/tldts-core/package.json",
+      "name": "tldts-core",
+      "version": "7.6.4",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/tldts-core/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/tldts-icann/package.json",
+      "name": "tldts-icann",
+      "version": "7.6.4",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/tldts-icann/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/type-fest/package.json",
+      "name": "type-fest",
+      "version": "5.10.0",
+      "declared_license": "(MIT OR CC0-1.0)",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/type-fest/license-cc0",
+        "runtime/lighthouse/node_modules/type-fest/license-mit"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/typed-query-selector/package.json",
+      "name": "typed-query-selector",
+      "version": "2.12.4",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/typed-query-selector/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/undici-types/package.json",
+      "name": "undici-types",
+      "version": "8.9.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/undici-types/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/webdriver-bidi-protocol/package.json",
+      "name": "webdriver-bidi-protocol",
+      "version": "1.0.2",
+      "declared_license": "Apache-2.0",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/webdriver-bidi-protocol/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/when-exit/package.json",
+      "name": "when-exit",
+      "version": "2.1.5",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/when-exit/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/wrap-ansi/node_modules/ansi-regex/package.json",
+      "name": "ansi-regex",
+      "version": "6.6.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/wrap-ansi/node_modules/ansi-regex/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/wrap-ansi/node_modules/string-width/package.json",
+      "name": "string-width",
+      "version": "7.2.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/wrap-ansi/node_modules/string-width/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/wrap-ansi/node_modules/strip-ansi/package.json",
+      "name": "strip-ansi",
+      "version": "7.2.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/wrap-ansi/node_modules/strip-ansi/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/wrap-ansi/package.json",
+      "name": "wrap-ansi",
+      "version": "9.0.2",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/wrap-ansi/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/ws/package.json",
+      "name": "ws",
+      "version": "8.23.1",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/ws/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/xdg-basedir/package.json",
+      "name": "xdg-basedir",
+      "version": "5.1.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/xdg-basedir/license"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/y18n/package.json",
+      "name": "y18n",
+      "version": "5.0.8",
+      "declared_license": "ISC",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/y18n/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/yargs/package.json",
+      "name": "yargs",
+      "version": "18.2.0",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/yargs/LICENSE"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/yargs-parser/package.json",
+      "name": "yargs-parser",
+      "version": "22.0.0",
+      "declared_license": "ISC",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/yargs-parser/LICENSE.txt"
+      ]
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/zod/package.json",
+      "name": "zod",
+      "version": "4.6.7",
+      "declared_license": "MIT",
+      "notice_paths": [
+        "runtime/lighthouse/node_modules/zod/LICENSE"
+      ]
+    }
+  ],
+  "notices": [
+    {
+      "path": "_internal/_tk_data/license.terms",
+      "sha256": "0d1e4405f6273f091732764ed89b57066be63ce64869be6c71ea337dc4f2f9b5",
+      "bytes": 2307
+    },
+    {
+      "path": "_internal/greenlet-3.5.6.dist-info/licenses/LICENSE",
+      "sha256": "ab977b654605670319509481ece49198f405a129372ac38c96f51cd96c2f452e",
+      "bytes": 1464
+    },
+    {
+      "path": "_internal/greenlet-3.5.6.dist-info/licenses/LICENSE.PSF",
+      "sha256": "69efa689cc7aec7736236d3039c1d665e4b0c734a5bfea5abf633023abb2fff4",
+      "bytes": 2471
+    },
+    {
+      "path": "_internal/playwright/driver/LICENSE",
+      "sha256": "ed34dd8e3f0a78dbaf00d0444ce8e285b015b765379c2e17880455f70370f8e9",
+      "bytes": 160555
+    },
+    {
+      "path": "_internal/playwright/driver/package/LICENSE",
+      "sha256": "45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb",
+      "bytes": 11601
+    },
+    {
+      "path": "_internal/playwright/driver/package/NOTICE",
+      "sha256": "6d602191187b35b9b01d2cffa01c8469c2c8d9de8a96f1bf868e0f264f51c81d",
+      "bytes": 254
+    },
+    {
+      "path": "_internal/playwright-1.64.0.dist-info/licenses/LICENSE",
+      "sha256": "7fab1461b41970ff376f1c9303a637076bfaaeb71cd12dd3a1c44aaf59a1a2b9",
+      "bytes": 11399
+    },
+    {
+      "path": "_internal/pyee-14.0.0.dist-info/licenses/LICENSE",
+      "sha256": "1ff556ca206b107f10e1c562ae454d3292e0296c3510eb90eb7f114caee32a66",
+      "bytes": 1080
+    },
+    {
+      "path": "_internal/typing_extensions-4.16.0.dist-info/licenses/LICENSE",
+      "sha256": "3b2f81fe21d181c499c59a256c8e1968455d6689d269aa85373bfb6af41da3bf",
+      "bytes": 13936
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/@formatjs/fast-memoize/LICENSE.md",
+      "sha256": "b1cc980e28e9e48f377db191578a9361494ca7117185b69dd66cabaf5b460fb7",
+      "bytes": 1065
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/@formatjs/icu-messageformat-parser/LICENSE.md",
+      "sha256": "b1cc980e28e9e48f377db191578a9361494ca7117185b69dd66cabaf5b460fb7",
+      "bytes": 1065
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/@formatjs/icu-skeleton-parser/LICENSE.md",
+      "sha256": "b1cc980e28e9e48f377db191578a9361494ca7117185b69dd66cabaf5b460fb7",
+      "bytes": 1065
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/@paulirish/trace_engine/.tmp/tsbuildinfo/third_party/third-party-web/third-party-web.d.ts",
+      "sha256": "02ef0c1cef901f882f3c0e00f4bf2f8449045ad45eeb143067327f86217255e3",
+      "bytes": 116
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/@paulirish/trace_engine/.tmp/tsbuildinfo/third_party/third-party-web/third-party-web.d.ts.map",
+      "sha256": "3bf60a9a05244d6cd264a395ee766e51d2b4cd39f9a5c2147a5ca74549c406f8",
+      "bytes": 171
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/@paulirish/trace_engine/LICENSE",
+      "sha256": "ff11d445fb41a1087c7630e120ab15f1a2cb67c1b707173cb494141805fca35e",
+      "bytes": 1537
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/@paulirish/trace_engine/third_party/third-party-web/third-party-web.d.ts",
+      "sha256": "e653b0f922561e26013e34dfda1c83f9bbb6c55ff92e38543332407c6d57aa74",
+      "bytes": 69
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/@paulirish/trace_engine/third_party/third-party-web/third-party-web.js",
+      "sha256": "e653b0f922561e26013e34dfda1c83f9bbb6c55ff92e38543332407c6d57aa74",
+      "bytes": 69
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/@types/node/LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+      "bytes": 1141
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/ansi-colors/LICENSE",
+      "sha256": "94e1923e52409cfd50e97988d9772c0de15f65700097e3227fec367a39e82b94",
+      "bytes": 1091
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/ansi-regex/license",
+      "sha256": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0",
+      "bytes": 1109
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/ansi-styles/license",
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "bytes": 1117
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/atomically/license",
+      "sha256": "716bd9213ef82d9017ed813688703837aaa99fc56de205a7b97475d40056a500",
+      "bytes": 1091
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/axe-core/LICENSE",
+      "sha256": "af175b9d96ee93c21a036152e1b905b0b95304d4ae8c2c921c7609100ba8df7e",
+      "bytes": 15921
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/axe-core/LICENSE-3RD-PARTY.txt",
+      "sha256": "4f8563870d0fca38bbc3e00b6f670cb7fa9f380ba9f26a7f7d1184a6b18b1653",
+      "bytes": 3766
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/chrome-launcher/LICENSE",
+      "sha256": "7ec9661a8afafab1eee3523d6f1a193eff76314a5ab10b4ce96aefd87621b0c3",
+      "bytes": 11342
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/chromium-bidi/LICENSE",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/cliui/LICENSE.txt",
+      "sha256": "2dc0465729366c3a7890dfa9e972a1ba7048a26c02116fb8b419a6a1ac110149",
+      "bytes": 731
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/cliui/node_modules/ansi-regex/license",
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "bytes": 1117
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/cliui/node_modules/string-width/license",
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "bytes": 1117
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/cliui/node_modules/strip-ansi/license",
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "bytes": 1117
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/configstore/license",
+      "sha256": "35eab5016cbba813536b0c7ee6c7dfdcc0c1391ad93afac9237277b0fc8bfe91",
+      "bytes": 1305
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/csp_evaluator/LICENSE",
+      "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+      "bytes": 11357
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/debug/LICENSE",
+      "sha256": "3a61c6c96caf5c1d9b623fb9b04c822b783dfcb78aa7e49c76a3f643e6ed7f95",
+      "bytes": 1139
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/devtools-protocol/LICENSE",
+      "sha256": "7a209dd1b94cabdb5ea9c6f9164b9546ffa5daaa671e7767d49510db055f5c51",
+      "bytes": 1559
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/dot-prop/license",
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "bytes": 1117
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/emoji-regex/LICENSE-MIT.txt",
+      "sha256": "483acb265f182907d1caf6cff9c16c96f31325ed23792832cc5d8b12d5f88c8a",
+      "bytes": 1077
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/enquirer/LICENSE",
+      "sha256": "6be6dd088b7136b4e5d99223e88d5d49ea6587b8d81e634548fec49b95ee140b",
+      "bytes": 1091
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/escalade/license",
+      "sha256": "9a9edad7baae52622bddf3c15b2ef8a33d2c89f2d25408ad13e8a7481c6b0c97",
+      "bytes": 1104
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/escape-string-regexp/license",
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "bytes": 1117
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/get-caller-file/LICENSE.md",
+      "sha256": "902dbb4154679fb2b8d7c33878183f45b268d01eae5e5033dddaa8852d45f213",
+      "bytes": 745
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/get-east-asian-width/license",
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "bytes": 1117
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/graceful-fs/LICENSE.md",
+      "sha256": "8a1af140fdfbf5afd3df27f7e662f989c5b963a300020dfafce42033cae9e004",
+      "bytes": 1552
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/http-link-header/LICENSE.md",
+      "sha256": "c4a6399a43d4a03d7ce6eeb15ba887b79ab4cc2c33a59da78ca444fc4efbc26a",
+      "bytes": 1107
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/image-ssim/LICENSE",
+      "sha256": "31a49456f69d1a5c8d40594bde9317eb7c9e674fa1787f3931d9f333bb4e2eab",
+      "bytes": 1081
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/intl-messageformat/LICENSE.md",
+      "sha256": "cc4143615b27c66eafbe913f132a9e41ac14c1e2ec6b2df24dafeaa97f028850",
+      "bytes": 1560
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/is-docker/license",
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "bytes": 1117
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/is-safe-filename/license",
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "bytes": 1117
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/is-wsl/license",
+      "sha256": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0",
+      "bytes": 1109
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/jpeg-js/LICENSE",
+      "sha256": "c0a8512eabe960492fefd4f287523eb3b5ca1518ca37ef0ec83344cd7f089cb8",
+      "bytes": 1448
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/js-library-detector/LICENSE",
+      "sha256": "c1cd68e350d451ff467a41cd89b652868523c88dbd1d4dee1940c9c86545e5f9",
+      "bytes": 1120
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/lighthouse/core/audits/third-party-cookies.d.ts",
+      "sha256": "3b543ba1b33deb9706df7c599e288f77d60d4bab658808611ebf598c7e4e5365",
+      "bytes": 851
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/lighthouse/core/audits/third-party-cookies.js",
+      "sha256": "7e2bd1d2ccbf4c7bc865d82ba249bd837f01e0efa2b9c3fd8ed0f14739f4552e",
+      "bytes": 4024
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/lighthouse/core/lib/third-party-web.d.ts",
+      "sha256": "532ccc9b849f99f533b9073d834d376520ea89b00dcf645469f27b6e3326f1d8",
+      "bytes": 1438
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/lighthouse/core/lib/third-party-web.js",
+      "sha256": "ad8137e3e87303cf83e48ef354e673604ef679ceb69bd235df6cd1e96f5ed8c8",
+      "bytes": 1402
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/lighthouse/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/lighthouse/third-party/ard/LICENSE",
+      "sha256": "dfe0e2a538e0e9004d43d1f57598177793109f5662706ccd1b1cb93c7fa34ce5",
+      "bytes": 11363
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/lighthouse/third-party/axe/LICENSE",
+      "sha256": "af175b9d96ee93c21a036152e1b905b0b95304d4ae8c2c921c7609100ba8df7e",
+      "bytes": 15921
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/lighthouse/third-party/download-content-shell/LICENSE",
+      "sha256": "9873d81def9cebb9598b4a2d0a1ad062b17781c35c25cc04b75a0f62fc8667fd",
+      "bytes": 1558
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/lighthouse-logger/LICENSE",
+      "sha256": "7ec9661a8afafab1eee3523d6f1a193eff76314a5ab10b4ce96aefd87621b0c3",
+      "bytes": 11342
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/lighthouse-stack-packs/LICENSE",
+      "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+      "bytes": 11357
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/marky/LICENSE",
+      "sha256": "f1d42ae4dd4e847f03e57241ab62538f35580ce533acf1d8274426283b01151c",
+      "bytes": 10892
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/mitt/LICENSE",
+      "sha256": "1cab22f196264195a4caec8ca5630170fdde76ee8f43346e47021d087332d3b0",
+      "bytes": 1069
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/modern-tar/LICENSE",
+      "sha256": "dbcbef54fa7e111b69b12a9787051f31f5378b40711b6c57c5a82d99dc8a9e0d",
+      "bytes": 1064
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/ms/license.md",
+      "sha256": "1662fae9b5314d11cf51284e2dcd1f006a354f7343f08712a730fcff9a359801",
+      "bytes": 1079
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/puppeteer-core/node_modules/devtools-protocol/LICENSE",
+      "sha256": "7a209dd1b94cabdb5ea9c6f9164b9546ffa5daaa671e7767d49510db055f5c51",
+      "bytes": 1559
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/robots-parser/LICENSE.md",
+      "sha256": "d81ffd6a25349cad4126b365f6dbcc2cdc06496de4d020c76e47058a1ee32a7a",
+      "bytes": 1077
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/string-width/license",
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "bytes": 1117
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/string-width/node_modules/ansi-regex/license",
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "bytes": 1117
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/string-width/node_modules/strip-ansi/license",
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "bytes": 1117
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/strip-ansi/license",
+      "sha256": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0",
+      "bytes": 1109
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/stubborn-fs/license",
+      "sha256": "d98bee8913f421380c0771121d2a58deaa806e4513581d02887c3f65b9ee558f",
+      "bytes": 1091
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/stubborn-utils/license",
+      "sha256": "0cb826ec0d67e9918daeb89ac839aba3b85cfd7579ee96208b1d81bef46593fd",
+      "bytes": 1091
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/tagged-tag/license",
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "bytes": 1117
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/third-party-web/LICENSE",
+      "sha256": "e1f2a92813d0a7160c8bb0e27da66ec2f6599f2832ae5b4d9f95c108e60af5e6",
+      "bytes": 1079
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/tldts-core/LICENSE",
+      "sha256": "c64182d48160db948b6aa97a984f1a32974ce4d2053900361264cd33853796cb",
+      "bytes": 1078
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/tldts-icann/LICENSE",
+      "sha256": "c64182d48160db948b6aa97a984f1a32974ce4d2053900361264cd33853796cb",
+      "bytes": 1078
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/type-fest/license-cc0",
+      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+      "bytes": 7048
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/type-fest/license-mit",
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "bytes": 1117
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/typed-query-selector/LICENSE",
+      "sha256": "e5a82d3d14a3b0fffb34243e6cc465d7b5c9e1ca2ef047ee5842ef50f9999e7e",
+      "bytes": 1073
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/undici-types/LICENSE",
+      "sha256": "a6db8096b2707bc0102d256917d4d33f298ba36d8c3f25de067a2b5bb379db27",
+      "bytes": 1090
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/webdriver-bidi-protocol/LICENSE",
+      "sha256": "b08840544230421823a071f4dace39a58be90a54537f36c4b283c93d93d70cc6",
+      "bytes": 11342
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/when-exit/license",
+      "sha256": "d98bee8913f421380c0771121d2a58deaa806e4513581d02887c3f65b9ee558f",
+      "bytes": 1091
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/wrap-ansi/license",
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "bytes": 1117
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/wrap-ansi/node_modules/ansi-regex/license",
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "bytes": 1117
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/wrap-ansi/node_modules/string-width/license",
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "bytes": 1117
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/wrap-ansi/node_modules/strip-ansi/license",
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "bytes": 1117
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/ws/LICENSE",
+      "sha256": "2b29dcfe0d6471f7e8c92c5fb38c9f93edee10330937055440192f1832b1ecef",
+      "bytes": 1183
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/xdg-basedir/license",
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+      "bytes": 1117
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/y18n/LICENSE",
+      "sha256": "2034cce3b6fafcddd642c4175e01d3ddfc332a53b9f20fdc46b1466dc89ac469",
+      "bytes": 731
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/yargs/LICENSE",
+      "sha256": "2f1a503bfab84b3ba7393627308b3274501e459e3b5185bbb56bbf16cb1602d4",
+      "bytes": 1146
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/yargs-parser/LICENSE.txt",
+      "sha256": "365496ca1f56da40b23c9815fc40fa9005847b2f8f8fd1c1a4929ef25ec8cd1d",
+      "bytes": 731
+    },
+    {
+      "path": "runtime/lighthouse/node_modules/zod/LICENSE",
+      "sha256": "3f1189b28e3866e0d979968d466b78f813f76827cfdca1fbb124cc0a5c8841f8",
+      "bytes": 1072
+    },
+    {
+      "path": "runtime/node/LICENSE",
+      "sha256": "64baf6633cdbe45fcb8c0cabcb9c278b325b1ff1f828b51481d4e4e2b4c8c7c6",
+      "bytes": 160555
+    }
+  ],
+  "components": {
+    "chromium": {
+      "present": true,
+      "notice_paths": []
+    },
+    "node": {
+      "present": true,
+      "notice_paths": [
+        "runtime/node/LICENSE"
+      ]
+    }
+  },
+  "issues": [
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/@puppeteer/browsers/package.json",
+      "name": "@puppeteer/browsers",
+      "version": "3.3.1",
+      "declared_license": "Apache-2.0",
+      "reason": "PACKAGE_NOTICE_NOT_LOCATED"
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/puppeteer-core/package.json",
+      "name": "puppeteer-core",
+      "version": "26.0.0",
+      "declared_license": "Apache-2.0",
+      "reason": "PACKAGE_NOTICE_NOT_LOCATED"
+    },
+    {
+      "kind": "npm",
+      "path": "runtime/lighthouse/node_modules/speedline-core/package.json",
+      "name": "speedline-core",
+      "version": "1.4.3",
+      "declared_license": "MIT",
+      "reason": "PACKAGE_NOTICE_NOT_LOCATED"
+    },
+    {
+      "path": "runtime/chromium/",
+      "component": "chromium",
+      "reason": "COMPONENT_NOTICE_NOT_LOCATED"
+    }
+  ],
+  "rights_status": "UNASSESSED",
+  "release_approved": false
+}
