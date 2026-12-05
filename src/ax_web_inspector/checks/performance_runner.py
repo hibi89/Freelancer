@@ -6,10 +6,12 @@ import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
 import time
 
 from ..browser_live import CONTEXT_OPTIONS, within_stage
+from ..browser_lifetime import CLOSE_SECONDS, finish_cleanup, managed_playwright
 from ..browser_scope import PageRoutes
 from ..scope import ScopeError
 from .runtime_probe import probe_runtime
@@ -74,7 +76,6 @@ try {
 }
 """
 
-
 def _runtime():
     root = os.environ.get("AX_LIGHTHOUSE_ROOT")
     node = shutil.which("node")
@@ -105,17 +106,35 @@ def preflight_lighthouse():
     probe_runtime(*_runtime())
 
 
-async def _node(runtime, endpoint, target):
+async def _retire_node(process):
+    with suppress(ProcessLookupError):
+        process.kill()
+    # Read the pipe to EOF even when the output limit triggered cancellation.
+    # wait() alone can wait for a full pipe to drain on Windows.
+    async with asyncio.timeout(CLOSE_SECONDS):
+        while await process.stdout.read(8192):
+            pass
+        await process.wait()
+
+
+async def _node(runtime, endpoint, target, *, job=None):
     node, root = runtime
     environment = {name: value for name, value in os.environ.items() if name.upper() not in
                    {"NODE_OPTIONS", "NODE_PATH", "NODE_USE_ENV_PROXY"}}
     process = await asyncio.create_subprocess_exec(
         node, "--input-type=module", "--eval", _NODE_RUNNER, cwd=root, env=environment,
-        stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
+        stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
+        **({"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}))
     try:
-        payload = json.dumps({"url": target, "endpoint": endpoint, "ids": [*METRICS, *ACCESSIBILITY],
-                              "screen": {"width": LAB_WIDTH, "height": LAB_HEIGHT, "deviceScaleFactor": LAB_SCALE}})
-        process.stdin.write(payload.encode("utf-8"))
+        if job is not None:
+            try:
+                # The runner reads its input before connecting or doing work.
+                job.attach(process)
+            except (OSError, AttributeError):
+                raise ScopeError('LIGHTHOUSE_PROCESS_OWNERSHIP_FAILED') from None
+        payload = {"url": target, "endpoint": endpoint, "ids": [*METRICS, *ACCESSIBILITY],
+                   "screen": {"width": LAB_WIDTH, "height": LAB_HEIGHT, "deviceScaleFactor": LAB_SCALE}}
+        process.stdin.write(json.dumps(payload).encode("utf-8"))
         try:
             await process.stdin.drain()
         except (BrokenPipeError, ConnectionResetError):
@@ -136,10 +155,9 @@ async def _node(runtime, endpoint, target):
     finally:
         if process.returncode is None:
             try:
-                process.kill()
-            except ProcessLookupError:
-                pass
-            await process.wait()
+                await finish_cleanup(_retire_node(process))
+            except (OSError, TimeoutError):
+                raise ScopeError('LIGHTHOUSE_CLEANUP_FAILED') from None
 
 
 def _debug_endpoint(profile):
@@ -186,10 +204,10 @@ async def _close_audit_resource(operation, label, progress):
     progress(f'Lighthouse {label} 정리 완료 · {time.monotonic()-started:.3f}초')
 
 
-async def _run_audit(browser, profile, proxy, network, runtime, index, response, *, progress=lambda _: None):
+async def _run_audit(browser, endpoint, proxy, network, runtime, index, response,
+                     *, owner=None, progress=lambda _: None):
     from playwright.async_api import Error
 
-    endpoint = _debug_endpoint(profile)
     context = await browser.new_context(**CONTEXT_OPTIONS, no_viewport=True)
     try:
         await proxy.verify(context, timeout=2500)
@@ -198,7 +216,9 @@ async def _run_audit(browser, profile, proxy, network, runtime, index, response,
         routes = PageRoutes(network, page, target, response)
         try:
             await routes.install(context)
-            raw = await _node(runtime, endpoint, target)
+            started = time.monotonic()
+            raw = await _node(runtime, endpoint, target, job=owner.job if owner is not None else None)
+            progress(f'Lighthouse 측정 및 Node 종료 완료 · {time.monotonic()-started:.3f}초')
             if routes.error or network.failure or routes.response is None:
                 raise ScopeError(routes.error or network.failure or "LIGHTHOUSE_DOCUMENT_NOT_OBSERVED")
             data = _parse(raw, target, index, automated=True)
@@ -211,29 +231,33 @@ async def _run_audit(browser, profile, proxy, network, runtime, index, response,
             with suppress(Error):
                 await page.goto("about:blank", wait_until="commit", timeout=2000)
     finally:
-        await _close_audit_resource(context.close(), '컨텍스트', progress)
+        if owner is None:
+            await _close_audit_resource(context.close(), '컨텍스트', progress)
+        else:
+            await owner.cleanup(context.close(), 'Lighthouse 컨텍스트')
 
 
 async def _audit_page(proxy, network, executable, runtime, index, response, *, progress=lambda _: None):
-    from playwright.async_api import async_playwright
-
     profile = None
     transport = network.transport
     try:
-        # Keep a dedicated driver so closing it can reap only this audit's
-        # browser if Chromium stalls on graceful shutdown after detaching CDP.
-        async with async_playwright() as pw:
+        async with managed_playwright(prefix='LIGHTHOUSE', progress=progress, disposable=True) as pw:
             options = proxy.launch_options(executable or pw.chromium.executable_path)
             options["args"].extend(("--enable-automation", "--remote-debugging-address=127.0.0.1", "--remote-debugging-port=0"))
-            browser = await within_stage(pw.chromium.launch(**options), transport, "LIGHTHOUSE_START_TIMEOUT")
+            browser = await within_stage(pw.launch(**options), transport, "LIGHTHOUSE_START_TIMEOUT")
             try:
                 profile = await within_stage(_browser_profile(browser), transport, "LIGHTHOUSE_START_TIMEOUT")
-                return await within_stage(_run_audit(browser, profile, proxy, network, runtime, index, response, progress=progress),
+                if pw.scratch is not None and profile.resolve().parent != pw.scratch:
+                    raise ScopeError("LIGHTHOUSE_DEBUG_ENDPOINT_UNAVAILABLE")
+                endpoint = _debug_endpoint(profile)
+                return await within_stage(_run_audit(browser, endpoint, proxy, network, runtime, index, response,
+                                                     owner=pw if pw.job is not None else None, progress=progress),
                                           transport, "LIGHTHOUSE_TIMEOUT")
             finally:
-                await _close_audit_resource(browser.close(), '브라우저', progress)
+                if pw.job is None:
+                    await _close_audit_resource(browser.close(), '브라우저', progress)
     finally:
-        if profile is not None and profile.exists():
+        if os.name != 'nt' and profile is not None and profile.exists():
             raise ScopeError("LIGHTHOUSE_PROFILE_CLEANUP_FAILED")
 
 
@@ -269,7 +293,8 @@ async def audit_pages(proxy, network, executable, responses, *, progress=lambda 
             except (OSError, Error, ScopeError) as exc:
                 reason = str(exc) if isinstance(exc, ScopeError) else "LIGHTHOUSE_RUN_FAILED"
                 row = unmeasured(index, "NOT_RUN" if reason == "CANCELLED" else "ERROR", reason)
-                if reason in ("LIGHTHOUSE_CLEANUP_DELAYED", "LIGHTHOUSE_CLEANUP_FAILED", "LIGHTHOUSE_PROFILE_CLEANUP_FAILED"):
+                if reason in ("LIGHTHOUSE_CLEANUP_DELAYED", "LIGHTHOUSE_CLEANUP_FAILED", "LIGHTHOUSE_PROFILE_CLEANUP_FAILED",
+                              "BROWSER_PROCESS_OWNERSHIP_FAILED", "LIGHTHOUSE_PROCESS_OWNERSHIP_FAILED"):
                     cleanup_failure = reason
                     progress('Lighthouse 정리 실패 · 후속 측정 중단')
             result.append(row)

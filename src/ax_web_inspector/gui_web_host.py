@@ -1,5 +1,6 @@
 """Offline reference UI host; the existing engine owns all site transport."""
 import argparse
+import asyncio
 import json
 from pathlib import Path
 import queue
@@ -8,6 +9,7 @@ import threading
 import time
 
 from .gui import _run_worker, preflight
+from .browser_lifetime import finish_cleanup, managed_playwright
 from .gui_web_summary import dashboard_summary
 from .gui_web_evidence import evidence_rows, finding_detail
 from urllib.parse import urlsplit
@@ -218,7 +220,40 @@ def attach(page, session):
             return {'error': code, 'guidance': guidance_for(code, REMEDIES)}
         except Exception:
             return {'error': 'EXECUTION_FAILED'}
-    page.expose_binding('axHost', dispatch)
+    return page.expose_binding('axHost', dispatch)
+
+
+async def show_window(executable, html, session):
+    async with managed_playwright() as pw:
+        browser = await pw.launch(executable_path=executable, headless=False, chromium_sandbox=True)
+        try:
+            session.runtime = runtime_information(browser.version)
+            context = await browser.new_context(offline=True, service_workers='block', accept_downloads=False)
+            await context.route('**/*', lambda route: route.abort())
+            page = await context.new_page()
+            closed = asyncio.Event()
+            page.on('close', lambda _: closed.set())
+            browser.on('disconnected', lambda _: closed.set())
+            if pw.driver is not None:
+                pw.driver.add_done_callback(lambda _: closed.set())
+
+            async def close_popup(other):
+                if other != page:
+                    await other.close()
+
+            context.on('page', close_popup)
+            await attach(page, session)
+            await page.set_content(html, wait_until='load')
+            if not page.is_closed() and browser.is_connected():
+                await closed.wait()
+        finally:
+            session.cancelled.set()
+            try:
+                await pw.close_browser(browser, '로컬 UI Chromium')
+            finally:
+                # Let the worker retire its own browser and transport while
+                # the UI loop remains free to finish processing disconnects.
+                await finish_cleanup(asyncio.to_thread(session.close))
 
 
 def startup_failure(code, *, notify=False):
@@ -263,27 +298,7 @@ def main(argv=None):
         if output is None:
             return 0
         session = Session(output)
-        from playwright.sync_api import Error, sync_playwright
-        with sync_playwright() as pw:
-            browser = pw.chromium.launch(executable_path=executable, headless=False)
-            try:
-                session.runtime = runtime_information(browser.version)
-                context = browser.new_context(offline=True, service_workers='block', accept_downloads=False)
-                context.route('**/*', lambda route: route.abort())
-                page = context.new_page()
-                context.on('page', lambda other: other.close() if other != page else None)
-                attach(page, session)
-                page.set_content(html, wait_until='load')
-                while not page.is_closed() and browser.is_connected():
-                    try:
-                        page.wait_for_timeout(100)
-                    except Error:
-                        if not page.is_closed() and browser.is_connected():
-                            raise
-                        break
-            finally:
-                session.close()
-                browser.close()
+        asyncio.run(show_window(executable, html, session))
         return 0
     except ScopeError as exc:
         code = str(exc)

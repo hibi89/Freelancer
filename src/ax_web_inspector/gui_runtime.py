@@ -14,6 +14,9 @@ from .scope import ScopeError
 
 REMEDIES = {
     'BROWSER_CLEANUP_DELAYED': '브라우저 정리가 지연되었습니다. 실행이 안전하게 종료될 때까지 새 진단을 시작하지 마십시오.',
+    'BROWSER_CLEANUP_FAILED': '브라우저 정리를 완료하지 못했습니다. 오류를 기록하고 런타임 상태를 확인하십시오.',
+    'BROWSER_PROCESS_OWNERSHIP_FAILED': '브라우저 프로세스를 실행 전용 작업에 연결하지 못했습니다. 실행 환경을 확인하십시오.',
+    'BROWSER_PROFILE_CLEANUP_FAILED': '실행 전용 Chromium 임시 폴더를 정리하지 못했습니다. 오류를 기록하고 실행 환경을 확인하십시오.',
     'BROWSER_PAGE_TIMEOUT': '페이지 준비 시간이 초과되었습니다. 브라우저 런타임과 실행 환경을 확인하십시오.',
     'BROWSER_ROUTE_TIMEOUT': '요청 차단 경계 준비 시간이 초과되었습니다. 보안 정책을 우회하지 마십시오.',
     'BROWSER_START_TIMEOUT': 'Chromium 시작이 제한 시간 내 완료되지 않았습니다. 완전한 동봉 폴더와 시스템 로그를 확인하십시오. 보안 정책을 우회하지 마십시오.',

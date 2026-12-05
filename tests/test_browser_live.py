@@ -257,6 +257,8 @@ class ScopedBrowserTests(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get('AX_LIGHTHOUSE_ROOT'), 'Pinned Lighthouse runtime required')
     def test_lighthouse_cancellation_reaps_node(self):
+        from ax_web_inspector.checks.performance_runner import _NODE_RUNNER
+
         plan = ScanPlan(ORIGIN + '/', True, True)
         cancel = threading.Event()
         processes = []
@@ -264,7 +266,7 @@ class ScopedBrowserTests(unittest.TestCase):
 
         async def track(*args, **kwargs):
             process = await spawn(*args, **kwargs)
-            if '--input-type=module' in args:
+            if _NODE_RUNNER in args:
                 processes.append(process)
                 asyncio.get_running_loop().call_later(.75, cancel.set)
             return process
@@ -288,8 +290,9 @@ class ScopedBrowserTests(unittest.TestCase):
         self.assertEqual(result['coverage']['failures'], [], result)
         run = result['lighthouse_runs'][0]
         self.assertEqual(run['status'], 'MEASURED', run)
-        self.assertTrue(any(row['id'] == 'largest-contentful-paint' and row['status'] == 'MEASURED'
-                            for row in run['evidence']['metrics']), run)
+        self.assertEqual({row['id'] for row in run['evidence']['metrics'] if row['status'] == 'MEASURED'},
+                         {'largest-contentful-paint', 'first-contentful-paint', 'total-blocking-time',
+                          'speed-index', 'cumulative-layout-shift'}, run)
         self.assertTrue(any(row['req'] == 'R09' and row['outcome'] == 'PASS' for row in result['findings']))
         self.assertTrue(any(row['rule'] == 'lighthouse_button_name' and row['outcome'] == 'FAIL'
                             for row in result['findings']))

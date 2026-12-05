@@ -116,14 +116,14 @@ class BrowserProgressTests(unittest.IsolatedAsyncioTestCase):
                 order.append('proxy close')
 
         @asynccontextmanager
-        async def driver():
+        async def driver(**_):
             order.append('driver open')
             try:
-                yield object()
+                yield SimpleNamespace(job=None)
             finally:
                 order.append('driver close')
 
-        with patch('ax_web_inspector.browser_live.DenyProxy', return_value=SimpleNamespace(listening=proxy)), patch('playwright.async_api.async_playwright', driver), patch('ax_web_inspector.browser_live._inspect', new=AsyncMock(side_effect=ScopeError('BROWSER_PAGE_TIMEOUT'))):
+        with patch('ax_web_inspector.browser_live.DenyProxy', return_value=SimpleNamespace(listening=proxy)), patch('ax_web_inspector.browser_live.managed_playwright', driver), patch('ax_web_inspector.browser_live._inspect', new=AsyncMock(side_effect=ScopeError('BROWSER_PAGE_TIMEOUT'))):
             _, _, failures, _ = await _run(transport, None, False, Mock())
         self.assertEqual(order, ['proxy open','driver open','driver close','proxy close'])
         self.assertEqual(failures, [{'page':0,'reason':'BROWSER_PAGE_TIMEOUT'}])
@@ -138,11 +138,15 @@ class BrowserProgressTests(unittest.IsolatedAsyncioTestCase):
         async def manager():
             yield object()
 
-        async def inspect(pw, proxy, network, executable, observations, responses, failures, record, progress):
+        @asynccontextmanager
+        async def driver(**_):
+            yield SimpleNamespace(job=None)
+
+        async def inspect(pw, proxy, network, executable, observations, responses, failures, record, progress, *, owner=None):
             failures.append({'page':0,'reason':'BROWSER_PAGE_TIMEOUT'})
             raise ScopeError('BROWSER_CLEANUP_DELAYED')
 
-        with patch('ax_web_inspector.browser_live.DenyProxy', return_value=SimpleNamespace(listening=manager)), patch('playwright.async_api.async_playwright', manager), patch('ax_web_inspector.browser_live._inspect', inspect):
+        with patch('ax_web_inspector.browser_live.DenyProxy', return_value=SimpleNamespace(listening=manager)), patch('ax_web_inspector.browser_live.managed_playwright', driver), patch('ax_web_inspector.browser_live._inspect', inspect):
             _, _, failures, _ = await _run(transport, None, False, Mock(), progress.append)
         self.assertEqual(failures, [{'page':0,'reason':'BROWSER_PAGE_TIMEOUT'}])
         self.assertTrue(any('최초 실패 사유 보존' in line for line in progress))
@@ -203,14 +207,14 @@ class BrowserProgressTests(unittest.IsolatedAsyncioTestCase):
         response = SimpleNamespace(final_url='https://fixture.test/')
         routes = SimpleNamespace(error=None, response=response, blocked=0, network_error=0, http_errors=[], install=AsyncMock(), retire=AsyncMock(side_effect=retire))
         prefix = 'ax_web_inspector.checks.performance_runner.'
-        with patch(prefix+'_debug_endpoint', return_value='ws://fixture'), patch(prefix+'PageRoutes', return_value=routes), patch(prefix+'_node', new=AsyncMock(return_value=b'fixture')) as node, patch(prefix+'_parse', return_value={'fixture':True}):
-            row = await _run_audit(browser, None, proxy, network, None, 0, response)
+        with patch(prefix+'PageRoutes', return_value=routes), patch(prefix+'_node', new=AsyncMock(return_value=b'fixture')) as node, patch(prefix+'_parse', return_value={'fixture':True}):
+            row = await _run_audit(browser, 'ws://fixture', proxy, network, None, 0, response)
             self.assertEqual(row['status'], 'MEASURED')
             self.assertEqual(order, ['retire','blank','context close'])
             order.clear()
             node.reset_mock()
             routes.install.side_effect = ScopeError('INSTALL_FAILED')
             with self.assertRaisesRegex(ScopeError, 'INSTALL_FAILED'):
-                await _run_audit(browser, None, proxy, network, None, 0, response)
+                await _run_audit(browser, 'ws://fixture', proxy, network, None, 0, response)
             node.assert_not_awaited()
         self.assertEqual(order, ['retire','blank','context close'])

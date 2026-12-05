@@ -4,6 +4,7 @@ import time
 from contextlib import suppress
 
 from .browser import DOM_SCRIPT, Observation
+from .browser_lifetime import managed_playwright
 from .checks.ui_extra import UI_EXTRA_SCRIPT
 from .checks.seo_rendered import RENDERED_SEO_SCRIPT, sanitize_rendered_dom
 from .browser_scope import BrowserResponses, DenyProxy, PageRoutes
@@ -157,11 +158,13 @@ async def cleanup_stage(operation, progress, label, *, grace=3, completion_limit
     return result
 
 
-async def _inspect(pw, proxy, network, executable, observations, responses, failures, record, progress=lambda _: None):
+async def _inspect(pw, proxy, network, executable, observations, responses, failures, record, progress=lambda _: None,
+                   *, owner=None):
     from playwright.async_api import Error
 
     transport = network.transport
-    browser = await startup_stage(pw.chromium.launch(**proxy.launch_options(executable), timeout=STARTUP_LIMIT*1000),
+    launch = pw.chromium.launch if owner is None else owner.launch
+    browser = await startup_stage(launch(**proxy.launch_options(executable), timeout=STARTUP_LIMIT*1000),
                                   transport, "BROWSER_START_TIMEOUT", "Chromium 프로세스", progress)
     try:
         probe = await startup_stage(browser.new_context(**CONTEXT_OPTIONS), transport,
@@ -172,7 +175,10 @@ async def _inspect(pw, proxy, network, executable, observations, responses, fail
             await within_stage(proxy.verify(probe, timeout=2500), transport, "BROWSER_PROXY_UNVERIFIED")
             progress(f'Chromium 프록시 확인 완료 · {time.monotonic()-start:.3f}초')
         finally:
-            await cleanup_stage(probe.close(), progress, 'Chromium 초기 컨텍스트')
+            if owner is None:
+                await cleanup_stage(probe.close(), progress, 'Chromium 초기 컨텍스트')
+            else:
+                await owner.cleanup(probe.close(), 'Chromium 초기 컨텍스트')
         for index, target in enumerate(network.plan.pages):
             for viewport in VIEWPORTS:
                 if transport.cancelled():
@@ -198,7 +204,10 @@ async def _inspect(pw, proxy, network, executable, observations, responses, fail
                                 responses[target] = routes.response
                                 record(index, routes.response)
                     finally:
-                        await cleanup_stage(context.close(), progress, 'Chromium 페이지 컨텍스트')
+                        if owner is None:
+                            await cleanup_stage(context.close(), progress, 'Chromium 페이지 컨텍스트')
+                        else:
+                            await owner.cleanup(context.close(), 'Chromium 페이지 컨텍스트')
                 except (ScopeError, Error) as exc:
                     reason = str(exc) if isinstance(exc, ScopeError) else "BROWSER_OBSERVATION_FAILED"
                     if (reason == "BROWSER_DOCUMENT_UNSUPPORTED" and routes is not None and not network.failure
@@ -210,7 +219,10 @@ async def _inspect(pw, proxy, network, executable, observations, responses, fail
                     failures.append({"page": index, "reason": reason})
                     return
     finally:
-        await cleanup_stage(browser.close(), progress, 'Chromium 프로세스')
+        if owner is None:
+            await cleanup_stage(browser.close(), progress, 'Chromium 프로세스')
+        else:
+            await owner.close_browser(browser, 'Chromium 프로세스')
 
 
 async def _run(transport, executable, lighthouse, record, progress=lambda _: None):
@@ -218,16 +230,18 @@ async def _run(transport, executable, lighthouse, record, progress=lambda _: Non
     if transport.cancelled():
         return observations, responses, [{"page": 0, "reason": "CANCELLED"}], audits
     try:
-        from playwright.async_api import async_playwright, Error
+        from playwright.async_api import Error
     except ImportError:
         return observations, responses, [{"page": 0, "reason": "PLAYWRIGHT_MISSING"}], audits
     network = BrowserResponses(transport)
     try:
         start = time.monotonic()
         progress('Playwright 드라이버 시작')
-        async with DenyProxy().listening() as proxy, async_playwright() as pw:
-            progress(f'Playwright 드라이버 및 로컬 프록시 준비 · {time.monotonic()-start:.3f}초')
-            await _inspect(pw, proxy, network, executable, observations, responses, failures, record, progress)
+        async with DenyProxy().listening() as proxy:
+            async with managed_playwright(progress=progress) as pw:
+                progress(f'Playwright 드라이버 및 로컬 프록시 준비 · {time.monotonic()-start:.3f}초')
+                await _inspect(pw, proxy, network, executable, observations, responses, failures, record, progress,
+                               owner=pw if pw.job is not None else None)
             if lighthouse and not failures and not transport.cancelled():
                 from .checks.performance_runner import audit_pages
                 audits = await audit_pages(proxy, network, executable, responses, progress=progress)
@@ -235,7 +249,7 @@ async def _run(transport, executable, lighthouse, record, progress=lambda _: Non
         reason = str(exc) if isinstance(exc, ScopeError) else "BROWSER_START_FAILED"
         if not failures:
             failures.append({"page": 0, "reason": reason})
-        elif reason == 'BROWSER_CLEANUP_DELAYED':
+        elif reason in ('BROWSER_CLEANUP_DELAYED', 'BROWSER_CLEANUP_FAILED', 'BROWSER_PROFILE_CLEANUP_FAILED'):
             # Keep the original page failure; report coverage permits at most
             # one failure row per requested page. Cleanup delay is in progress.
             progress('Chromium 추가 정리 지연 · 최초 실패 사유 보존')

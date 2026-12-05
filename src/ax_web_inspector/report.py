@@ -211,24 +211,29 @@ def render_html(result):
     return render_layout(r, warning, coverage=coverage, provenance=provenance, priorities=priorities, performance=performance)
 
 
-def _pdf(markup, path, executable_path):
-    from playwright.sync_api import sync_playwright
-    with sync_playwright() as pw:
+async def _render_pdf(markup, path, executable_path):
+    from .browser_lifetime import managed_playwright
+    async with managed_playwright() as pw:
         options={'headless':True,'chromium_sandbox':True}
         if executable_path:
             options['executable_path']=executable_path
-        browser=pw.chromium.launch(**options)
+        browser=await pw.launch(**options)
         try:
-            context=browser.new_context(offline=True,service_workers='block',java_script_enabled=False,accept_downloads=False)
+            context=await browser.new_context(offline=True,service_workers='block',java_script_enabled=False,accept_downloads=False)
             try:
-                context.route('**/*',lambda route:route.abort())
-                page=context.new_page()
-                page.set_content(markup,wait_until='load',timeout=10000)
-                page.pdf(path=str(path),format='A4',print_background=True,prefer_css_page_size=True,tagged=True,outline=True)
+                await context.route('**/*',lambda route:route.abort())
+                page=await context.new_page()
+                await page.set_content(markup,wait_until='load',timeout=10000)
+                await page.pdf(path=str(path),format='A4',print_background=True,prefer_css_page_size=True,tagged=True,outline=True)
             finally:
-                context.close()
+                await pw.cleanup(context.close(), 'PDF Chromium 컨텍스트')
         finally:
-            browser.close()
+            await pw.close_browser(browser, 'PDF Chromium')
+
+
+def _pdf(markup, path, executable_path):
+    import asyncio
+    asyncio.run(_render_pdf(markup, path, executable_path))
     with path.open('rb') as f:
         if f.read(5)!=b'%PDF-':
             raise ScopeError('PDF_INVALID')

@@ -93,49 +93,57 @@ def observe_fixture(plan: ScanPlan, resources: Mapping[str, FixtureResource], *,
         raise ScopeError('FIXTURE_PAGE_SET_MISMATCH')
     if any(r.status != 200 or not r.content_type.startswith('text/html') for r in fixture.values()):
         raise ScopeError('FIXTURE_HTML_ONLY')
+    import asyncio
+    return asyncio.run(_observe_fixture(plan, fixture, executable_path, cancelled))
+
+
+async def _observe_fixture(plan, fixture, executable_path, cancelled):
+    from .browser_lifetime import managed_playwright
+
     try:
-        from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout, Error as PlaywrightError
+        from playwright.async_api import TimeoutError as PlaywrightTimeout, Error as PlaywrightError
     except ImportError:
         raise BrowserHold('PLAYWRIGHT_MISSING') from None
     observations = []
-    with sync_playwright() as pw:
-        options = {'headless': True}
+    async with managed_playwright() as pw:
+        options = {'headless': True, 'chromium_sandbox': True}
         if executable_path:
             options['executable_path'] = executable_path
-        browser = pw.chromium.launch(**options)
+        browser = await pw.launch(**options)
         try:
             for i, target in enumerate(plan.pages):
                 plan.authorize(target)
                 for width, height in ((1280, 720), (390, 844)):
                     if cancelled():
                         return tuple(observations)
-                    context = browser.new_context(offline=True, service_workers='block', accept_downloads=False, viewport={'width': width, 'height': height})
+                    context = await browser.new_context(offline=True, service_workers='block', accept_downloads=False,
+                                                        viewport={'width': width, 'height': height})
                     counts = {'page_errors': 0, 'console_errors': 0, 'failed_requests': 0, 'blocked_requests': 0}
                     http_errors = []
                     def bump(key):
                         counts[key] += 1
-                    def route_request(route):
+                    async def route_request(route):
                         bump('blocked_requests')
-                        route.abort()
+                        await route.abort()
                     try:
-                        context.route('**/*', route_request)
-                        page = context.new_page()
+                        await context.route('**/*', route_request)
+                        page = await context.new_page()
                         page.on('pageerror', lambda _: bump('page_errors'))
                         page.on('console', lambda msg: bump('console_errors') if msg.type == 'error' else None)
                         page.on('requestfailed', lambda _: bump('failed_requests'))
                         page.on('response', lambda r: http_errors.append(r.status) if r.status >= 400 else None)
                         try:
-                            page.set_content(fixture[target].body.decode('utf-8'), wait_until='load', timeout=plan.request_seconds * 1000)
-                            dom = page.evaluate(DOM_SCRIPT)
+                            await page.set_content(fixture[target].body.decode('utf-8'), wait_until='load', timeout=plan.request_seconds * 1000)
+                            dom = await page.evaluate(DOM_SCRIPT)
                             try:
-                                dom['ui_extra'] = page.evaluate(UI_EXTRA_SCRIPT)
+                                dom['ui_extra'] = await page.evaluate(UI_EXTRA_SCRIPT)
                             except PlaywrightError:
                                 dom['ui_extra'] = None
                             observations.append(Observation(i, (width, height), None, **counts, http_errors=tuple(http_errors), dom=dom, outcome='OBSERVED_FIXTURE'))
                         except PlaywrightTimeout:
                             observations.append(Observation(i, (width, height), None, **counts, http_errors=tuple(http_errors), dom={}, outcome='TIMEOUT'))
                     finally:
-                        context.close()
+                        await pw.cleanup(context.close(), '합성 Chromium 컨텍스트')
         finally:
-            browser.close()
+            await pw.close_browser(browser, '합성 Chromium')
     return tuple(observations)
