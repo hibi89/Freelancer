@@ -20,6 +20,7 @@ if __package__:
     from .chromium_notice_stage import stage_chromium_notice
     from .node_notice_stage import stage_node_notice
     from .axe_source_stage import prepare_axe_source, stage_axe_source
+    from .customer_guide_stage import stage_customer_guide
 else:
     from bundle_manifest import check_source, file_digest, verify_manifest, write_manifest
     from license_inventory import write_inventory
@@ -29,6 +30,7 @@ else:
     from chromium_notice_stage import stage_chromium_notice
     from node_notice_stage import stage_node_notice
     from axe_source_stage import prepare_axe_source, stage_axe_source
+    from customer_guide_stage import stage_customer_guide
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = ('DEVELOPMENT', 'STANDARD', 'DELUXE', 'PREMIUM')
@@ -243,6 +245,7 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
         license_summary = write_inventory(exe.parent, installed_chrome=True) if installed_chrome else write_inventory(exe.parent)
         native_summary = (write_native_inventory(exe.parent, expected_lock=expected_lock, installed_chrome=True)
                           if installed_chrome else write_native_inventory(exe.parent, expected_lock=expected_lock))
+        customer_guide = stage_customer_guide(exe.parent) if installed_chrome else None
         integrity = write_manifest(exe.parent)
         # This is a build candidate, not clean-machine or licensing proof.
         manifest = {'kind':'DEVELOPMENT_WINDOWS_BUILD', 'runtime':inventory,
@@ -256,7 +259,7 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
                     'bundle_integrity':integrity, 'license_evidence':license_summary,
                     'native_evidence':native_summary,
                     'npm_notice_stage':notice_stage, 'chromium_notice_stage':chromium_notice,
-                    'node_notice_stage':node_notice, 'axe_source_access':axe_source}
+                    'node_notice_stage':node_notice, 'axe_source_access':axe_source, 'customer_guide':customer_guide}
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         failure = {'status':'BUILD_FAILED','release_approved':False}
         if isinstance(exc, ValueError) and str(exc) == 'RUNTIME_LOCK_MISMATCH':
@@ -306,7 +309,7 @@ def main(argv=None):
             installed_chrome=args.installed_chrome, axe_core_tarball=args.axe_core_tarball)
         print(json.dumps({'artifact':str(path),'release_approved':False}));return 0
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        reason = str(exc) if isinstance(exc, ValueError) and (str(exc).startswith('AXE_') or str(exc) in ('RUNTIME_LOCK_INPUT_MISMATCH', 'RUNTIME_LOCK_MISMATCH', 'RUNTIME_LOCK_MODE_MISMATCH', 'INSTALLED_CHROME_INPUT_CONFLICT', 'INSTALLED_CHROME_RUNTIME_INPUTS_REQUIRED', 'INSTALLED_CHROME_BUNDLE_CONTAINS_BROWSER', 'NODE_NOTICE_BINARY_CHANGED', 'NODE_NOTICE_HASH_MISMATCH', 'NODE_NOTICE_EXISTING_CONFLICT')) else type(exc).__name__
+        reason = str(exc) if isinstance(exc, ValueError) and (str(exc).startswith(('AXE_', 'CUSTOMER_GUIDE_')) or str(exc) in ('RUNTIME_LOCK_INPUT_MISMATCH', 'RUNTIME_LOCK_MISMATCH', 'RUNTIME_LOCK_MODE_MISMATCH', 'INSTALLED_CHROME_INPUT_CONFLICT', 'INSTALLED_CHROME_RUNTIME_INPUTS_REQUIRED', 'INSTALLED_CHROME_BUNDLE_CONTAINS_BROWSER', 'NODE_NOTICE_BINARY_CHANGED', 'NODE_NOTICE_HASH_MISMATCH', 'NODE_NOTICE_EXISTING_CONFLICT')) else type(exc).__name__
         print(json.dumps({'status':'BUILD_FAILED','reason':reason,'release_approved':False}));return 2
 
 if __name__=='__main__':
