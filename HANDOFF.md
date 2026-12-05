@@ -677,3 +677,8 @@
 - 823a4afac66cd009f82a983f2d57566ce5cef022 검증 증거 16파일 fast-forward 완료, 제품 코드 4cc83e168e06fb6aeb9e669bb4a2e91928c91d27 동일. 독립 lock 5/5, EXE 3종, 20회 연속 5/5, npm 고지 3/3, 전체 335 PASS/9 SKIP, GUI 수동 SKIP, clean Windows/OS egress NOT_RUN. 기존 실패 및 사용자 Chrome 보존.
 - 새 코드 bc127d8a569248d2fc928193d9bebaa7ef3e657f: Node 공식 tag LICENSE 원본과 검증된 win-x64 Node SHA-256에 제한된 자동 staging. 원본과 로컬 입력 불변, 국소 fixture 4/4 PASS 및 py_compile PASS, 실제 Windows/전체 build_dev/CI NOT_RUN. [상세 근거 및 남은 권리·보안](docs/audits/RUNTIME_NOTICE_RIGHTS_PRE_REVIEW_20261206.md). 새 bundle 고지 포함 실증 필요.
 - lock 실제 73개 license/integrity 선언 조사; axe-core MPL source 제공·안내, 타 구성요소/폰트 권리 확인 필요. OpenSSL 3.5.10 보안 패치 및 Python 3.13.18 source-only, Node 후속 패치 검토; 지원 Windows 신뢰 원천 및 적용성 확인 전 임의 바이너리 교체 금지. 기존 실측과 독립 lock은 역사 증거이며 새 버전/빌드 입력 승인 아님. P1/P2 공식 UNASSESSED, RELEASE HOLD. Sol Max 추가 호출 없음.
+
+
+## 2026-12-06 KST — SWU-10/R15/R16 source-access + 고객 설치 안내
+- 시작 08284ef403aa6924b65ce2c50ba4e56a2de82312, 실제 코드 c31db35e3690178ccca4c03c01ef334a3e76c9e6 및 aa9faa6215ce1afbda8ebcdc5b98a429f991c2f4. axe-core exact version/선택적 공식 archive SHA512 및 실제 파일 비교→동봉 source 안내, 설치형 Chrome 한글 START_HERE_KO.txt 자동 동봉·manifest 무결성. 기능·가격·브라우저 경계 불변. Linux 국소 6 PASS, 0 FAIL/SKIP, py_compile 변경 모듈/테스트 PASS; 정확 Git blobs 및 제한은 [후속 보고서](docs/audits/SOURCE_ACCESS_AND_RUNTIME_DECISION_20261206.md). 실제 archive/source 대응·새 EXE/전체 빌드/CI/Windows NOT_RUN.
+- Python 3.13.18 CA 관련 보안 수정은 source-only. 3.14.10 공식 x64 후보와 실제 OpenSSL 버전/호환성/독립 lock 검토 필요. 12/9 예정 Node 24.x HIGH 보안 릴리스는 12/6 미공개. 기존 안전한 합성 baseline 보존, 지원되는 신뢰 원천으로만 교체, 임의 DLL/driver 교체 및 권한 변경 금지. 다음 Luna 실환경 검증/권리 조사 범위는 보고서 참조. 이전 실측 335 PASS/9 SKIP 재사용 범위 제한. R12, 보안·권리, 실제 GUI/clean Windows/OS egress, 감사 A/B 미완료. P1/P2 UNASSESSED, RELEASE HOLD, Sol Max 0.
