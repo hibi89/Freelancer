@@ -19,6 +19,7 @@ if __package__:
     from .npm_notice_stage import select_notice_source, stage_npm_notices
     from .chromium_notice_stage import stage_chromium_notice
     from .node_notice_stage import stage_node_notice
+    from .axe_source_stage import prepare_axe_source, stage_axe_source
 else:
     from bundle_manifest import check_source, file_digest, verify_manifest, write_manifest
     from license_inventory import write_inventory
@@ -27,6 +28,7 @@ else:
     from npm_notice_stage import select_notice_source, stage_npm_notices
     from chromium_notice_stage import stage_chromium_notice
     from node_notice_stage import stage_node_notice
+    from axe_source_stage import prepare_axe_source, stage_axe_source
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILES = ('DEVELOPMENT', 'STANDARD', 'DELUXE', 'PREMIUM')
@@ -128,7 +130,7 @@ def _copy_lighthouse_modules(lighthouse_root, runtime):
     shutil.copytree(source_modules, target_modules)
 
 
-def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=None, lighthouse_root=None, notice_dir=None, chromium_notice_dir=None, runtime_lock_path=None, installed_chrome=False):
+def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=None, lighthouse_root=None, notice_dir=None, chromium_notice_dir=None, runtime_lock_path=None, installed_chrome=False, axe_core_tarball=None):
     profile_text = profile_source(profile)
     if installed_chrome:
         profile_text += "BROWSER_SUPPLY = 'INSTALLED_CHROME'\n"
@@ -144,6 +146,9 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
     supplied = (node_exe, lighthouse_root) if installed_chrome else (chromium_dir, node_exe, lighthouse_root)
     expected_lock = None
     node_notice_preflight = None
+    axe_preflight = None
+    if axe_core_tarball is not None and not all(supplied):
+        raise ValueError('AXE_TARBALL_RUNTIME_INPUTS_REQUIRED')
     if runtime_lock_path is not None:
         if not all(supplied):
             raise ValueError('RUNTIME_LOCK_INPUTS_REQUIRED')
@@ -183,6 +188,7 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
             raise ValueError('LIGHTHOUSE_RUNTIME_INVALID') from None
         if not isinstance(package, dict) or package.get('version') != '13.7.0':
             raise ValueError('LIGHTHOUSE_VERSION_UNSUPPORTED')
+        axe_preflight = prepare_axe_source(lighthouse_root / 'node_modules', axe_core_tarball)
         notice_dir = select_notice_source(lighthouse_root / 'node_modules', notice_dir)
         # Detect exact-version/hash conflicts before expensive build work.
         # Validation is read-only here; repeat against the newly copied bundle.
@@ -229,6 +235,7 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
         node_notice = (stage_node_notice(exe.parent / 'runtime' / 'node' / 'node.exe',
                                          expected_binary_sha256=node_notice_preflight['binary_sha256'])
                        if node_notice_preflight is not None else None)
+        axe_source = stage_axe_source(exe.parent, axe_preflight) if axe_preflight is not None else None
         notice_stage = (stage_npm_notices(exe.parent / 'runtime' / 'lighthouse' / 'node_modules', notice_dir)
                         if notice_dir is not None else None)
         chromium_notice = (stage_chromium_notice(exe.parent / 'runtime' / 'chromium', chromium_notice_dir)
@@ -249,7 +256,7 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
                     'bundle_integrity':integrity, 'license_evidence':license_summary,
                     'native_evidence':native_summary,
                     'npm_notice_stage':notice_stage, 'chromium_notice_stage':chromium_notice,
-                    'node_notice_stage':node_notice}
+                    'node_notice_stage':node_notice, 'axe_source_access':axe_source}
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         failure = {'status':'BUILD_FAILED','release_approved':False}
         if isinstance(exc, ValueError) and str(exc) == 'RUNTIME_LOCK_MISMATCH':
@@ -269,12 +276,15 @@ def main(argv=None):
     parser.add_argument('--chromium-dir')
     parser.add_argument('--node-exe')
     parser.add_argument('--lighthouse-root')
+    parser.add_argument('--axe-core-tarball', help='Local official axe-core 4.14.1 npm tarball for pinned integrity and package byte comparison')
     parser.add_argument('--notice-dir', help='Local override for exact npm LICENSE files; reviewed versions use retained originals by default')
     parser.add_argument('--chromium-notice-dir', help='Local directory containing pinned chromium.LICENSE (158: source evidence only)')
     parser.add_argument('--runtime-lock', help='Independent expected runtime identity JSON (optional development build check)')
     parser.add_argument('--bundle', help='Existing onedir bundle to verify')
     parser.add_argument('--manifest-sha256', help='Optional expected hash from the separate build manifest')
     args=parser.parse_args(argv)
+    if args.axe_core_tarball is not None and args.mode != 'windows':
+        parser.error('--axe-core-tarball requires windows mode')
     if args.installed_chrome and args.mode != 'windows':
         parser.error('--installed-chrome requires windows mode')
     if (args.notice_dir or args.chromium_notice_dir) and args.mode != 'windows':
@@ -293,10 +303,10 @@ def main(argv=None):
             args.output,args.profile,chromium_dir=args.chromium_dir,node_exe=args.node_exe,
             lighthouse_root=args.lighthouse_root, notice_dir=args.notice_dir,
             chromium_notice_dir=args.chromium_notice_dir, runtime_lock_path=args.runtime_lock,
-            installed_chrome=args.installed_chrome)
+            installed_chrome=args.installed_chrome, axe_core_tarball=args.axe_core_tarball)
         print(json.dumps({'artifact':str(path),'release_approved':False}));return 0
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        reason = str(exc) if isinstance(exc, ValueError) and str(exc) in ('RUNTIME_LOCK_INPUT_MISMATCH', 'RUNTIME_LOCK_MISMATCH', 'RUNTIME_LOCK_MODE_MISMATCH', 'INSTALLED_CHROME_INPUT_CONFLICT', 'INSTALLED_CHROME_RUNTIME_INPUTS_REQUIRED', 'INSTALLED_CHROME_BUNDLE_CONTAINS_BROWSER', 'NODE_NOTICE_BINARY_CHANGED', 'NODE_NOTICE_HASH_MISMATCH', 'NODE_NOTICE_EXISTING_CONFLICT') else type(exc).__name__
+        reason = str(exc) if isinstance(exc, ValueError) and (str(exc).startswith('AXE_') or str(exc) in ('RUNTIME_LOCK_INPUT_MISMATCH', 'RUNTIME_LOCK_MISMATCH', 'RUNTIME_LOCK_MODE_MISMATCH', 'INSTALLED_CHROME_INPUT_CONFLICT', 'INSTALLED_CHROME_RUNTIME_INPUTS_REQUIRED', 'INSTALLED_CHROME_BUNDLE_CONTAINS_BROWSER', 'NODE_NOTICE_BINARY_CHANGED', 'NODE_NOTICE_HASH_MISMATCH', 'NODE_NOTICE_EXISTING_CONFLICT')) else type(exc).__name__
         print(json.dumps({'status':'BUILD_FAILED','reason':reason,'release_approved':False}));return 2
 
 if __name__=='__main__':
