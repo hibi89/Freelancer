@@ -7,6 +7,13 @@ import stat
 
 VERSION = (156, 0, 8078, 4)
 NOTICE_SHA256 = '368cca1106be99d39ecd32a38d8305585d802a475effb66380b91ffc9bcf709b'
+# Independently verified against the official 158.0.8127.107 source tag.
+SOURCE_VERSION = (158, 0, 8127, 107)
+SOURCE_COMMIT = '03768130ff041b65ae5b9ec12e4f1902756ffb44'
+SOURCE_GIT_BLOB = '2249a28657f86c645f8978b75babc1bd52aca318'
+SOURCE_NOTICE_SHA256 = '368cca1106be99d39ecd32a38d8305585d802a475effb66380b91ffc9bcf709b'
+# Intentionally not named LICENSE/NOTICE: this does not close the binary notice gap.
+SOURCE_NOTICE_NAME = 'chromium-source.LICENSE'
 
 
 def _plain(path, directory=False):
@@ -58,18 +65,31 @@ def windows_file_version(path):
 
 
 def stage_chromium_notice(directory, source, *, validate_only=False):
-    """Verify pinned notice and staged exe version; never overwrite an existing notice."""
+    """Stage exact-version evidence without claiming binary redistribution rights."""
     root, source = Path(directory), Path(source)
     _plain(root, True)
     _plain(source, True)
     executable = root / 'chrome.exe'
     _plain(executable)
-    if windows_file_version(executable) != VERSION:
+    version = windows_file_version(executable)
+    if version == VERSION:
+        digest, dest = NOTICE_SHA256, 'LICENSE'
+        evidence = {'notice_scope': 'LEGACY_PINNED_NOTICE'}
+    elif version == SOURCE_VERSION:
+        # A matching source LICENSE is not a complete notice for branded CfT.
+        dll = root / 'chrome.dll'
+        _plain(dll)
+        if windows_file_version(dll) != version:
+            raise ValueError('CHROMIUM_NOTICE_VERSION_MISMATCH')
+        digest, dest = SOURCE_NOTICE_SHA256, SOURCE_NOTICE_NAME
+        evidence = {'notice_scope': 'CHROMIUM_SOURCE_ONLY', 'source_commit': SOURCE_COMMIT,
+                    'source_git_blob': SOURCE_GIT_BLOB}
+    else:
         raise ValueError('CHROMIUM_NOTICE_VERSION_MISMATCH')
     raw = _read_notice(source / 'chromium.LICENSE')
-    if hashlib.sha256(raw).hexdigest() != NOTICE_SHA256:
+    if hashlib.sha256(raw).hexdigest() != digest:
         raise ValueError('CHROMIUM_NOTICE_HASH_MISMATCH')
-    matches = [p for p in root.iterdir() if p.name.casefold() == 'license']
+    matches = [p for p in root.iterdir() if p.name.casefold() == dest.casefold()]
     if matches:
         if len(matches) != 1 or _read_notice(matches[0]) != raw:
             raise ValueError('CHROMIUM_NOTICE_EXISTING_CONFLICT')
@@ -77,8 +97,9 @@ def stage_chromium_notice(directory, source, *, validate_only=False):
     elif validate_only:
         copied = False
     else:
-        with (root / 'LICENSE').open('xb') as stream:
+        with (root / dest).open('xb') as stream:
             stream.write(raw)
         copied = True
-    return {'copied': copied, 'version': '.'.join(map(str, VERSION)), 'sha256': NOTICE_SHA256,
+    return {'copied': copied, 'version': '.'.join(map(str, version)), 'sha256': digest,
+            'notice_filename': dest, **evidence, 'distribution_notice_status': 'UNASSESSED',
             'rights_status': 'UNASSESSED'}

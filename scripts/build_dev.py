@@ -217,7 +217,7 @@ def main(argv=None):
     parser.add_argument('--node-exe')
     parser.add_argument('--lighthouse-root')
     parser.add_argument('--notice-dir', help='Local directory containing the three exact-version npm LICENSE files')
-    parser.add_argument('--chromium-notice-dir', help='Local directory containing pinned chromium.LICENSE')
+    parser.add_argument('--chromium-notice-dir', help='Local directory containing pinned chromium.LICENSE (158: source evidence only)')
     parser.add_argument('--bundle', help='Existing onedir bundle to verify')
     parser.add_argument('--manifest-sha256', help='Optional expected hash from the separate build manifest')
     args=parser.parse_args(argv)
