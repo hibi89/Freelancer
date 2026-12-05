@@ -1,0 +1,34 @@
+test_only_known_unanimous_category (test_performance_diagnostics.DiagnosticsTests.test_only_known_unanimous_category) ... ok
+test_real_node_classifier_redacts_text (test_performance_diagnostics.DiagnosticsTests.test_real_node_classifier_redacts_text) ... ok
+test_unavailable_reason_integration (test_performance_diagnostics.DiagnosticsTests.test_unavailable_reason_integration) ... ok
+test_complete (test_performance_status.CoverageTests.test_complete) ... ok
+test_invalid_duplicate_import (test_performance_status.CoverageTests.test_invalid_duplicate_import) ... ok
+test_missing_run_evidence (test_performance_status.CoverageTests.test_missing_run_evidence) ... ok
+test_partial_and_empty_never_pass (test_performance_status.CoverageTests.test_partial_and_empty_never_pass) ... ok
+test_route_failures (test_performance_status.CoverageTests.test_route_failures) ... ok
+test_safe_unavailable_reason (test_performance_status.CoverageTests.test_safe_unavailable_reason) ... ok
+test_lighthouse_seed_uses_only_empty_scoped_document_with_original_policy (test_browser_boundary.BoundaryTests.test_lighthouse_seed_uses_only_empty_scoped_document_with_original_policy) ... Executing <Task finished name='Task-2' coro=<BoundaryTests.test_lighthouse_seed_uses_only_empty_scoped_document_with_original_policy() done, defined at <CHECKOUT>\tests\test_browser_boundary.py:63> result=None created at <USERPROFILE>\AppData\Local\Programs\Python\Python311\Lib\asyncio\runners.py:100> took 0.187 seconds
+ok
+test_proxy_never_forwards_nonprobe (test_browser_boundary.BoundaryTests.test_proxy_never_forwards_nonprobe) ... ok
+test_route_approval_and_method_boundary (test_browser_boundary.BoundaryTests.test_route_approval_and_method_boundary) ... ok
+test_verify_distinguishes_admin_policy (test_browser_boundary.BoundaryTests.test_verify_distinguishes_admin_policy) ... ok
+test_cleanup_failure_preserves_single_page_coverage (test_browser_progress.BrowserProgressTests.test_cleanup_failure_preserves_single_page_coverage) ... ok
+test_cleanup_warning_before_completion_allowance (test_browser_progress.BrowserProgressTests.test_cleanup_warning_before_completion_allowance) ... ok
+test_external_cancellation_does_not_abandon_cleanup (test_browser_progress.BrowserProgressTests.test_external_cancellation_does_not_abandon_cleanup) ... ok
+test_lighthouse_cleanup_failure_stops_subsequent_pages (test_browser_progress.BrowserProgressTests.test_lighthouse_cleanup_failure_stops_subsequent_pages) ... ok
+test_lighthouse_context_closed_on_success_and_route_failure (test_browser_progress.BrowserProgressTests.test_lighthouse_context_closed_on_success_and_route_failure) ... ok
+test_lighthouse_resource_close_failure_and_timeout (test_browser_progress.BrowserProgressTests.test_lighthouse_resource_close_failure_and_timeout) ... ok
+test_no_unstarted_viewport_after_cancel (test_browser_progress.BrowserProgressTests.test_no_unstarted_viewport_after_cancel) ... ok
+test_page_prepare_timeout_stops_and_closes_browser (test_browser_progress.BrowserProgressTests.test_page_prepare_timeout_stops_and_closes_browser) ... ok
+test_proxy_retires_after_driver_even_on_failure (test_browser_progress.BrowserProgressTests.test_proxy_retires_after_driver_even_on_failure) ... ok
+test_slow_cleanup_waits_and_does_not_claim_success (test_browser_progress.BrowserProgressTests.test_slow_cleanup_waits_and_does_not_claim_success) ... ok
+test_disposable_browser_closes_when_caller_is_cancelled (test_browser_lifetime.WindowsBrowserLifetimeTests.test_disposable_browser_closes_when_caller_is_cancelled) ... ok
+test_failed_close_reaps_only_the_owned_tree (test_browser_lifetime.WindowsBrowserLifetimeTests.test_failed_close_reaps_only_the_owned_tree) ... ok
+test_launch_failure_clears_driver_and_scratch (test_browser_lifetime.WindowsBrowserLifetimeTests.test_launch_failure_clears_driver_and_scratch) ... ok
+test_lighthouse_cancellation_reaps_node (test_browser_live.ScopedBrowserTests.test_lighthouse_cancellation_reaps_node) ... ok
+test_https_lab_with_coop_and_coep (test_gui_web_engine.EngineWebTests.test_https_lab_with_coop_and_coep) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 32.545s
+
+OK

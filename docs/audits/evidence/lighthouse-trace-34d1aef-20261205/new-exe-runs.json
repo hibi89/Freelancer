@@ -1,0 +1,88 @@
+[
+  {
+    "profile": "STANDARD",
+    "attempt": 1,
+    "exit_code": 0,
+    "seconds": 9.917,
+    "issues": [],
+    "new_axwi_profile_count": 0,
+    "result": "PASS",
+    "pre_decode_record_result": "FAIL",
+    "pre_decode_record_issues": [
+      "CONTRACT_UnicodeDecodeError"
+    ],
+    "stdout_encoding": "cp949",
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.091초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true
+  },
+  {
+    "profile": "DELUXE",
+    "attempt": 1,
+    "exit_code": 0,
+    "seconds": 26.424,
+    "issues": [],
+    "new_axwi_profile_count": 0,
+    "result": "PASS",
+    "pre_decode_record_result": "FAIL",
+    "pre_decode_record_issues": [
+      "CONTRACT_UnicodeDecodeError"
+    ],
+    "stdout_encoding": "cp949",
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.107",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.066초 · 소유 프로세스 0개",
+      "Lighthouse 브라우저 정리 완료 · 0.054초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true
+  },
+  {
+    "profile": "PREMIUM",
+    "attempt": 1,
+    "exit_code": 0,
+    "seconds": 27.021,
+    "issues": [],
+    "new_axwi_profile_count": 0,
+    "result": "PASS",
+    "pre_decode_record_result": "FAIL",
+    "pre_decode_record_issues": [
+      "CONTRACT_UnicodeDecodeError"
+    ],
+    "stdout_encoding": "cp949",
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.107",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.065초 · 소유 프로세스 0개",
+      "Lighthouse 브라우저 정리 완료 · 0.066초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true
+  }
+]

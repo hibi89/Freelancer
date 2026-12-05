@@ -616,3 +616,22 @@
 
 ## 2026-12-05 KST — V3.2 모델 배정 변경 (docs-only)
 - 중앙 정책 c2640f8a00e21a4061c3f7408633a635bc1e9644, 시작 제품 HEAD 1d24a1546d566e5643fbf84484f5e3260cd94e01. Sol Max 정규 감사 배정 폐지, Luna 별도 A/B 정규 독립 감사. High/Luna 난제 자체 진전 불가 시 승인된 일회성 Sol Max 지원. 기존 증거·제품 기능·가격·안전·검증 기준 보존. trace 수정 후보 fix/axwi-lighthouse-trace-20261205의 c47f0f3f12acd31a671d5da981df52f088b7e81b는 아직 별도 브랜치이며 이번 정책 커밋은 통합하지 않는다. 진척 +0, 실행 NOT_RUN, RELEASE HOLD.
+
+
+
+## 2026-12-05 KST — Lighthouse trace 수정 인계
+1. 범위는 SWU-02/06 · R02/R03/R09/R14 · T05이다.
+2. 시작 제품 HEAD 1d24a1546d566e5643fbf84484f5e3260cd94e01, 이전 독립 증거 ddcb770f53029508b2407bade9e70a4501c3a403.
+3. 정확 코드 SHA 34d1aef50c26881c9be1f60caac869bfc0fb8123. 검증 보고서는 [LIGHTHOUSE_TRACE_WINDOWS_34D1AEF_20261205.md](docs/audits/LIGHTHOUSE_TRACE_WINDOWS_34D1AEF_20261205.md)에 있다.
+4. 기준 재현에서 목표 프레임 커밋을 수집했으나 대상 navigationStart가 없어 다섯 감사가 NO_NAVSTART를 반환했다.
+5. 기존 보안 헤더가 있는 로컬 빈 문서로 렌더러를 준비하고 동일 승인 범위 route에서 실제 문서를 한 번 측정한다.
+6. 두 프로필 연속 10/10, 국소 회귀 28 PASS. 취소·실패·시작 오류와 작업 개체 밖 sibling 생존 검사를 통과했다.
+7. 전체 Windows 직렬 329건, 321 PASS / 0 FAIL / 0 ERROR / 8 SKIP. 개발 EXE 3종 빌드·실행과 보고서 재열기 통과. GitHub Actions CI NOT_RUN.
+8. 같은 Chrome/Node/Lighthouse 입력과 승인 범위를 사용했다. 번들 프로세스 잔존 0개. 별도 Windows Sandbox 및 실사용 환경 독립 인수 NOT_RUN.
+9. 바이너리 재배포 권리, 독립 runtime lock, 최종 제품 수용은 미확인 상태다. P1/P2 공식률 UNASSESSED, RELEASE HOLD.
+10. 문제 시 시작 제품 HEAD를 기준으로 위 코드 커밋을 검토한다. 구성별 실측, 빌드 해시와 이전 실패는 감사 폴더에 남겼다.
+
+
+## 2026-12-06 KST — Lighthouse trace 수정본 통합 인수
+- SWU-02/06, R02/R03/R09/R14. 시작 제품 HEAD 5ce3dabb4bcb5d521bee4bdbf38dae228c41f78c; fix evidence c47f0f3f12acd31a671d5da981df52f088b7e81b; 실검증 코드 34d1aef50c26881c9be1f60caac869bfc0fb8123. 두 브랜치 공통 기준 1d24a1546d566e5643fbf84484f5e3260cd94e01. V3.2 정책 4개 문서 및 양측 기록 보존. 실제 소스/테스트 변경은 검증된 fix blob 그대로 통합, 런타임/빌드 입력 동일. Windows 합성 연속 DELUXE/PREMIUM 10/10씩, 각 5/5, retry 0; 전체 직렬 321 PASS/0 FAIL/8 SKIP; 새 EXE 3종 exit 0 및 보고서 재열기 3/3; Job Object 잔존 0은 기존 Windows 증거로 인수(이번 웹 실행 아님). 초기 trace/CRLF/출력 판독 실패 기록 보존. [검증 보고서](docs/audits/LIGHTHOUSE_TRACE_WINDOWS_34D1AEF_20261205.md).
+- 정식 독립 감사 A/B 미실시. T01 독립 runtime lock·패치·공급원, T02 OS egress, T07 깨끗한 Windows/GUI, T08 고지·재배포 권리, R12 승인 등 기존 차단 유지. P1/P2 공식률 UNASSESSED, RELEASE HOLD. 다음 READY: 고지 원본 바이트 체크아웃 재현성 및 패키징 입력 정리; 권리/공급 방식의 중요 변경은 사용자 승인. 기존 검증 증거와 소스 일치 확인 전 PASS 확대 금지. main/권한/비용/상용 변경 없음.

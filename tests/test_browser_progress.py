@@ -199,6 +199,8 @@ class BrowserProgressTests(unittest.IsolatedAsyncioTestCase):
             order.append('context close')
         async def retire(*args):
             order.append('retire')
+        async def prepare(*args):
+            order.append('prepare')
         page = SimpleNamespace(goto=AsyncMock(side_effect=goto))
         context = SimpleNamespace(pages=[page], close=AsyncMock(side_effect=close))
         browser = SimpleNamespace(new_context=AsyncMock(return_value=context))
@@ -207,14 +209,19 @@ class BrowserProgressTests(unittest.IsolatedAsyncioTestCase):
         response = SimpleNamespace(final_url='https://fixture.test/')
         routes = SimpleNamespace(error=None, response=response, blocked=0, network_error=0, http_errors=[], install=AsyncMock(), retire=AsyncMock(side_effect=retire))
         prefix = 'ax_web_inspector.checks.performance_runner.'
-        with patch(prefix+'PageRoutes', return_value=routes), patch(prefix+'_node', new=AsyncMock(return_value=b'fixture')) as node, patch(prefix+'_parse', return_value={'fixture':True}):
+        with (patch(prefix+'PageRoutes', return_value=routes),
+              patch(prefix+'_prepare_audit_page', side_effect=prepare) as prepare_page,
+              patch(prefix+'_node', new=AsyncMock(return_value=b'fixture')) as node,
+              patch(prefix+'_parse', return_value={'fixture':True})):
             row = await _run_audit(browser, 'ws://fixture', proxy, network, None, 0, response)
             self.assertEqual(row['status'], 'MEASURED')
-            self.assertEqual(order, ['retire','blank','context close'])
+            self.assertEqual(order, ['prepare','retire','blank','context close'])
             order.clear()
             node.reset_mock()
+            prepare_page.reset_mock()
             routes.install.side_effect = ScopeError('INSTALL_FAILED')
             with self.assertRaisesRegex(ScopeError, 'INSTALL_FAILED'):
                 await _run_audit(browser, 'ws://fixture', proxy, network, None, 0, response)
             node.assert_not_awaited()
+            prepare_page.assert_not_awaited()
         self.assertEqual(order, ['retire','blank','context close'])

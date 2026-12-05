@@ -1,0 +1,562 @@
+[
+  {
+    "profile": "DELUXE",
+    "attempt": 1,
+    "exit_code": 0,
+    "seconds": 25.971,
+    "issues": [],
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.107",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.075초 · 소유 프로세스 0개",
+      "Lighthouse 브라우저 정리 완료 · 0.060초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true,
+    "new_axwi_profile_count": 0,
+    "result": "PASS"
+  },
+  {
+    "profile": "DELUXE",
+    "attempt": 2,
+    "exit_code": 0,
+    "seconds": 22.636,
+    "issues": [],
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.107",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.058초 · 소유 프로세스 0개",
+      "Lighthouse 브라우저 정리 완료 · 0.054초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true,
+    "new_axwi_profile_count": 0,
+    "result": "PASS"
+  },
+  {
+    "profile": "DELUXE",
+    "attempt": 3,
+    "exit_code": 0,
+    "seconds": 22.713,
+    "issues": [],
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.107",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.057초 · 소유 프로세스 0개",
+      "Lighthouse 브라우저 정리 완료 · 0.055초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true,
+    "new_axwi_profile_count": 0,
+    "result": "PASS"
+  },
+  {
+    "profile": "DELUXE",
+    "attempt": 4,
+    "exit_code": 0,
+    "seconds": 23.206,
+    "issues": [],
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.107",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.068초 · 소유 프로세스 0개",
+      "Lighthouse 브라우저 정리 완료 · 0.068초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true,
+    "new_axwi_profile_count": 0,
+    "result": "PASS"
+  },
+  {
+    "profile": "DELUXE",
+    "attempt": 5,
+    "exit_code": 0,
+    "seconds": 22.267,
+    "issues": [],
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.107",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.062초 · 소유 프로세스 0개",
+      "Lighthouse 브라우저 정리 완료 · 0.055초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true,
+    "new_axwi_profile_count": 0,
+    "result": "PASS"
+  },
+  {
+    "profile": "DELUXE",
+    "attempt": 6,
+    "exit_code": 0,
+    "seconds": 22.026,
+    "issues": [],
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.107",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.069초 · 소유 프로세스 0개",
+      "Lighthouse 브라우저 정리 완료 · 0.061초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true,
+    "new_axwi_profile_count": 0,
+    "result": "PASS"
+  },
+  {
+    "profile": "DELUXE",
+    "attempt": 7,
+    "exit_code": 0,
+    "seconds": 23.298,
+    "issues": [],
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.107",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.071초 · 소유 프로세스 0개",
+      "Lighthouse 브라우저 정리 완료 · 0.063초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true,
+    "new_axwi_profile_count": 0,
+    "result": "PASS"
+  },
+  {
+    "profile": "DELUXE",
+    "attempt": 8,
+    "exit_code": 0,
+    "seconds": 22.604,
+    "issues": [],
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.107",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.060초 · 소유 프로세스 0개",
+      "Lighthouse 브라우저 정리 완료 · 0.061초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true,
+    "new_axwi_profile_count": 0,
+    "result": "PASS"
+  },
+  {
+    "profile": "DELUXE",
+    "attempt": 9,
+    "exit_code": 0,
+    "seconds": 22.762,
+    "issues": [],
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.107",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.067초 · 소유 프로세스 0개",
+      "Lighthouse 브라우저 정리 완료 · 0.063초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true,
+    "new_axwi_profile_count": 0,
+    "result": "PASS"
+  },
+  {
+    "profile": "DELUXE",
+    "attempt": 10,
+    "exit_code": 0,
+    "seconds": 21.901,
+    "issues": [],
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.107",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.064초 · 소유 프로세스 0개",
+      "Lighthouse 브라우저 정리 완료 · 0.057초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true,
+    "new_axwi_profile_count": 0,
+    "result": "PASS"
+  },
+  {
+    "profile": "PREMIUM",
+    "attempt": 1,
+    "exit_code": 0,
+    "seconds": 22.582,
+    "issues": [],
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.107",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.064초 · 소유 프로세스 0개",
+      "Lighthouse 브라우저 정리 완료 · 0.065초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true,
+    "new_axwi_profile_count": 0,
+    "result": "PASS"
+  },
+  {
+    "profile": "PREMIUM",
+    "attempt": 2,
+    "exit_code": 0,
+    "seconds": 23.156,
+    "issues": [],
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.107",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.058초 · 소유 프로세스 0개",
+      "Lighthouse 브라우저 정리 완료 · 0.060초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true,
+    "new_axwi_profile_count": 0,
+    "result": "PASS"
+  },
+  {
+    "profile": "PREMIUM",
+    "attempt": 3,
+    "exit_code": 0,
+    "seconds": 23.25,
+    "issues": [],
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.107",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.067초 · 소유 프로세스 0개",
+      "Lighthouse 브라우저 정리 완료 · 0.062초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true,
+    "new_axwi_profile_count": 0,
+    "result": "PASS"
+  },
+  {
+    "profile": "PREMIUM",
+    "attempt": 4,
+    "exit_code": 0,
+    "seconds": 23.229,
+    "issues": [],
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.107",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.066초 · 소유 프로세스 0개",
+      "Lighthouse 브라우저 정리 완료 · 0.059초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true,
+    "new_axwi_profile_count": 0,
+    "result": "PASS"
+  },
+  {
+    "profile": "PREMIUM",
+    "attempt": 5,
+    "exit_code": 0,
+    "seconds": 22.057,
+    "issues": [],
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.107",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.063초 · 소유 프로세스 0개",
+      "Lighthouse 브라우저 정리 완료 · 0.055초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true,
+    "new_axwi_profile_count": 0,
+    "result": "PASS"
+  },
+  {
+    "profile": "PREMIUM",
+    "attempt": 6,
+    "exit_code": 0,
+    "seconds": 22.59,
+    "issues": [],
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.107",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.061초 · 소유 프로세스 0개",
+      "Lighthouse 브라우저 정리 완료 · 0.069초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true,
+    "new_axwi_profile_count": 0,
+    "result": "PASS"
+  },
+  {
+    "profile": "PREMIUM",
+    "attempt": 7,
+    "exit_code": 0,
+    "seconds": 23.361,
+    "issues": [],
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.107",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.061초 · 소유 프로세스 0개",
+      "Lighthouse 브라우저 정리 완료 · 0.066초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true,
+    "new_axwi_profile_count": 0,
+    "result": "PASS"
+  },
+  {
+    "profile": "PREMIUM",
+    "attempt": 8,
+    "exit_code": 0,
+    "seconds": 24.462,
+    "issues": [],
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.107",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.058초 · 소유 프로세스 0개",
+      "Lighthouse 브라우저 정리 완료 · 0.061초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true,
+    "new_axwi_profile_count": 0,
+    "result": "PASS"
+  },
+  {
+    "profile": "PREMIUM",
+    "attempt": 9,
+    "exit_code": 0,
+    "seconds": 23.438,
+    "issues": [],
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.107",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.070초 · 소유 프로세스 0개",
+      "Lighthouse 브라우저 정리 완료 · 0.066초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true,
+    "new_axwi_profile_count": 0,
+    "result": "PASS"
+  },
+  {
+    "profile": "PREMIUM",
+    "attempt": 10,
+    "exit_code": 0,
+    "seconds": 23.133,
+    "issues": [],
+    "app_status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "lighthouse": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.107",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "reap": [
+      "Chromium 프로세스 정리 완료 · 0.058초 · 소유 프로세스 0개",
+      "Lighthouse 브라우저 정리 완료 · 0.059초 · 소유 프로세스 0개"
+    ],
+    "report_verified": true,
+    "new_axwi_profile_count": 0,
+    "result": "PASS"
+  }
+]
