@@ -7,10 +7,10 @@ import stat
 
 if __package__:
     from .bundle_manifest import _plain, file_digest
-    from .native_inventory import CRITICAL, role_for, windows_file_version
+    from .native_inventory import critical_roles, role_for, windows_file_version
 else:
     from bundle_manifest import _plain, file_digest
-    from native_inventory import CRITICAL, role_for, windows_file_version
+    from native_inventory import critical_roles, role_for, windows_file_version
 
 MAX_LOCK = 64 * 1024
 
@@ -24,8 +24,10 @@ def _strict_pairs(pairs):
     return result
 
 
-def read_lock(path):
+def read_lock(path, *, installed_chrome=False):
     """Read only a local caller-selected lock; no network or executable launch."""
+    roles = critical_roles(installed_chrome)
+    kind = 'EXPECTED_NATIVE_RUNTIME_INSTALLED_CHROME' if installed_chrome else 'EXPECTED_NATIVE_RUNTIME'
     path = Path(path)
     before = _plain(path)
     if not stat.S_ISREG(before.st_mode) or not 0 < before.st_size <= MAX_LOCK:
@@ -43,8 +45,8 @@ def read_lock(path):
         raise ValueError('RUNTIME_LOCK_INVALID') from None
     if (not isinstance(body, dict) or set(body) != {'schema', 'kind', 'files'} or
             type(body['schema']) is not int or body['schema'] != 1 or
-            body['kind'] != 'EXPECTED_NATIVE_RUNTIME' or not isinstance(body['files'], list) or
-            len(body['files']) != len(CRITICAL)):
+            body['kind'] != kind or not isinstance(body['files'], list) or
+            len(body['files']) != len(roles)):
         raise ValueError('RUNTIME_LOCK_INVALID')
     rows = {}
     for row in body['files']:
@@ -53,7 +55,7 @@ def read_lock(path):
         role, name, version, digest = (row[k] for k in ('role', 'path', 'version', 'sha256'))
         if any(type(v) is not str for v in (role, name, version, digest)):
             raise ValueError('RUNTIME_LOCK_INVALID')
-        if (role not in CRITICAL or role in rows or not 0 < len(name) <= 2048 or
+        if (role not in roles or role in rows or not 0 < len(name) <= 2048 or
                 '\\' in name or ':' in name or any(ord(c) < 32 for c in name) or
                 PurePosixPath(name).is_absolute() or any(p in ('', '.', '..') for p in name.split('/')) or
                 role_for(name) != role or not re.fullmatch(r'\d{1,5}(?:\.\d{1,5}){3}', version) or
@@ -64,13 +66,16 @@ def read_lock(path):
 
 
 def compare_inventory(data, lock_path):
-    return compare_expected_inventory(data, *read_lock(lock_path))
+    return compare_expected_inventory(data, *read_lock(lock_path, installed_chrome=data.get('browser_supply') == 'INSTALLED_CHROME'))
 
 
 def compare_expected_inventory(data, expected, lock_hash):
     """Never use lock-supplied filenames to open files. Match observed rows only."""
+    roles = critical_roles(data.get('browser_supply') == 'INSTALLED_CHROME')
+    if set(expected) != set(roles):
+        raise ValueError('RUNTIME_LOCK_MODE_MISMATCH')
     mismatches = []
-    for role in CRITICAL:
+    for role in roles:
         matches = [row for row in data['files'] if row['role'] == role]
         if len(matches) != 1:
             reason = 'MISSING' if not matches else 'MULTIPLE_CANDIDATES'
@@ -89,18 +94,22 @@ def compare_expected_inventory(data, expected, lock_hash):
             'rights_status': 'UNASSESSED', 'release_approved': False}
 
 
-def verify_external_inputs(expected, chromium_dir, node_exe):
+def verify_external_inputs(expected, chromium_dir, node_exe, *, installed_chrome=False):
     """Check the three explicitly supplied native files before expensive packaging.
 
     The independent lock is already parsed; never open a lock-supplied path.
     The four PyInstaller-managed roles and all copied identities are still
     checked against the same snapshot by the final bundle inventory.
     """
-    inputs = (
-        ('chromium_exe', 'runtime/chromium/chrome.exe', Path(chromium_dir) / 'chrome.exe'),
-        ('chromium_dll', 'runtime/chromium/chrome.dll', Path(chromium_dir) / 'chrome.dll'),
-        ('lighthouse_node', 'runtime/node/node.exe', Path(node_exe)),
-    )
+    inputs = [('lighthouse_node', 'runtime/node/node.exe', Path(node_exe))]
+    if installed_chrome:
+        if chromium_dir is not None or set(expected) != set(critical_roles(True)):
+            raise ValueError('RUNTIME_LOCK_MODE_MISMATCH')
+    else:
+        inputs[:0] = [
+            ('chromium_exe', 'runtime/chromium/chrome.exe', Path(chromium_dir) / 'chrome.exe'),
+            ('chromium_dll', 'runtime/chromium/chrome.dll', Path(chromium_dir) / 'chrome.dll'),
+        ]
     for role, destination, source in inputs:
         wanted = expected[role]
         try:

@@ -60,3 +60,19 @@ class LicenseInventoryTests(unittest.TestCase):
                 self.skipTest('symlink unavailable')
             with self.assertRaisesRegex(ValueError, 'LICENSE_LINK_DENIED'):
                 inventory(root)
+
+    def test_external_browser_is_not_bundled_notice_or_rights_approval(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            p = root/'runtime/node'
+            p.mkdir(parents=True)
+            (p/'LICENSE').write_text('node license')
+            data = inventory(root, installed_chrome=True)
+            self.assertEqual(data['components']['chromium']['supply'], 'EXTERNAL_CUSTOMER_INSTALL')
+            self.assertFalse(data['components']['chromium']['present'])
+            self.assertEqual(data['rights_status'], 'UNASSESSED')
+            self.assertFalse(data['release_approved'])
+            self.assertFalse(any(x.get('component') == 'chromium' for x in data['issues']))
+            (root/'chrome.exe').write_bytes(b'fixture')
+            with self.assertRaisesRegex(ValueError, 'INSTALLED_CHROME_BUNDLE_CONTAINS_BROWSER'):
+                inventory(root, installed_chrome=True)

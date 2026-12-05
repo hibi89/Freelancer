@@ -64,7 +64,13 @@ def _label(value):
     return value.strip()[:512] if isinstance(value, str) and value.strip() else None
 
 
-def inventory(directory):
+def inventory(directory, *, installed_chrome=False):
+    if installed_chrome:
+        if __package__:
+            from .native_inventory import reject_bundled_browser
+        else:
+            from native_inventory import reject_bundled_browser
+        reject_bundled_browser(directory)
     root = Path(directory).absolute()
     if not stat.S_ISDIR(_plain(root).st_mode):
         raise ValueError('LICENSE_ROOT_INVALID')
@@ -118,15 +124,19 @@ def inventory(directory):
         prefix = f'runtime/{component}/'
         components[component] = {'present': any(p.relative_to(root).as_posix().startswith(prefix) for p in paths),
                                  'notice_paths': [n['path'] for n in notices if n['path'].startswith(prefix)]}
+        if installed_chrome and component == 'chromium':
+            components[component]['supply'] = 'EXTERNAL_CUSTOMER_INSTALL'
+            components[component]['rights_status'] = 'UNASSESSED'
+            continue
         if not components[component]['notice_paths']:
             issues.append({'path': prefix, 'component': component, 'reason': 'COMPONENT_NOTICE_NOT_LOCATED'})
     return {'schema': 1, 'kind': 'DEVELOPMENT_LICENSE_EVIDENCE', 'packages': packages, 'notices': notices,
-            'components': components, 'issues': issues, 'rights_status': 'UNASSESSED', 'release_approved': False}
+            'components': components, 'issues': issues, 'browser_supply': 'INSTALLED_CHROME' if installed_chrome else 'DEVELOPMENT_CHROMIUM', 'rights_status': 'UNASSESSED', 'release_approved': False}
 
 
-def write_inventory(directory):
+def write_inventory(directory, *, installed_chrome=False):
     root = Path(directory)
-    data = inventory(root)
+    data = inventory(root, installed_chrome=installed_chrome)
     with (root / OUTPUT).open('x', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=True, indent=2)
     return {'package_count': len(data['packages']), 'notice_count': len(data['notices']),
@@ -137,9 +147,10 @@ def main(argv=None):
     """Read-only inspection of an existing bundle, without rewriting its manifest."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--bundle', required=True)
+    parser.add_argument('--installed-chrome', action='store_true')
     args = parser.parse_args(argv)
     try:
-        data = inventory(args.bundle)
+        data = inventory(args.bundle, installed_chrome=args.installed_chrome)
     except (OSError, ValueError, RecursionError):
         print(json.dumps({'status': 'LICENSE_SCAN_FAILED', 'rights_status': 'UNASSESSED', 'release_approved': False}))
         return 2

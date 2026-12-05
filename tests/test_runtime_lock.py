@@ -146,3 +146,30 @@ class RuntimeLockTests(unittest.TestCase):
             with patch('scripts.runtime_lock.windows_file_version', return_value=(1,2,3,4)):
                 with self.assertRaisesRegex(ValueError, 'RUNTIME_LOCK_INPUT_MISMATCH'):
                     verify_external_inputs(expected, bundle/'runtime/chromium', bundle/'runtime/node/node.exe')
+
+    def test_installed_chrome_lock_is_separate_and_never_skips_other_roles(self):
+        with tempfile.TemporaryDirectory() as d:
+            bundle, lock, body = self.fixture(Path(d))
+            for filename in ('chrome.exe', 'chrome.dll'):
+                (bundle/'runtime/chromium'/filename).unlink()
+            body['kind'] = 'EXPECTED_NATIVE_RUNTIME_INSTALLED_CHROME'
+            body['files'] = [r for r in body['files'] if r['role'] in n.INSTALLED_CRITICAL]
+            lock.write_text(json.dumps(body), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'RUNTIME_LOCK_INVALID'):
+                read_lock(lock)
+            expected, digest = read_lock(lock, installed_chrome=True)
+            with patch.object(n, 'os', type('Platform', (), {'name':'nt'})), patch.object(n, 'windows_file_version', return_value=(1,2,3,4)):
+                data = n.inventory(bundle, installed_chrome=True)
+                self.assertEqual(data['critical_gaps'], [])
+                self.assertEqual(data['external_browser_status'], 'NOT_RUN')
+                self.assertEqual(compare_inventory(data, lock)['status'], 'MATCHED')
+                self.assertFalse(compare_inventory(data, lock)['release_approved'])
+                (bundle/'runtime/node/node.exe').write_bytes(b'changed')
+                self.assertEqual(compare_inventory(n.inventory(bundle, installed_chrome=True), lock)['status'], 'MISMATCH')
+                surprise = bundle/'_internal/playwright/driver/chrome.exe'
+                surprise.write_bytes(b'not allowed')
+                with self.assertRaisesRegex(ValueError, 'INSTALLED_CHROME_BUNDLE_CONTAINS_BROWSER'):
+                    n.inventory(bundle, installed_chrome=True)
+            with patch('scripts.runtime_lock.windows_file_version', return_value=(1,2,3,4)):
+                with self.assertRaisesRegex(ValueError, 'RUNTIME_LOCK_INPUT_MISMATCH'):
+                    verify_external_inputs(expected, None, bundle/'runtime/node/node.exe', installed_chrome=True)

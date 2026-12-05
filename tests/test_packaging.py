@@ -152,3 +152,22 @@ class PackagingTests(unittest.TestCase):
                 verify.assert_called_once_with({}, chrome.resolve(), node.resolve())
                 run.assert_not_called()
             self.assertEqual(list(out.iterdir()), [])
+
+    def test_installed_chrome_rejects_bundled_browser_inputs_and_requires_node(self):
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaisesRegex(ValueError, 'INSTALLED_CHROME_INPUT_CONFLICT'):
+                windows_build(d, chromium_dir=d, installed_chrome=True)
+            with self.assertRaisesRegex(ValueError, 'INSTALLED_CHROME_RUNTIME_INPUTS_REQUIRED'):
+                windows_build(d, installed_chrome=True)
+            self.assertEqual(list(Path(d).iterdir()), [])
+
+    def test_installed_chrome_cli_forwards_build_mode(self):
+        from scripts.build_dev import main
+        from contextlib import redirect_stdout, redirect_stderr
+        from io import StringIO
+        with patch('scripts.build_dev.windows_build', return_value=Path('candidate.exe')) as build, redirect_stdout(StringIO()):
+            self.assertEqual(main(['windows','--installed-chrome','--output','out','--node-exe','node.exe','--lighthouse-root','lh']), 0)
+            self.assertTrue(build.call_args.kwargs['installed_chrome'])
+        with redirect_stderr(StringIO()):
+            with self.assertRaises(SystemExit):
+                main(['source','--installed-chrome','--output','out'])

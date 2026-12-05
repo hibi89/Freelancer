@@ -126,36 +126,52 @@ def _copy_lighthouse_modules(lighthouse_root, runtime):
     shutil.copytree(source_modules, target_modules)
 
 
-def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=None, lighthouse_root=None, notice_dir=None, chromium_notice_dir=None, runtime_lock_path=None):
+def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=None, lighthouse_root=None, notice_dir=None, chromium_notice_dir=None, runtime_lock_path=None, installed_chrome=False):
     profile_text = profile_source(profile)
+    if installed_chrome:
+        profile_text += "BROWSER_SUPPLY = 'INSTALLED_CHROME'\n"
+        if chromium_dir is not None or chromium_notice_dir is not None:
+            raise ValueError('INSTALLED_CHROME_INPUT_CONFLICT')
+        if not node_exe or not lighthouse_root:
+            raise ValueError('INSTALLED_CHROME_RUNTIME_INPUTS_REQUIRED')
     if os.name != 'nt' or platform.machine().lower() not in ('amd64', 'x86_64'):
         raise ValueError('WINDOWS_X64_REQUIRED')
     inventory = runtime_inventory()
     if not all(inventory['dependencies'].values()):
         raise ValueError('APPROVED_LOCAL_DEPENDENCIES_REQUIRED')
-    supplied = (chromium_dir, node_exe, lighthouse_root)
+    supplied = (node_exe, lighthouse_root) if installed_chrome else (chromium_dir, node_exe, lighthouse_root)
     expected_lock = None
     if runtime_lock_path is not None:
         if not all(supplied):
             raise ValueError('RUNTIME_LOCK_INPUTS_REQUIRED')
-        expected_lock = read_lock(runtime_lock_path)
+        expected_lock = read_lock(runtime_lock_path, installed_chrome=True) if installed_chrome else read_lock(runtime_lock_path)
     if (notice_dir is not None or chromium_notice_dir is not None) and not all(supplied):
         raise ValueError('NOTICE_RUNTIME_INPUTS_REQUIRED')
     if any(supplied) and not all(supplied):
         raise ValueError('RUNTIME_INPUTS_INCOMPLETE')
     if all(supplied):
-        chromium_dir, node_exe, lighthouse_root = (Path(p).absolute() for p in supplied)
-        check_source(chromium_dir)
+        node_exe, lighthouse_root = (Path(p).absolute() for p in (node_exe, lighthouse_root))
         check_source(lighthouse_root / 'node_modules')
         file_digest(node_exe)
-        chromium_dir, node_exe, lighthouse_root = (p.resolve(strict=True) for p in (chromium_dir, node_exe, lighthouse_root))
+        node_exe, lighthouse_root = (p.resolve(strict=True) for p in (node_exe, lighthouse_root))
+        sources = [lighthouse_root / 'node_modules']
+        if not installed_chrome:
+            chromium_dir = Path(chromium_dir).absolute()
+            check_source(chromium_dir)
+            chromium_dir = chromium_dir.resolve(strict=True)
+            sources.append(chromium_dir)
+            if not (chromium_dir / 'chrome.exe').is_file():
+                raise ValueError('RUNTIME_INPUT_INVALID')
         output_parent = Path(parent).resolve(strict=True)
-        if any(output_parent.is_relative_to(root) for root in (chromium_dir, lighthouse_root / 'node_modules')):
+        if any(output_parent.is_relative_to(root) for root in sources):
             raise ValueError('OUTPUT_INSIDE_RUNTIME_SOURCE')
-        if not (chromium_dir / 'chrome.exe').is_file() or not node_exe.is_file():
+        if not node_exe.is_file():
             raise ValueError('RUNTIME_INPUT_INVALID')
         if expected_lock is not None:
-            verify_external_inputs(expected_lock[0], chromium_dir, node_exe)
+            if installed_chrome:
+                verify_external_inputs(expected_lock[0], None, node_exe, installed_chrome=True)
+            else:
+                verify_external_inputs(expected_lock[0], chromium_dir, node_exe)
         package_file = lighthouse_root / 'node_modules' / 'lighthouse' / 'package.json'
         try:
             package = json.loads(package_file.read_text(encoding='utf-8'))
@@ -195,7 +211,8 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
         verify_web_asset(exe.parent, html_info)
         if all(supplied):
             runtime = exe.parent / 'runtime'
-            shutil.copytree(chromium_dir, runtime / 'chromium')
+            if not installed_chrome:
+                shutil.copytree(chromium_dir, runtime / 'chromium')
             (runtime / 'node').mkdir(parents=True)
             shutil.copy2(node_exe, runtime / 'node' / 'node.exe')
             # Preserve available upstream notices without inventing rights approval.
@@ -209,8 +226,9 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
                         if notice_dir is not None else None)
         chromium_notice = (stage_chromium_notice(exe.parent / 'runtime' / 'chromium', chromium_notice_dir)
                            if chromium_notice_dir is not None else None)
-        license_summary = write_inventory(exe.parent)
-        native_summary = write_native_inventory(exe.parent, expected_lock=expected_lock)
+        license_summary = write_inventory(exe.parent, installed_chrome=True) if installed_chrome else write_inventory(exe.parent)
+        native_summary = (write_native_inventory(exe.parent, expected_lock=expected_lock, installed_chrome=True)
+                          if installed_chrome else write_native_inventory(exe.parent, expected_lock=expected_lock))
         integrity = write_manifest(exe.parent)
         # This is a build candidate, not clean-machine or licensing proof.
         manifest = {'kind':'DEVELOPMENT_WINDOWS_BUILD', 'runtime':inventory,
@@ -218,6 +236,9 @@ def windows_build(parent, profile='DEVELOPMENT', *, chromium_dir=None, node_exe=
                     'profile':profile,'purchase_verified':False,
                     'release_approved':False,'clean_install_verified':False,
                     'runtime_inputs_copied':bool(all(supplied)), 'web_ui_asset':html_info,
+                    'browser_supply':'INSTALLED_CHROME' if installed_chrome else 'DEVELOPMENT_CHROMIUM',
+                    'chromium_bundled':bool(all(supplied) and not installed_chrome),
+                    'external_browser_verified':False,
                     'bundle_integrity':integrity, 'license_evidence':license_summary,
                     'native_evidence':native_summary,
                     'npm_notice_stage':notice_stage, 'chromium_notice_stage':chromium_notice}
@@ -236,6 +257,7 @@ def main(argv=None):
     parser.add_argument('mode',choices=['inventory','source','windows','verify'])
     parser.add_argument('--output')
     parser.add_argument('--profile',choices=PROFILES,default='DEVELOPMENT')
+    parser.add_argument('--installed-chrome', action='store_true', help='Use customer-installed signed Chrome; do not bundle a browser')
     parser.add_argument('--chromium-dir')
     parser.add_argument('--node-exe')
     parser.add_argument('--lighthouse-root')
@@ -245,6 +267,8 @@ def main(argv=None):
     parser.add_argument('--bundle', help='Existing onedir bundle to verify')
     parser.add_argument('--manifest-sha256', help='Optional expected hash from the separate build manifest')
     args=parser.parse_args(argv)
+    if args.installed_chrome and args.mode != 'windows':
+        parser.error('--installed-chrome requires windows mode')
     if (args.notice_dir or args.chromium_notice_dir) and args.mode != 'windows':
         parser.error('notice directory options require windows mode')
     if args.runtime_lock is not None and args.mode != 'windows':
@@ -260,10 +284,11 @@ def main(argv=None):
         path=source_archive(args.output,args.profile) if args.mode=='source' else windows_build(
             args.output,args.profile,chromium_dir=args.chromium_dir,node_exe=args.node_exe,
             lighthouse_root=args.lighthouse_root, notice_dir=args.notice_dir,
-            chromium_notice_dir=args.chromium_notice_dir, runtime_lock_path=args.runtime_lock)
+            chromium_notice_dir=args.chromium_notice_dir, runtime_lock_path=args.runtime_lock,
+            installed_chrome=args.installed_chrome)
         print(json.dumps({'artifact':str(path),'release_approved':False}));return 0
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        reason = str(exc) if isinstance(exc, ValueError) and str(exc) in ('RUNTIME_LOCK_INPUT_MISMATCH', 'RUNTIME_LOCK_MISMATCH') else type(exc).__name__
+        reason = str(exc) if isinstance(exc, ValueError) and str(exc) in ('RUNTIME_LOCK_INPUT_MISMATCH', 'RUNTIME_LOCK_MISMATCH', 'RUNTIME_LOCK_MODE_MISMATCH', 'INSTALLED_CHROME_INPUT_CONFLICT', 'INSTALLED_CHROME_RUNTIME_INPUTS_REQUIRED', 'INSTALLED_CHROME_BUNDLE_CONTAINS_BROWSER') else type(exc).__name__
         print(json.dumps({'status':'BUILD_FAILED','reason':reason,'release_approved':False}));return 2
 
 if __name__=='__main__':
