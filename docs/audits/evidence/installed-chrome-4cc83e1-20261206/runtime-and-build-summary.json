@@ -1,0 +1,315 @@
+{
+  "schema": 1,
+  "status": "VALIDATED",
+  "runtime_sources": {
+    "schema": 1,
+    "as_of": "2026-12-06 KST",
+    "lock_file": "runtime-lock.installed-chrome.json",
+    "lock_sha256": "d099c0173005b506810c520e21554f15705dc35407396398af7be62b909bcc06",
+    "independent_source_note": "Lock values were derived from official upstream artifacts and signed runtime files before candidate bundles were built; never reverse-derived from the candidate bundle.",
+    "chrome": {
+      "version": "158.0.8127.109",
+      "exe_sha256": "9b1a5462b2790f296943034921fdf781138272823dcd135bd7e36d85daaed202",
+      "dll_sha256": "189c2b3481b7476adbfb31b5ae06f2ff4f3f278beadd9539b1a906553b8dfcb5",
+      "authenticode": "Valid / Google LLC for EXE and DLL",
+      "version_history_api": "https://versionhistory.googleapis.com/v1/chrome/platforms/win/channels/stable/versions?pageSize=100",
+      "release_notes": "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop.html",
+      "playwright_support": "https://playwright.dev/python/docs/browsers",
+      "security_patch_detail": "Stable-channel membership and version verified; exact CVE/security-patch contents for this Windows build not independently mapped."
+    },
+    "sources": [
+      {
+        "role": "lighthouse_node",
+        "version": "24.22.3.0",
+        "sha256": "86fc4785327db5f5c7558dc6156c543b433c313e813a222e088086222ab4afa6",
+        "signer": "OpenJS Foundation",
+        "source": "https://nodejs.org/en/blog/release/v24.22.3",
+        "source_note": "Official Node release SHASUMS match; Authenticode Valid."
+      },
+      {
+        "role": "playwright_node",
+        "version": "24.21.0.0",
+        "sha256": "ba4e6d110e8c1592a1ecd390f6b05f3da124b13871a5be62b341a07a853c6c32",
+        "signer": "OpenJS Foundation",
+        "source": "https://pypi.org/pypi/playwright/1.64.0/json",
+        "source_note": "Official PyPI wheel SHA-256 2c14d105548876b15bea5e7eca77bf0d8ff4ba0c607c1ae931067f3d1b010369; extracted driver matches installed Playwright wheel; Authenticode Valid."
+      },
+      {
+        "role": "python_runtime",
+        "version": "3.13.17",
+        "sha256": "26026530507a7389e7892ce130e7c1753b32a2df03ec3721d45ad8c1705d40eb",
+        "signer": "Python Software Foundation",
+        "source": "https://www.python.org/downloads/release/python-31317/",
+        "source_note": "Authenticode Valid; Python 3.13.18 was source-only at verification time."
+      },
+      {
+        "role": "openssl_ssl",
+        "version": "3.5.9",
+        "sha256": "8957182a9c385bfd9f3f790921de2ddc614cf91f99edbed4e9e5446a46504e32",
+        "signer": "Python Software Foundation",
+        "source": "https://www.python.org/downloads/release/python-31317/",
+        "source_note": "Bundled in the independently sourced official Python runtime; Authenticode Valid."
+      },
+      {
+        "role": "openssl_crypto",
+        "version": "3.5.9",
+        "sha256": "75495fe0e079ab00d49be740d3c710a0b94e3f74f9648cb7cc9f768fc7f52319",
+        "signer": "Python Software Foundation",
+        "source": "https://www.python.org/downloads/release/python-31317/",
+        "source_note": "Bundled in the independently sourced official Python runtime; Authenticode Valid."
+      }
+    ],
+    "lighthouse": {
+      "version": "13.7.0",
+      "npm_registry": "https://registry.npmjs.org/lighthouse",
+      "package_lock": "lighthouse-package-lock.json",
+      "package_lock_sha256": "2e873f7cf4bd612613c98cc4b99d8f4c87e2635c64b9be65a1c2e7cea3f337de",
+      "packages": 73
+    },
+    "rights_status": "UNASSESSED",
+    "security_assessment": "PARTIAL",
+    "release_approved": false
+  },
+  "builds": [
+    {
+      "profile": "STANDARD",
+      "exe_sha256": "e9c2fd6253a7f83b0b912ae617755f6a7b50b20e10161507ff503dd9485de1ad",
+      "exe_bytes": 3889562,
+      "bundle_sha256": "9792cf0c71b1ff561f587e091dce8032dabcc65b3f4be906f7e0fb3f27e584b8",
+      "file_count": 6479,
+      "bundle_bytes": 322858896,
+      "integrity": "BUNDLE_INTEGRITY_PASS",
+      "chrome_binary_files": 0,
+      "npm_package_count": 73,
+      "npm_notice_files": 86,
+      "rights_status": "UNASSESSED",
+      "release_approved": false,
+      "license_issues": [
+        {
+          "path": "runtime/node/",
+          "component": "node",
+          "reason": "COMPONENT_NOTICE_NOT_LOCATED"
+        }
+      ]
+    },
+    {
+      "profile": "DELUXE",
+      "exe_sha256": "c9fc11996e235a8c07501bc8f207897f9b3da8edae24a04dff3d85ed4654281f",
+      "exe_bytes": 3889561,
+      "bundle_sha256": "1d9d98c18b22b500f59fc22d027493c718ca68af9b888e6341980a23ce44ae98",
+      "file_count": 6479,
+      "bundle_bytes": 322858895,
+      "integrity": "BUNDLE_INTEGRITY_PASS",
+      "chrome_binary_files": 0,
+      "npm_package_count": 73,
+      "npm_notice_files": 86,
+      "rights_status": "UNASSESSED",
+      "release_approved": false,
+      "license_issues": [
+        {
+          "path": "runtime/node/",
+          "component": "node",
+          "reason": "COMPONENT_NOTICE_NOT_LOCATED"
+        }
+      ]
+    },
+    {
+      "profile": "PREMIUM",
+      "exe_sha256": "4804406cf2852d058049014fc9dbf2d3234b31cef38b943df5ef2198af517b10",
+      "exe_bytes": 3889560,
+      "bundle_sha256": "3c30048171739a3c9255e7bcfda1b99413f08ecaba0947057becbf795653bfb6",
+      "file_count": 6479,
+      "bundle_bytes": 322858894,
+      "integrity": "BUNDLE_INTEGRITY_PASS",
+      "chrome_binary_files": 0,
+      "npm_package_count": 73,
+      "npm_notice_files": 86,
+      "rights_status": "UNASSESSED",
+      "release_approved": false,
+      "license_issues": [
+        {
+          "path": "runtime/node/",
+          "component": "node",
+          "reason": "COMPONENT_NOTICE_NOT_LOCATED"
+        }
+      ]
+    }
+  ],
+  "npm_notice_autostage": [
+    {
+      "profile": "STANDARD",
+      "copied": 3,
+      "verified": 3,
+      "notices": [
+        {
+          "name": "@puppeteer/browsers",
+          "version": "3.3.1",
+          "path": "runtime/lighthouse/node_modules/@puppeteer/browsers/LICENSE",
+          "expected_sha256": "a27ca07269b3518550b2e83aed13eadd7d14d924b5864e14889b40cf227530ca",
+          "actual_sha256": "a27ca07269b3518550b2e83aed13eadd7d14d924b5864e14889b40cf227530ca",
+          "matched": true
+        },
+        {
+          "name": "puppeteer-core",
+          "version": "26.0.0",
+          "path": "runtime/lighthouse/node_modules/puppeteer-core/LICENSE",
+          "expected_sha256": "a27ca07269b3518550b2e83aed13eadd7d14d924b5864e14889b40cf227530ca",
+          "actual_sha256": "a27ca07269b3518550b2e83aed13eadd7d14d924b5864e14889b40cf227530ca",
+          "matched": true
+        },
+        {
+          "name": "speedline-core",
+          "version": "1.4.3",
+          "path": "runtime/lighthouse/node_modules/speedline-core/license",
+          "expected_sha256": "b00891eed6af8209b62d55813d49905a78becc38116244881a6498a13cf6ae4a",
+          "actual_sha256": "b00891eed6af8209b62d55813d49905a78becc38116244881a6498a13cf6ae4a",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "profile": "DELUXE",
+      "copied": 3,
+      "verified": 3,
+      "notices": [
+        {
+          "name": "@puppeteer/browsers",
+          "version": "3.3.1",
+          "path": "runtime/lighthouse/node_modules/@puppeteer/browsers/LICENSE",
+          "expected_sha256": "a27ca07269b3518550b2e83aed13eadd7d14d924b5864e14889b40cf227530ca",
+          "actual_sha256": "a27ca07269b3518550b2e83aed13eadd7d14d924b5864e14889b40cf227530ca",
+          "matched": true
+        },
+        {
+          "name": "puppeteer-core",
+          "version": "26.0.0",
+          "path": "runtime/lighthouse/node_modules/puppeteer-core/LICENSE",
+          "expected_sha256": "a27ca07269b3518550b2e83aed13eadd7d14d924b5864e14889b40cf227530ca",
+          "actual_sha256": "a27ca07269b3518550b2e83aed13eadd7d14d924b5864e14889b40cf227530ca",
+          "matched": true
+        },
+        {
+          "name": "speedline-core",
+          "version": "1.4.3",
+          "path": "runtime/lighthouse/node_modules/speedline-core/license",
+          "expected_sha256": "b00891eed6af8209b62d55813d49905a78becc38116244881a6498a13cf6ae4a",
+          "actual_sha256": "b00891eed6af8209b62d55813d49905a78becc38116244881a6498a13cf6ae4a",
+          "matched": true
+        }
+      ]
+    },
+    {
+      "profile": "PREMIUM",
+      "copied": 3,
+      "verified": 3,
+      "notices": [
+        {
+          "name": "@puppeteer/browsers",
+          "version": "3.3.1",
+          "path": "runtime/lighthouse/node_modules/@puppeteer/browsers/LICENSE",
+          "expected_sha256": "a27ca07269b3518550b2e83aed13eadd7d14d924b5864e14889b40cf227530ca",
+          "actual_sha256": "a27ca07269b3518550b2e83aed13eadd7d14d924b5864e14889b40cf227530ca",
+          "matched": true
+        },
+        {
+          "name": "puppeteer-core",
+          "version": "26.0.0",
+          "path": "runtime/lighthouse/node_modules/puppeteer-core/LICENSE",
+          "expected_sha256": "a27ca07269b3518550b2e83aed13eadd7d14d924b5864e14889b40cf227530ca",
+          "actual_sha256": "a27ca07269b3518550b2e83aed13eadd7d14d924b5864e14889b40cf227530ca",
+          "matched": true
+        },
+        {
+          "name": "speedline-core",
+          "version": "1.4.3",
+          "path": "runtime/lighthouse/node_modules/speedline-core/license",
+          "expected_sha256": "b00891eed6af8209b62d55813d49905a78becc38116244881a6498a13cf6ae4a",
+          "actual_sha256": "b00891eed6af8209b62d55813d49905a78becc38116244881a6498a13cf6ae4a",
+          "matched": true
+        }
+      ]
+    }
+  ],
+  "repeated_lighthouse": [
+    {
+      "profile": "DELUXE",
+      "attempts": 10,
+      "first_attempt_pass": true,
+      "retries": 0,
+      "metrics_per_attempt": "5/5",
+      "measured": 10,
+      "missing_metrics": 0,
+      "report_reopen_count": 10,
+      "report_hash_checks": 10,
+      "owned_process_leftovers": 0,
+      "preexisting_user_chrome_preserved": true,
+      "elapsed_seconds": {
+        "min": 21.236,
+        "max": 22.226,
+        "mean": 21.839
+      }
+    },
+    {
+      "profile": "PREMIUM",
+      "attempts": 10,
+      "first_attempt_pass": true,
+      "retries": 0,
+      "metrics_per_attempt": "5/5",
+      "measured": 10,
+      "missing_metrics": 0,
+      "report_reopen_count": 10,
+      "report_hash_checks": 10,
+      "owned_process_leftovers": 0,
+      "preexisting_user_chrome_preserved": true,
+      "elapsed_seconds": {
+        "min": 21.814,
+        "max": 23.734,
+        "mean": 22.165
+      }
+    }
+  ],
+  "regression": {
+    "suite": "python -m unittest discover -s tests -v",
+    "python": "3.13.17",
+    "windows": "Windows 11 Pro x64 build 26300",
+    "first_run": {
+      "status": "FAIL",
+      "tests": 344,
+      "elapsed_seconds": 225.627,
+      "failures": 3,
+      "errors": 1,
+      "skipped": 11,
+      "cause": "AX_LIGHTHOUSE_ROOT was not set, so live tests intentionally returned LIGHTHOUSE_RUNTIME_MISSING; the history loader test then lacked a saved folder.",
+      "failures_and_errors": [
+        "test_https_lab_with_coop_and_coep: LIGHTHOUSE_RUNTIME_MISSING",
+        "test_three_packages_actual_browser_and_lab: expected partial browser fixture report but runtime missing for DELUXE/PREMIUM",
+        "test_three_packages_actual_browser_and_lab: follow-on AttributeError because session.folder was None"
+      ]
+    },
+    "focused_rerun": {
+      "status": "PASS",
+      "tests": 16,
+      "elapsed_seconds": 194.094,
+      "skipped": 0,
+      "includes": "HTTPS COOP/COEP lab; all packages GUI browser+Lighthouse; real Lighthouse HTML/PDF/JSON; cancellation reaps Node"
+    },
+    "configured_full_rerun": {
+      "status": "PASS",
+      "tests": 344,
+      "elapsed_seconds": 266.527,
+      "skipped": 9,
+      "failures": 0,
+      "errors": 0,
+      "configuration": "AX_LIGHTHOUSE_ROOT, AX_CHROMIUM, AXWI_TEST_FULL_LAB=1; serial unittest"
+    },
+    "failed_run_log_retained_outside_repository": "full-regression.log",
+    "configured_log_retained_outside_repository": "full-regression-runtime-configured.log"
+  },
+  "browser_bundled": false,
+  "rights_and_release": {
+    "rights_status": "UNASSESSED",
+    "release_approved": false,
+    "known_component_issue": "runtime/node/ COMPONENT_NOTICE_NOT_LOCATED",
+    "note": "No commercial redistribution/legal approval inferred from hashes, signatures, NOTICE files, or functional tests."
+  }
+}

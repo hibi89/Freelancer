@@ -1,0 +1,101 @@
+{
+  "status": "PASS",
+  "profiles": [
+    {
+      "profile": "DELUXE",
+      "runs": 10,
+      "first_attempt_pass": true,
+      "metrics": "5/5 each",
+      "retries": 0,
+      "report_reopens": 10,
+      "file_hash_checks": 10,
+      "owned_process_leftovers": 0,
+      "user_chrome_roots_preserved": 10,
+      "elapsed_seconds": {
+        "min": 21.236,
+        "max": 22.226,
+        "mean": 21.839
+      },
+      "cleanup_stage_seconds": {
+        "lighthouse_measure_and_node_exit": {
+          "count": 10,
+          "min": 10.329,
+          "max": 10.487,
+          "mean": 10.434
+        },
+        "lighthouse_context_close": {
+          "count": 10,
+          "min": 0.024,
+          "max": 0.03,
+          "mean": 0.027
+        },
+        "lighthouse_browser_close": {
+          "count": 10,
+          "min": 0.039,
+          "max": 0.055,
+          "mean": 0.044
+        },
+        "chromium_job_close": {
+          "count": 10,
+          "min": 0.042,
+          "max": 0.051,
+          "mean": 0.046
+        },
+        "temp_profile_cleanup": {
+          "count": 20,
+          "min": 0.05,
+          "max": 0.072,
+          "mean": 0.062
+        }
+      }
+    },
+    {
+      "profile": "PREMIUM",
+      "runs": 10,
+      "first_attempt_pass": true,
+      "metrics": "5/5 each",
+      "retries": 0,
+      "report_reopens": 10,
+      "file_hash_checks": 10,
+      "owned_process_leftovers": 0,
+      "user_chrome_roots_preserved": 10,
+      "elapsed_seconds": {
+        "min": 21.814,
+        "max": 23.734,
+        "mean": 22.165
+      },
+      "cleanup_stage_seconds": {
+        "lighthouse_measure_and_node_exit": {
+          "count": 10,
+          "min": 10.305,
+          "max": 10.624,
+          "mean": 10.433
+        },
+        "lighthouse_context_close": {
+          "count": 10,
+          "min": 0.022,
+          "max": 0.029,
+          "mean": 0.026
+        },
+        "lighthouse_browser_close": {
+          "count": 10,
+          "min": 0.037,
+          "max": 0.049,
+          "mean": 0.042
+        },
+        "chromium_job_close": {
+          "count": 10,
+          "min": 0.042,
+          "max": 0.056,
+          "mean": 0.049
+        },
+        "temp_profile_cleanup": {
+          "count": 20,
+          "min": 0.049,
+          "max": 0.066,
+          "mean": 0.058
+        }
+      }
+    }
+  ]
+}

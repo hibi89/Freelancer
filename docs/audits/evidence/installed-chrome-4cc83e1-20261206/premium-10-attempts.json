@@ -1,0 +1,702 @@
+[
+  {
+    "profile": "PREMIUM",
+    "attempt": 1,
+    "mode": "full",
+    "exit": 0,
+    "elapsed_seconds": 23.734,
+    "status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "metrics": [
+      5
+    ],
+    "lighthouse_runs": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.109",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "report_verification": {
+      "hashes": {
+        "index.html": "0bcb84f6518340fce809bf9d655be0e76bb08194631eff561b47a5b48bcf114a",
+        "result.json": "70d589f5b010236577da919899852f3032e198888f0414eeb088bf1432f080a3",
+        "report.pdf": "026319fd3067f516883a61c999e2baa20566406d6fae014079946cf90a15c194"
+      },
+      "errors": [],
+      "reopened": true
+    },
+    "report_folder_name": "axwi-d65d9057119d4b82b1b8dfaa77ea98f7",
+    "owned_process_leftovers": [],
+    "external_process_pids_ignored": 0,
+    "preexisting_chrome_roots_preserved": true,
+    "stage_lines": [
+      "\ub3d9\ubd09 \ub7f0\ud0c0\uc784 \uc0ac\uc804 \uc810\uac80",
+      "\uc678\ubd80 \uc694\uccad \uc5c6\ub294 \ud569\uc131 Chromium \uc9c4\ub2e8",
+      "Playwright \ub4dc\ub77c\uc774\ubc84 \uc2dc\uc791",
+      "Playwright \ub4dc\ub77c\uc774\ubc84 \ubc0f \ub85c\uceec \ud504\ub85d\uc2dc \uc900\ube44 \u00b7 1.251\ucd08",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc2dc\uc791",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc644\ub8cc \u00b7 0.362\ucd08",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc2dc\uc791",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc644\ub8cc \u00b7 0.021\ucd08",
+      "Chromium \ud504\ub85d\uc2dc \ud655\uc778 \uc2dc\uc791",
+      "Chromium \ud504\ub85d\uc2dc \ud655\uc778 \uc644\ub8cc \u00b7 0.289\ucd08",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.024\ucd08",
+      "Chromium \ud398\uc774\uc9c0 1/1 \u00b7 1280x720 \uac80\uc0ac \uc911",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.033\ucd08",
+      "Chromium \ud398\uc774\uc9c0 1/1 \u00b7 390x844 \uac80\uc0ac \uc911",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.016\ucd08",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc815\ub9ac \uc2dc\uc791 \u00b7 Windows \uc791\uc5c5 \uac1c\uccb4",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc815\ub9ac \uc644\ub8cc \u00b7 0.054\ucd08 \u00b7 \uc18c\uc720 \ud504\ub85c\uc138\uc2a4 0\uac1c",
+      "\uc804\uc6a9 Chromium \uc784\uc2dc \ud3f4\ub354 \uc815\ub9ac \uc644\ub8cc \u00b7 0.065\ucd08",
+      "Lighthouse \ud398\uc774\uc9c0 1/1 \uce21\uc815 \uc911",
+      "Lighthouse \uce21\uc815 \ubc0f Node \uc885\ub8cc \uc644\ub8cc \u00b7 10.393\ucd08",
+      "Lighthouse \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Lighthouse \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.027\ucd08",
+      "Lighthouse \ube0c\ub77c\uc6b0\uc800 \uc815\ub9ac \uc2dc\uc791 \u00b7 Windows \uc791\uc5c5 \uac1c\uccb4",
+      "Lighthouse \ube0c\ub77c\uc6b0\uc800 \uc815\ub9ac \uc644\ub8cc \u00b7 0.044\ucd08 \u00b7 \uc18c\uc720 \ud504\ub85c\uc138\uc2a4 0\uac1c",
+      "\uc804\uc6a9 Chromium \uc784\uc2dc \ud3f4\ub354 \uc815\ub9ac \uc644\ub8cc \u00b7 0.060\ucd08",
+      "HTML / PDF / JSON \uc0dd\uc131"
+    ],
+    "errors": [],
+    "pass": true
+  },
+  {
+    "profile": "PREMIUM",
+    "attempt": 2,
+    "mode": "full",
+    "exit": 0,
+    "elapsed_seconds": 21.865,
+    "status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "metrics": [
+      5
+    ],
+    "lighthouse_runs": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.109",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "report_verification": {
+      "hashes": {
+        "index.html": "8c7fe5982f3287a0e64905becc7205f54d5fb348a2694aea17999e38ffb5f4e1",
+        "result.json": "a371f8bfba4d768c6b1875f7f246d3469afd6ee60dc8e2655331d8a50e5cf6f1",
+        "report.pdf": "fba5cb5624ac3d85b7d2e56c06d05b17289777871305c5bc2d6094142b38ba73"
+      },
+      "errors": [],
+      "reopened": true
+    },
+    "report_folder_name": "axwi-3994060d43e54a3195ff23345c9d4fe3",
+    "owned_process_leftovers": [],
+    "external_process_pids_ignored": 0,
+    "preexisting_chrome_roots_preserved": true,
+    "stage_lines": [
+      "\ub3d9\ubd09 \ub7f0\ud0c0\uc784 \uc0ac\uc804 \uc810\uac80",
+      "\uc678\ubd80 \uc694\uccad \uc5c6\ub294 \ud569\uc131 Chromium \uc9c4\ub2e8",
+      "Playwright \ub4dc\ub77c\uc774\ubc84 \uc2dc\uc791",
+      "Playwright \ub4dc\ub77c\uc774\ubc84 \ubc0f \ub85c\uceec \ud504\ub85d\uc2dc \uc900\ube44 \u00b7 0.429\ucd08",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc2dc\uc791",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc644\ub8cc \u00b7 0.359\ucd08",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc2dc\uc791",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc644\ub8cc \u00b7 0.014\ucd08",
+      "Chromium \ud504\ub85d\uc2dc \ud655\uc778 \uc2dc\uc791",
+      "Chromium \ud504\ub85d\uc2dc \ud655\uc778 \uc644\ub8cc \u00b7 0.274\ucd08",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.024\ucd08",
+      "Chromium \ud398\uc774\uc9c0 1/1 \u00b7 1280x720 \uac80\uc0ac \uc911",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.017\ucd08",
+      "Chromium \ud398\uc774\uc9c0 1/1 \u00b7 390x844 \uac80\uc0ac \uc911",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.013\ucd08",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc815\ub9ac \uc2dc\uc791 \u00b7 Windows \uc791\uc5c5 \uac1c\uccb4",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc815\ub9ac \uc644\ub8cc \u00b7 0.055\ucd08 \u00b7 \uc18c\uc720 \ud504\ub85c\uc138\uc2a4 0\uac1c",
+      "\uc804\uc6a9 Chromium \uc784\uc2dc \ud3f4\ub354 \uc815\ub9ac \uc644\ub8cc \u00b7 0.052\ucd08",
+      "Lighthouse \ud398\uc774\uc9c0 1/1 \uce21\uc815 \uc911",
+      "Lighthouse \uce21\uc815 \ubc0f Node \uc885\ub8cc \uc644\ub8cc \u00b7 10.356\ucd08",
+      "Lighthouse \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Lighthouse \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.029\ucd08",
+      "Lighthouse \ube0c\ub77c\uc6b0\uc800 \uc815\ub9ac \uc2dc\uc791 \u00b7 Windows \uc791\uc5c5 \uac1c\uccb4",
+      "Lighthouse \ube0c\ub77c\uc6b0\uc800 \uc815\ub9ac \uc644\ub8cc \u00b7 0.037\ucd08 \u00b7 \uc18c\uc720 \ud504\ub85c\uc138\uc2a4 0\uac1c",
+      "\uc804\uc6a9 Chromium \uc784\uc2dc \ud3f4\ub354 \uc815\ub9ac \uc644\ub8cc \u00b7 0.059\ucd08",
+      "HTML / PDF / JSON \uc0dd\uc131"
+    ],
+    "errors": [],
+    "pass": true
+  },
+  {
+    "profile": "PREMIUM",
+    "attempt": 3,
+    "mode": "full",
+    "exit": 0,
+    "elapsed_seconds": 21.814,
+    "status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "metrics": [
+      5
+    ],
+    "lighthouse_runs": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.109",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "report_verification": {
+      "hashes": {
+        "index.html": "f6fbd39188ac37b9479cfbefba2c36aac84996a7e0a4cecc2ae1bd0819dc7581",
+        "result.json": "6a32ba7fefe9e820840dcdc9a392b0e0f80e0f5c50087aadbefbc6ec914ec16b",
+        "report.pdf": "31b997e7840caf8fc711fb6ae5f76079b83d5f7325ad7d6595dad8a30c1a61c4"
+      },
+      "errors": [],
+      "reopened": true
+    },
+    "report_folder_name": "axwi-231b027cae254ab1af50511f109bc6d1",
+    "owned_process_leftovers": [],
+    "external_process_pids_ignored": 0,
+    "preexisting_chrome_roots_preserved": true,
+    "stage_lines": [
+      "\ub3d9\ubd09 \ub7f0\ud0c0\uc784 \uc0ac\uc804 \uc810\uac80",
+      "\uc678\ubd80 \uc694\uccad \uc5c6\ub294 \ud569\uc131 Chromium \uc9c4\ub2e8",
+      "Playwright \ub4dc\ub77c\uc774\ubc84 \uc2dc\uc791",
+      "Playwright \ub4dc\ub77c\uc774\ubc84 \ubc0f \ub85c\uceec \ud504\ub85d\uc2dc \uc900\ube44 \u00b7 0.406\ucd08",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc2dc\uc791",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc644\ub8cc \u00b7 0.339\ucd08",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc2dc\uc791",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc644\ub8cc \u00b7 0.023\ucd08",
+      "Chromium \ud504\ub85d\uc2dc \ud655\uc778 \uc2dc\uc791",
+      "Chromium \ud504\ub85d\uc2dc \ud655\uc778 \uc644\ub8cc \u00b7 0.278\ucd08",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.023\ucd08",
+      "Chromium \ud398\uc774\uc9c0 1/1 \u00b7 1280x720 \uac80\uc0ac \uc911",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.035\ucd08",
+      "Chromium \ud398\uc774\uc9c0 1/1 \u00b7 390x844 \uac80\uc0ac \uc911",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.018\ucd08",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc815\ub9ac \uc2dc\uc791 \u00b7 Windows \uc791\uc5c5 \uac1c\uccb4",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc815\ub9ac \uc644\ub8cc \u00b7 0.047\ucd08 \u00b7 \uc18c\uc720 \ud504\ub85c\uc138\uc2a4 0\uac1c",
+      "\uc804\uc6a9 Chromium \uc784\uc2dc \ud3f4\ub354 \uc815\ub9ac \uc644\ub8cc \u00b7 0.065\ucd08",
+      "Lighthouse \ud398\uc774\uc9c0 1/1 \uce21\uc815 \uc911",
+      "Lighthouse \uce21\uc815 \ubc0f Node \uc885\ub8cc \uc644\ub8cc \u00b7 10.349\ucd08",
+      "Lighthouse \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Lighthouse \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.027\ucd08",
+      "Lighthouse \ube0c\ub77c\uc6b0\uc800 \uc815\ub9ac \uc2dc\uc791 \u00b7 Windows \uc791\uc5c5 \uac1c\uccb4",
+      "Lighthouse \ube0c\ub77c\uc6b0\uc800 \uc815\ub9ac \uc644\ub8cc \u00b7 0.039\ucd08 \u00b7 \uc18c\uc720 \ud504\ub85c\uc138\uc2a4 0\uac1c",
+      "\uc804\uc6a9 Chromium \uc784\uc2dc \ud3f4\ub354 \uc815\ub9ac \uc644\ub8cc \u00b7 0.066\ucd08",
+      "HTML / PDF / JSON \uc0dd\uc131"
+    ],
+    "errors": [],
+    "pass": true
+  },
+  {
+    "profile": "PREMIUM",
+    "attempt": 4,
+    "mode": "full",
+    "exit": 0,
+    "elapsed_seconds": 21.909,
+    "status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "metrics": [
+      5
+    ],
+    "lighthouse_runs": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.109",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "report_verification": {
+      "hashes": {
+        "index.html": "57870a1c6311298d5f467fb3f7e9d2526004b7768e2e4e410b9320ae1dac34df",
+        "result.json": "056f165c947638a78cd3d45d68dd051972314185d45809e03fc8bf8c76789d55",
+        "report.pdf": "09a91f35f8ebab28dfe714186f198ecbd78bfcabd4d79a5d59894aa587ef7b65"
+      },
+      "errors": [],
+      "reopened": true
+    },
+    "report_folder_name": "axwi-e13e5d3ebb5547f18757f502cb50dc7a",
+    "owned_process_leftovers": [],
+    "external_process_pids_ignored": 0,
+    "preexisting_chrome_roots_preserved": true,
+    "stage_lines": [
+      "\ub3d9\ubd09 \ub7f0\ud0c0\uc784 \uc0ac\uc804 \uc810\uac80",
+      "\uc678\ubd80 \uc694\uccad \uc5c6\ub294 \ud569\uc131 Chromium \uc9c4\ub2e8",
+      "Playwright \ub4dc\ub77c\uc774\ubc84 \uc2dc\uc791",
+      "Playwright \ub4dc\ub77c\uc774\ubc84 \ubc0f \ub85c\uceec \ud504\ub85d\uc2dc \uc900\ube44 \u00b7 0.439\ucd08",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc2dc\uc791",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc644\ub8cc \u00b7 0.366\ucd08",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc2dc\uc791",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc644\ub8cc \u00b7 0.022\ucd08",
+      "Chromium \ud504\ub85d\uc2dc \ud655\uc778 \uc2dc\uc791",
+      "Chromium \ud504\ub85d\uc2dc \ud655\uc778 \uc644\ub8cc \u00b7 0.288\ucd08",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.021\ucd08",
+      "Chromium \ud398\uc774\uc9c0 1/1 \u00b7 1280x720 \uac80\uc0ac \uc911",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.021\ucd08",
+      "Chromium \ud398\uc774\uc9c0 1/1 \u00b7 390x844 \uac80\uc0ac \uc911",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.012\ucd08",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc815\ub9ac \uc2dc\uc791 \u00b7 Windows \uc791\uc5c5 \uac1c\uccb4",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc815\ub9ac \uc644\ub8cc \u00b7 0.043\ucd08 \u00b7 \uc18c\uc720 \ud504\ub85c\uc138\uc2a4 0\uac1c",
+      "\uc804\uc6a9 Chromium \uc784\uc2dc \ud3f4\ub354 \uc815\ub9ac \uc644\ub8cc \u00b7 0.058\ucd08",
+      "Lighthouse \ud398\uc774\uc9c0 1/1 \uce21\uc815 \uc911",
+      "Lighthouse \uce21\uc815 \ubc0f Node \uc885\ub8cc \uc644\ub8cc \u00b7 10.511\ucd08",
+      "Lighthouse \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Lighthouse \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.025\ucd08",
+      "Lighthouse \ube0c\ub77c\uc6b0\uc800 \uc815\ub9ac \uc2dc\uc791 \u00b7 Windows \uc791\uc5c5 \uac1c\uccb4",
+      "Lighthouse \ube0c\ub77c\uc6b0\uc800 \uc815\ub9ac \uc644\ub8cc \u00b7 0.049\ucd08 \u00b7 \uc18c\uc720 \ud504\ub85c\uc138\uc2a4 0\uac1c",
+      "\uc804\uc6a9 Chromium \uc784\uc2dc \ud3f4\ub354 \uc815\ub9ac \uc644\ub8cc \u00b7 0.056\ucd08",
+      "HTML / PDF / JSON \uc0dd\uc131"
+    ],
+    "errors": [],
+    "pass": true
+  },
+  {
+    "profile": "PREMIUM",
+    "attempt": 5,
+    "mode": "full",
+    "exit": 0,
+    "elapsed_seconds": 21.95,
+    "status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "metrics": [
+      5
+    ],
+    "lighthouse_runs": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.109",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "report_verification": {
+      "hashes": {
+        "index.html": "92c6f0f4ed19aaf8a5b80ad48359533cd86c76dfe8001552d3648280ac0f42e0",
+        "result.json": "1786d56deb8e7c05a1979f487627608cb5e07c655a77c2a684aeecf98539c175",
+        "report.pdf": "d674c047bef3e0b5e5dcce01d14fd80981c3fba8f0206e5fcdb9a2ca643c450c"
+      },
+      "errors": [],
+      "reopened": true
+    },
+    "report_folder_name": "axwi-d79d9c84931d4121a6575964358f2ced",
+    "owned_process_leftovers": [],
+    "external_process_pids_ignored": 0,
+    "preexisting_chrome_roots_preserved": true,
+    "stage_lines": [
+      "\ub3d9\ubd09 \ub7f0\ud0c0\uc784 \uc0ac\uc804 \uc810\uac80",
+      "\uc678\ubd80 \uc694\uccad \uc5c6\ub294 \ud569\uc131 Chromium \uc9c4\ub2e8",
+      "Playwright \ub4dc\ub77c\uc774\ubc84 \uc2dc\uc791",
+      "Playwright \ub4dc\ub77c\uc774\ubc84 \ubc0f \ub85c\uceec \ud504\ub85d\uc2dc \uc900\ube44 \u00b7 0.430\ucd08",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc2dc\uc791",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc644\ub8cc \u00b7 0.358\ucd08",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc2dc\uc791",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc644\ub8cc \u00b7 0.018\ucd08",
+      "Chromium \ud504\ub85d\uc2dc \ud655\uc778 \uc2dc\uc791",
+      "Chromium \ud504\ub85d\uc2dc \ud655\uc778 \uc644\ub8cc \u00b7 0.303\ucd08",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.024\ucd08",
+      "Chromium \ud398\uc774\uc9c0 1/1 \u00b7 1280x720 \uac80\uc0ac \uc911",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.016\ucd08",
+      "Chromium \ud398\uc774\uc9c0 1/1 \u00b7 390x844 \uac80\uc0ac \uc911",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.019\ucd08",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc815\ub9ac \uc2dc\uc791 \u00b7 Windows \uc791\uc5c5 \uac1c\uccb4",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc815\ub9ac \uc644\ub8cc \u00b7 0.047\ucd08 \u00b7 \uc18c\uc720 \ud504\ub85c\uc138\uc2a4 0\uac1c",
+      "\uc804\uc6a9 Chromium \uc784\uc2dc \ud3f4\ub354 \uc815\ub9ac \uc644\ub8cc \u00b7 0.056\ucd08",
+      "Lighthouse \ud398\uc774\uc9c0 1/1 \uce21\uc815 \uc911",
+      "Lighthouse \uce21\uc815 \ubc0f Node \uc885\ub8cc \uc644\ub8cc \u00b7 10.305\ucd08",
+      "Lighthouse \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Lighthouse \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.028\ucd08",
+      "Lighthouse \ube0c\ub77c\uc6b0\uc800 \uc815\ub9ac \uc2dc\uc791 \u00b7 Windows \uc791\uc5c5 \uac1c\uccb4",
+      "Lighthouse \ube0c\ub77c\uc6b0\uc800 \uc815\ub9ac \uc644\ub8cc \u00b7 0.044\ucd08 \u00b7 \uc18c\uc720 \ud504\ub85c\uc138\uc2a4 0\uac1c",
+      "\uc804\uc6a9 Chromium \uc784\uc2dc \ud3f4\ub354 \uc815\ub9ac \uc644\ub8cc \u00b7 0.062\ucd08",
+      "HTML / PDF / JSON \uc0dd\uc131"
+    ],
+    "errors": [],
+    "pass": true
+  },
+  {
+    "profile": "PREMIUM",
+    "attempt": 6,
+    "mode": "full",
+    "exit": 0,
+    "elapsed_seconds": 22.247,
+    "status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "metrics": [
+      5
+    ],
+    "lighthouse_runs": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.109",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "report_verification": {
+      "hashes": {
+        "index.html": "f453ec9a4fcbf2f83364d1f0519e0b01376c8b0694f20286ef34d75006270163",
+        "result.json": "04498c31fe93d80a649688fb5839fce70320880b7c88ad60b2406024a65b99da",
+        "report.pdf": "2260882f1c378f7bd922359b20701f328f4f2a68a71a248d9fa793a09c228b39"
+      },
+      "errors": [],
+      "reopened": true
+    },
+    "report_folder_name": "axwi-0ca3cbc048c741fa8bc4bed537d91252",
+    "owned_process_leftovers": [],
+    "external_process_pids_ignored": 0,
+    "preexisting_chrome_roots_preserved": true,
+    "stage_lines": [
+      "\ub3d9\ubd09 \ub7f0\ud0c0\uc784 \uc0ac\uc804 \uc810\uac80",
+      "\uc678\ubd80 \uc694\uccad \uc5c6\ub294 \ud569\uc131 Chromium \uc9c4\ub2e8",
+      "Playwright \ub4dc\ub77c\uc774\ubc84 \uc2dc\uc791",
+      "Playwright \ub4dc\ub77c\uc774\ubc84 \ubc0f \ub85c\uceec \ud504\ub85d\uc2dc \uc900\ube44 \u00b7 0.476\ucd08",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc2dc\uc791",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc644\ub8cc \u00b7 0.378\ucd08",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc2dc\uc791",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc644\ub8cc \u00b7 0.020\ucd08",
+      "Chromium \ud504\ub85d\uc2dc \ud655\uc778 \uc2dc\uc791",
+      "Chromium \ud504\ub85d\uc2dc \ud655\uc778 \uc644\ub8cc \u00b7 0.295\ucd08",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.028\ucd08",
+      "Chromium \ud398\uc774\uc9c0 1/1 \u00b7 1280x720 \uac80\uc0ac \uc911",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.019\ucd08",
+      "Chromium \ud398\uc774\uc9c0 1/1 \u00b7 390x844 \uac80\uc0ac \uc911",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.018\ucd08",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc815\ub9ac \uc2dc\uc791 \u00b7 Windows \uc791\uc5c5 \uac1c\uccb4",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc815\ub9ac \uc644\ub8cc \u00b7 0.045\ucd08 \u00b7 \uc18c\uc720 \ud504\ub85c\uc138\uc2a4 0\uac1c",
+      "\uc804\uc6a9 Chromium \uc784\uc2dc \ud3f4\ub354 \uc815\ub9ac \uc644\ub8cc \u00b7 0.049\ucd08",
+      "Lighthouse \ud398\uc774\uc9c0 1/1 \uce21\uc815 \uc911",
+      "Lighthouse \uce21\uc815 \ubc0f Node \uc885\ub8cc \uc644\ub8cc \u00b7 10.468\ucd08",
+      "Lighthouse \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Lighthouse \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.028\ucd08",
+      "Lighthouse \ube0c\ub77c\uc6b0\uc800 \uc815\ub9ac \uc2dc\uc791 \u00b7 Windows \uc791\uc5c5 \uac1c\uccb4",
+      "Lighthouse \ube0c\ub77c\uc6b0\uc800 \uc815\ub9ac \uc644\ub8cc \u00b7 0.039\ucd08 \u00b7 \uc18c\uc720 \ud504\ub85c\uc138\uc2a4 0\uac1c",
+      "\uc804\uc6a9 Chromium \uc784\uc2dc \ud3f4\ub354 \uc815\ub9ac \uc644\ub8cc \u00b7 0.065\ucd08",
+      "HTML / PDF / JSON \uc0dd\uc131"
+    ],
+    "errors": [],
+    "pass": true
+  },
+  {
+    "profile": "PREMIUM",
+    "attempt": 7,
+    "mode": "full",
+    "exit": 0,
+    "elapsed_seconds": 22.015,
+    "status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "metrics": [
+      5
+    ],
+    "lighthouse_runs": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.109",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "report_verification": {
+      "hashes": {
+        "index.html": "b095e7b6a1aa041bb088b15205ca3a6c46f60acda4ea249781ed25df9a66f4dc",
+        "result.json": "7d0d0f51f28f31fba7f33365302e6db14c7888638ada4ac1109c0fcfd4f28b0e",
+        "report.pdf": "6850d068c6e3d68c6a65374390ad4100b531caf5acfb698305c3654aaeecde8a"
+      },
+      "errors": [],
+      "reopened": true
+    },
+    "report_folder_name": "axwi-bd3e0ec3f11441b28f25ebcc13fd8b98",
+    "owned_process_leftovers": [],
+    "external_process_pids_ignored": 0,
+    "preexisting_chrome_roots_preserved": true,
+    "stage_lines": [
+      "\ub3d9\ubd09 \ub7f0\ud0c0\uc784 \uc0ac\uc804 \uc810\uac80",
+      "\uc678\ubd80 \uc694\uccad \uc5c6\ub294 \ud569\uc131 Chromium \uc9c4\ub2e8",
+      "Playwright \ub4dc\ub77c\uc774\ubc84 \uc2dc\uc791",
+      "Playwright \ub4dc\ub77c\uc774\ubc84 \ubc0f \ub85c\uceec \ud504\ub85d\uc2dc \uc900\ube44 \u00b7 0.452\ucd08",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc2dc\uc791",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc644\ub8cc \u00b7 0.357\ucd08",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc2dc\uc791",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc644\ub8cc \u00b7 0.018\ucd08",
+      "Chromium \ud504\ub85d\uc2dc \ud655\uc778 \uc2dc\uc791",
+      "Chromium \ud504\ub85d\uc2dc \ud655\uc778 \uc644\ub8cc \u00b7 0.271\ucd08",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.022\ucd08",
+      "Chromium \ud398\uc774\uc9c0 1/1 \u00b7 1280x720 \uac80\uc0ac \uc911",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.038\ucd08",
+      "Chromium \ud398\uc774\uc9c0 1/1 \u00b7 390x844 \uac80\uc0ac \uc911",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.016\ucd08",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc815\ub9ac \uc2dc\uc791 \u00b7 Windows \uc791\uc5c5 \uac1c\uccb4",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc815\ub9ac \uc644\ub8cc \u00b7 0.042\ucd08 \u00b7 \uc18c\uc720 \ud504\ub85c\uc138\uc2a4 0\uac1c",
+      "\uc804\uc6a9 Chromium \uc784\uc2dc \ud3f4\ub354 \uc815\ub9ac \uc644\ub8cc \u00b7 0.052\ucd08",
+      "Lighthouse \ud398\uc774\uc9c0 1/1 \uce21\uc815 \uc911",
+      "Lighthouse \uce21\uc815 \ubc0f Node \uc885\ub8cc \uc644\ub8cc \u00b7 10.403\ucd08",
+      "Lighthouse \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Lighthouse \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.024\ucd08",
+      "Lighthouse \ube0c\ub77c\uc6b0\uc800 \uc815\ub9ac \uc2dc\uc791 \u00b7 Windows \uc791\uc5c5 \uac1c\uccb4",
+      "Lighthouse \ube0c\ub77c\uc6b0\uc800 \uc815\ub9ac \uc644\ub8cc \u00b7 0.044\ucd08 \u00b7 \uc18c\uc720 \ud504\ub85c\uc138\uc2a4 0\uac1c",
+      "\uc804\uc6a9 Chromium \uc784\uc2dc \ud3f4\ub354 \uc815\ub9ac \uc644\ub8cc \u00b7 0.061\ucd08",
+      "HTML / PDF / JSON \uc0dd\uc131"
+    ],
+    "errors": [],
+    "pass": true
+  },
+  {
+    "profile": "PREMIUM",
+    "attempt": 8,
+    "mode": "full",
+    "exit": 0,
+    "elapsed_seconds": 22.346,
+    "status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "metrics": [
+      5
+    ],
+    "lighthouse_runs": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.109",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "report_verification": {
+      "hashes": {
+        "index.html": "52ebd6c0cdf44cb12e0725a7f60137c8a8f24e5c54dc486ca477ae639e9ac288",
+        "result.json": "f0baff8bac4e8ed49bec3593bee251b2a7e8a594382bea9927e34f81da3b6a58",
+        "report.pdf": "381cb096f8162037e0a151f67e1e6c92c6ad4ade1fc5fd91e7f8f888fa6c3547"
+      },
+      "errors": [],
+      "reopened": true
+    },
+    "report_folder_name": "axwi-8272a66df203400c898410712fdda27f",
+    "owned_process_leftovers": [],
+    "external_process_pids_ignored": 0,
+    "preexisting_chrome_roots_preserved": true,
+    "stage_lines": [
+      "\ub3d9\ubd09 \ub7f0\ud0c0\uc784 \uc0ac\uc804 \uc810\uac80",
+      "\uc678\ubd80 \uc694\uccad \uc5c6\ub294 \ud569\uc131 Chromium \uc9c4\ub2e8",
+      "Playwright \ub4dc\ub77c\uc774\ubc84 \uc2dc\uc791",
+      "Playwright \ub4dc\ub77c\uc774\ubc84 \ubc0f \ub85c\uceec \ud504\ub85d\uc2dc \uc900\ube44 \u00b7 0.424\ucd08",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc2dc\uc791",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc644\ub8cc \u00b7 0.362\ucd08",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc2dc\uc791",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc644\ub8cc \u00b7 0.016\ucd08",
+      "Chromium \ud504\ub85d\uc2dc \ud655\uc778 \uc2dc\uc791",
+      "Chromium \ud504\ub85d\uc2dc \ud655\uc778 \uc644\ub8cc \u00b7 0.297\ucd08",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.023\ucd08",
+      "Chromium \ud398\uc774\uc9c0 1/1 \u00b7 1280x720 \uac80\uc0ac \uc911",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.028\ucd08",
+      "Chromium \ud398\uc774\uc9c0 1/1 \u00b7 390x844 \uac80\uc0ac \uc911",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.024\ucd08",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc815\ub9ac \uc2dc\uc791 \u00b7 Windows \uc791\uc5c5 \uac1c\uccb4",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc815\ub9ac \uc644\ub8cc \u00b7 0.056\ucd08 \u00b7 \uc18c\uc720 \ud504\ub85c\uc138\uc2a4 0\uac1c",
+      "\uc804\uc6a9 Chromium \uc784\uc2dc \ud3f4\ub354 \uc815\ub9ac \uc644\ub8cc \u00b7 0.054\ucd08",
+      "Lighthouse \ud398\uc774\uc9c0 1/1 \uce21\uc815 \uc911",
+      "Lighthouse \uce21\uc815 \ubc0f Node \uc885\ub8cc \uc644\ub8cc \u00b7 10.624\ucd08",
+      "Lighthouse \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Lighthouse \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.022\ucd08",
+      "Lighthouse \ube0c\ub77c\uc6b0\uc800 \uc815\ub9ac \uc2dc\uc791 \u00b7 Windows \uc791\uc5c5 \uac1c\uccb4",
+      "Lighthouse \ube0c\ub77c\uc6b0\uc800 \uc815\ub9ac \uc644\ub8cc \u00b7 0.045\ucd08 \u00b7 \uc18c\uc720 \ud504\ub85c\uc138\uc2a4 0\uac1c",
+      "\uc804\uc6a9 Chromium \uc784\uc2dc \ud3f4\ub354 \uc815\ub9ac \uc644\ub8cc \u00b7 0.065\ucd08",
+      "HTML / PDF / JSON \uc0dd\uc131"
+    ],
+    "errors": [],
+    "pass": true
+  },
+  {
+    "profile": "PREMIUM",
+    "attempt": 9,
+    "mode": "full",
+    "exit": 0,
+    "elapsed_seconds": 21.887,
+    "status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "metrics": [
+      5
+    ],
+    "lighthouse_runs": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.109",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "report_verification": {
+      "hashes": {
+        "index.html": "dbba597dd9fccd2a1e7c57daa2286267bd9371204d09e12f40801446205254f0",
+        "result.json": "93c0d88e7c4fc24382cc7725a475c02c20f25b654d2f2461b64db89e99d943ff",
+        "report.pdf": "9e4c9ff5a80a305f348bd0a8c431ad0300d95a1a09f09a6a32293b824d03ce5a"
+      },
+      "errors": [],
+      "reopened": true
+    },
+    "report_folder_name": "axwi-d62a218562964f2994c9412ff92bb476",
+    "owned_process_leftovers": [],
+    "external_process_pids_ignored": 0,
+    "preexisting_chrome_roots_preserved": true,
+    "stage_lines": [
+      "\ub3d9\ubd09 \ub7f0\ud0c0\uc784 \uc0ac\uc804 \uc810\uac80",
+      "\uc678\ubd80 \uc694\uccad \uc5c6\ub294 \ud569\uc131 Chromium \uc9c4\ub2e8",
+      "Playwright \ub4dc\ub77c\uc774\ubc84 \uc2dc\uc791",
+      "Playwright \ub4dc\ub77c\uc774\ubc84 \ubc0f \ub85c\uceec \ud504\ub85d\uc2dc \uc900\ube44 \u00b7 0.442\ucd08",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc2dc\uc791",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc644\ub8cc \u00b7 0.373\ucd08",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc2dc\uc791",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc644\ub8cc \u00b7 0.018\ucd08",
+      "Chromium \ud504\ub85d\uc2dc \ud655\uc778 \uc2dc\uc791",
+      "Chromium \ud504\ub85d\uc2dc \ud655\uc778 \uc644\ub8cc \u00b7 0.335\ucd08",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.026\ucd08",
+      "Chromium \ud398\uc774\uc9c0 1/1 \u00b7 1280x720 \uac80\uc0ac \uc911",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.032\ucd08",
+      "Chromium \ud398\uc774\uc9c0 1/1 \u00b7 390x844 \uac80\uc0ac \uc911",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.016\ucd08",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc815\ub9ac \uc2dc\uc791 \u00b7 Windows \uc791\uc5c5 \uac1c\uccb4",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc815\ub9ac \uc644\ub8cc \u00b7 0.053\ucd08 \u00b7 \uc18c\uc720 \ud504\ub85c\uc138\uc2a4 0\uac1c",
+      "\uc804\uc6a9 Chromium \uc784\uc2dc \ud3f4\ub354 \uc815\ub9ac \uc644\ub8cc \u00b7 0.051\ucd08",
+      "Lighthouse \ud398\uc774\uc9c0 1/1 \uce21\uc815 \uc911",
+      "Lighthouse \uce21\uc815 \ubc0f Node \uc885\ub8cc \uc644\ub8cc \u00b7 10.503\ucd08",
+      "Lighthouse \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Lighthouse \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.025\ucd08",
+      "Lighthouse \ube0c\ub77c\uc6b0\uc800 \uc815\ub9ac \uc2dc\uc791 \u00b7 Windows \uc791\uc5c5 \uac1c\uccb4",
+      "Lighthouse \ube0c\ub77c\uc6b0\uc800 \uc815\ub9ac \uc644\ub8cc \u00b7 0.043\ucd08 \u00b7 \uc18c\uc720 \ud504\ub85c\uc138\uc2a4 0\uac1c",
+      "\uc804\uc6a9 Chromium \uc784\uc2dc \ud3f4\ub354 \uc815\ub9ac \uc644\ub8cc \u00b7 0.056\ucd08",
+      "HTML / PDF / JSON \uc0dd\uc131"
+    ],
+    "errors": [],
+    "pass": true
+  },
+  {
+    "profile": "PREMIUM",
+    "attempt": 10,
+    "mode": "full",
+    "exit": 0,
+    "elapsed_seconds": 21.88,
+    "status": "PARTIAL_SYNTHETIC_BROWSER_REPORT_SAVED",
+    "metrics": [
+      5
+    ],
+    "lighthouse_runs": [
+      {
+        "status": "MEASURED",
+        "reason": null,
+        "version": "13.7.0",
+        "chromium_version": "158.0.8127.109",
+        "measured_metrics": 5,
+        "missing_metrics": [],
+        "blocked_requests": 0,
+        "network_errors": 0,
+        "http_errors": 0
+      }
+    ],
+    "report_verification": {
+      "hashes": {
+        "index.html": "6a385950d764f6d24f205de6c7aed90980ecc9ee2175e8a2f3ac3c35adf2643b",
+        "result.json": "b82ad18fc7ec8dc29d74c9e2e3dac5ced905b524fcc6360d5946e7bdee908f0d",
+        "report.pdf": "72beb040696f6439ba5d4cc7b3861bdd783e1920ecefb3550855f92512b66fa4"
+      },
+      "errors": [],
+      "reopened": true
+    },
+    "report_folder_name": "axwi-88c5e6d55cba42c89101374906428494",
+    "owned_process_leftovers": [],
+    "external_process_pids_ignored": 0,
+    "preexisting_chrome_roots_preserved": true,
+    "stage_lines": [
+      "\ub3d9\ubd09 \ub7f0\ud0c0\uc784 \uc0ac\uc804 \uc810\uac80",
+      "\uc678\ubd80 \uc694\uccad \uc5c6\ub294 \ud569\uc131 Chromium \uc9c4\ub2e8",
+      "Playwright \ub4dc\ub77c\uc774\ubc84 \uc2dc\uc791",
+      "Playwright \ub4dc\ub77c\uc774\ubc84 \ubc0f \ub85c\uceec \ud504\ub85d\uc2dc \uc900\ube44 \u00b7 0.436\ucd08",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc2dc\uc791",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc644\ub8cc \u00b7 0.348\ucd08",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc2dc\uc791",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc644\ub8cc \u00b7 0.018\ucd08",
+      "Chromium \ud504\ub85d\uc2dc \ud655\uc778 \uc2dc\uc791",
+      "Chromium \ud504\ub85d\uc2dc \ud655\uc778 \uc644\ub8cc \u00b7 0.287\ucd08",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ucd08\uae30 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.023\ucd08",
+      "Chromium \ud398\uc774\uc9c0 1/1 \u00b7 1280x720 \uac80\uc0ac \uc911",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.016\ucd08",
+      "Chromium \ud398\uc774\uc9c0 1/1 \u00b7 390x844 \uac80\uc0ac \uc911",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Chromium \ud398\uc774\uc9c0 \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.020\ucd08",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc815\ub9ac \uc2dc\uc791 \u00b7 Windows \uc791\uc5c5 \uac1c\uccb4",
+      "Chromium \ud504\ub85c\uc138\uc2a4 \uc815\ub9ac \uc644\ub8cc \u00b7 0.044\ucd08 \u00b7 \uc18c\uc720 \ud504\ub85c\uc138\uc2a4 0\uac1c",
+      "\uc804\uc6a9 Chromium \uc784\uc2dc \ud3f4\ub354 \uc815\ub9ac \uc644\ub8cc \u00b7 0.050\ucd08",
+      "Lighthouse \ud398\uc774\uc9c0 1/1 \uce21\uc815 \uc911",
+      "Lighthouse \uce21\uc815 \ubc0f Node \uc885\ub8cc \uc644\ub8cc \u00b7 10.421\ucd08",
+      "Lighthouse \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc2dc\uc791",
+      "Lighthouse \ucee8\ud14d\uc2a4\ud2b8 \uc815\ub9ac \uc644\ub8cc \u00b7 0.023\ucd08",
+      "Lighthouse \ube0c\ub77c\uc6b0\uc800 \uc815\ub9ac \uc2dc\uc791 \u00b7 Windows \uc791\uc5c5 \uac1c\uccb4",
+      "Lighthouse \ube0c\ub77c\uc6b0\uc800 \uc815\ub9ac \uc644\ub8cc \u00b7 0.039\ucd08 \u00b7 \uc18c\uc720 \ud504\ub85c\uc138\uc2a4 0\uac1c",
+      "\uc804\uc6a9 Chromium \uc784\uc2dc \ud3f4\ub354 \uc815\ub9ac \uc644\ub8cc \u00b7 0.058\ucd08",
+      "HTML / PDF / JSON \uc0dd\uc131"
+    ],
+    "errors": [],
+    "pass": true
+  }
+]

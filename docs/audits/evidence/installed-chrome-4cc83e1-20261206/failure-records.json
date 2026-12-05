@@ -1,0 +1,21 @@
+{
+  "initial_deluxe_build": {
+    "status": "FAIL",
+    "reason": "Windows MAX_PATH exceeded while PyInstaller collected a Playwright documentation path",
+    "resolution": "Rebuilt from a shorter scratch/output root; all three profiles built and bundle verification passed",
+    "raw_log_retained_in_local_scratch": true
+  },
+  "first_full_regression": {
+    "status": "FAIL",
+    "reason": "Missing AX_LIGHTHOUSE_ROOT test configuration",
+    "counts": {
+      "total": 344,
+      "pass": 329,
+      "fail": 3,
+      "error": 1,
+      "skip": 11
+    },
+    "resolution": "16 affected tests passed with the pinned Lighthouse root; configured full suite then passed 344 tests with 9 expected skips",
+    "raw_log_retained_in_local_scratch": true
+  }
+}

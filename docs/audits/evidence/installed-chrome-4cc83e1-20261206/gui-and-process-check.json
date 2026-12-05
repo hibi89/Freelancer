@@ -1,0 +1,24 @@
+{
+  "menu_names_observed": [
+    "Dashboard",
+    "Web Scan",
+    "History",
+    "Reports",
+    "Settings",
+    "License",
+    "Help"
+  ],
+  "menu_list_observed": "PASS",
+  "manual_menu_navigation": "SKIP",
+  "save_load_cancel_keyboard_manual": "SKIP",
+  "reason": "A user-input event occurred in the target window; the next observation showed an unrelated full-screen game. No further UI input was sent.",
+  "automated_ui_integration": "PASS: Playwright UI engine scan, dashboard, report save, integrity verification, and history reload tests",
+  "test_runs_owned_process_leftovers": 0,
+  "test_run_node_lighthouse_processes_after_each_run": 0,
+  "active_test_gui_exe_processes": 1,
+  "active_gui_playwright_node_processes": 1,
+  "active_gui_chrome_profile_processes": 8,
+  "active_gui_orphans": 0,
+  "preexisting_user_chrome_preserved": true,
+  "gui_close": "NOT_RUN: retained the user-interactive desktop state"
+}

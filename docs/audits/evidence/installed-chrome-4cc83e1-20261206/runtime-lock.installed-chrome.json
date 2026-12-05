@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "kind": "EXPECTED_NATIVE_RUNTIME_INSTALLED_CHROME",
+  "files": [
+    {
+      "role": "lighthouse_node",
+      "path": "runtime/node/node.exe",
+      "version": "24.22.3.0",
+      "sha256": "86fc4785327db5f5c7558dc6156c543b433c313e813a222e088086222ab4afa6"
+    },
+    {
+      "role": "playwright_node",
+      "path": "_internal/playwright/driver/node.exe",
+      "version": "24.21.0.0",
+      "sha256": "ba4e6d110e8c1592a1ecd390f6b05f3da124b13871a5be62b341a07a853c6c32"
+    },
+    {
+      "role": "python_runtime",
+      "path": "_internal/python313.dll",
+      "version": "3.13.17150.1013",
+      "sha256": "26026530507a7389e7892ce130e7c1753b32a2df03ec3721d45ad8c1705d40eb"
+    },
+    {
+      "role": "openssl_ssl",
+      "path": "_internal/libssl-3.dll",
+      "version": "3.5.9.0",
+      "sha256": "8957182a9c385bfd9f3f790921de2ddc614cf91f99edbed4e9e5446a46504e32"
+    },
+    {
+      "role": "openssl_crypto",
+      "path": "_internal/libcrypto-3.dll",
+      "version": "3.5.9.0",
+      "sha256": "75495fe0e079ab00d49be740d3c710a0b94e3f74f9648cb7cc9f768fc7f52319"
+    }
+  ]
+}

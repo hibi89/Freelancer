@@ -1,0 +1,37 @@
+{
+  "suite": "python -m unittest discover -s tests -v",
+  "python": "3.13.17",
+  "windows": "Windows 11 Pro x64 build 26300",
+  "first_run": {
+    "status": "FAIL",
+    "tests": 344,
+    "elapsed_seconds": 225.627,
+    "failures": 3,
+    "errors": 1,
+    "skipped": 11,
+    "cause": "AX_LIGHTHOUSE_ROOT was not set, so live tests intentionally returned LIGHTHOUSE_RUNTIME_MISSING; the history loader test then lacked a saved folder.",
+    "failures_and_errors": [
+      "test_https_lab_with_coop_and_coep: LIGHTHOUSE_RUNTIME_MISSING",
+      "test_three_packages_actual_browser_and_lab: expected partial browser fixture report but runtime missing for DELUXE/PREMIUM",
+      "test_three_packages_actual_browser_and_lab: follow-on AttributeError because session.folder was None"
+    ]
+  },
+  "focused_rerun": {
+    "status": "PASS",
+    "tests": 16,
+    "elapsed_seconds": 194.094,
+    "skipped": 0,
+    "includes": "HTTPS COOP/COEP lab; all packages GUI browser+Lighthouse; real Lighthouse HTML/PDF/JSON; cancellation reaps Node"
+  },
+  "configured_full_rerun": {
+    "status": "PASS",
+    "tests": 344,
+    "elapsed_seconds": 266.527,
+    "skipped": 9,
+    "failures": 0,
+    "errors": 0,
+    "configuration": "AX_LIGHTHOUSE_ROOT, AX_CHROMIUM, AXWI_TEST_FULL_LAB=1; serial unittest"
+  },
+  "failed_run_log_retained_outside_repository": "full-regression.log",
+  "configured_log_retained_outside_repository": "full-regression-runtime-configured.log"
+}

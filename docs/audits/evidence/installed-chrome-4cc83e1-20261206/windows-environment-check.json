@@ -1,0 +1,13 @@
+{
+  "as_of": "2026-12-06 KST",
+  "os": "Windows 11 Pro x64",
+  "build": "26300",
+  "hypervisor_present": true,
+  "windows_sandbox_executable_present": true,
+  "sandbox_feature_query": "DISM /Online /Get-FeatureInfo /FeatureName:Containers-DisposableClientVM returned error 740: elevated permissions required",
+  "admin_or_feature_change_attempted": false,
+  "actual_sandbox_run": "NOT_RUN",
+  "clean_windows_validation": "NOT_RUN",
+  "os_egress_policy_validation": "NOT_RUN",
+  "app_boundary_suite": "PASS: route, CSP, local channel, deny-proxy, and no-loopback tests in configured 344-test regression"
+}
