@@ -491,6 +491,13 @@
 - 실제 사용자 화면 접근: DEVELOPMENT EXE를 computer-use로 실행 요청했으나 도구가 targetable window를 노출하지 않음; 프로세스 `MainWindowHandle=0`, app list의 `PickerHost`도 windows 없음. 테스트 목적으로 시작한 해당 EXE PID만 종료. 따라서 화면 캡처, 마우스 메뉴 조작, 실제 OS output chooser 선택/취소는 NOT_RUN. 별도 Tk widget/도움말 창과 Chromium offline web UI 회귀는 위 PASS와 구분한다. clean customer install/새 Windows profile, OS-level egress, GitHub CI, license redistribution rights, 독립 Sol Max 기술·보안 및 UI/UX 검수 역시 NOT_RUN.
 - P1 완료 후보 0/10, P2 공식 수용 0/16, 공식 완성률 UNASSESSED, RELEASE HOLD, 크몽 등록·상용 출시 금지. 원본/보안/권한/비용/기능 유지. run6 최종 결과를 다음 HANDOFF 및 GitHub 문서 기록에 반영한다.
 
+## 2026-12-05 KST — run7 최종 도움말·전체 Windows 회귀
+- 검증 시작 및 최신 원격 HEAD `22a96a06a2199de70d30f7f1b387759011e77264`. 이전 검증 HEAD `19bfd76954f2451b047869dfc99ee92250e0bfa0`과 비교해 `src/`, `packaging/`, `scripts/` diff 없음(`git diff --quiet` PASS). 변경은 도움말 회귀 테스트 및 STATUS/HANDOFF 문서뿐. 따라서 run6의 기존 4종 EXE 빌드·SHA·프로필 실행·보고서 무결성 및 Lighthouse DELUXE/PREMIUM 5/5 회차별 결과를 재사용하며 재빌드/반복 측정하지 않음.
+- 최신 수정 테스트 국소 실행: `test_real_tk_explicit_open_and_failed_run` 및 `test_gui_help` 2/2 PASS; 로그 `C:\Users\haein\Documents\Codex\axwi-b-20261204\run7-22a96\gui-targeted-22a96.log`.
+- Windows `python -m compileall -q src packaging scripts tests`: PASS. 전체 unittest `277 run / 269 PASS / 0 FAIL / 8 SKIP`, 219.344초, `OK`; 로그 `C:\Users\haein\Documents\Codex\axwi-b-20261204\run7-22a96\unittest-full-22a96.log`. 이전 GUI 도움말 테스트 FAIL 해소. 전체 실행 중 실제 Lighthouse→HTML/JSON/PDF 통합 테스트 PASS. 8개 skip은 run6과 동일한 환경조건/명시적 opt-in 범주; full-lab 3-package 실제 PASS는 run6 증거를 재사용.
+- 기존 8 SKIP 상세: case-insensitive collision 파일시스템 1, symlink 환경 불가 4, opt-in full-lab 1, Windows 전용 조건부 항목 1, PATH에서 `chromium` 이름을 찾는 동적 DOM 항목 1. Chromium별도/제품 전체 기능 실패가 아님. skip 항목을 PASS로 계산하지 않음.
+- 빌드·런타임·라이선스·고객환경 관련 run6 증거와 남은 NOT_RUN은 앞선 run6 기록 그대로. 이번에는 제품 코드를 수정하거나 EXE를 다시 만들지 않음. P1 후보 0/10, P2 공식 수용 0/16, 공식 완성률 UNASSESSED, RELEASE HOLD, 크몽 미등록 유지.
+
 ## 2026-12-05 KST — run6 마지막 도움말 회귀 계약 수정
 - 시작 HEAD 19bfd76954f2451b047869dfc99ee92250e0bfa0, 중앙 HEAD e5faa30a8392879890a5cbf3c4c1e877be2ad490. 테스트 수정 SHA 61e48d65e46e051e32b8a1f0d8e03a953f437fe0; 제품 src/packaging/scripts 변경 없음. run6의 제품 코드 SHA b045d0c63dbd36022d00f7cb1f07f72d10a9724b 기준 Windows 증거(277 run, 268 PASS / 1 FAIL / 8 SKIP 및 PYZ/EXE 4종, 실제 웹 3패키지, 보고서/Lighthouse PASS) 보존.
 - SWU-09/R14: 마지막 FAIL은 오래된 messagebox.showinfo 호출 기대. 제품의 실제 Toplevel 도움말은 run6에서 이미 별도 PASS. tests/test_gui_actions.py의 기존 보고서 성공/실패 검증을 보존하고 실제 help 버튼 invoke→Toplevel 생성·제목·전체 HELP 본문·읽기 전용·동일 창 재사용·닫기·새 창 재열기, 구형 메시지박스 미호출을 검증하도록 강화. 테스트 삭제/skip/기대 수준 완화 없음.

@@ -485,3 +485,8 @@
 - SWU-09/R14: 마지막 FAIL은 오래된 messagebox.showinfo 호출 기대. 제품의 실제 Toplevel 도움말은 run6에서 이미 별도 PASS. tests/test_gui_actions.py의 기존 보고서 성공/실패 검증을 보존하고 실제 help 버튼 invoke→Toplevel 생성·제목·전체 HELP 본문·읽기 전용·동일 창 재사용·닫기·새 창 재열기, 구형 메시지박스 미호출을 검증하도록 강화. 테스트 삭제/skip/기대 수준 완화 없음.
 - Linux/Xvfb 실제 Tk 국소 2/2 PASS: 정확 원격 blob gui_help.py ed10ee77efba0774882b445672e55655607871e8, test_gui_help.py ab7e46904da50d61433f9edf7feed1b5ea323e2c 로컬 일치 및 기존 도움말 스크롤·재사용·닫기 테스트 1/1, 실제 show_help 함수 발췌·Tk Button/Toplevel 및 새 단언의 통제 App/본문 하네스 1/1. 확보 소스 compileall PASS. 전체 InspectorApp/수정된 저장소 test_gui_actions.py 및 전체 Windows suite 미실행, 직접 git checkout DNS 실패. 새 전체 PASS 수를 추정하지 않는다.
 - 다음 Luna: 최신 HEAD 코드 diff 확인 후 test_gui_actions.py, test_gui_help.py 대상 회귀 및 전체 Windows unittest/compileall로 마지막 FAIL 해소 증거 확보. run6 이후 제품 src/packaging/scripts 동일하면 기존 4개 EXE 해시·실행 및 Lighthouse/보고서 증거 재사용, 반복 재빌드 불필요. 실제 headful chooser·캡처·수동조작, clean customer Windows, OS egress, 권리/CI는 별도 미검증 게이트. 동일 제품 기준 SHA의 Sol Max 독립 기술/보안 및 별도 UI/UX 검수, High 최종 인수 이후 사용자 명시 GO. RELEASE HOLD, 공식 P1/P2 UNASSESSED 유지; main/비용/권한/운영/원본/상용 변경 없음.
+
+## 2026-12-05 KST — Luna run7 최종 회귀 PASS
+- 검증 대상 최신 원격 code/test HEAD `22a96a06a2199de70d30f7f1b387759011e77264`. run6 제품 코드 SHA `b045d0c63dbd36022d00f7cb1f07f72d10a9724b`와 `src/`, `packaging/`, `scripts/` 동일 확인. 테스트 수정만 검증했으므로 run6의 EXE 4종·해시/실행/보고서/Lighthouse 결과 재사용, 불필요한 재빌드·10회 LH 반복 생략.
+- 수정된 도움말/보고서 GUI 회귀 2/2 PASS. 전체 Windows `compileall` PASS; unittest 277 run / 269 PASS / 0 FAIL / 8 SKIP, 219.344초. 전체 suite 안의 실제 Lighthouse→HTML/JSON/PDF 회귀 PASS. 세부 로그 위치와 skip 사유는 STATUS run7 기록 참고.
+- 제품 구현 변화 없음. RELEASE HOLD, P1/P2 공식 수용 및 완료율 UNASSESSED 유지. run6에서 NOT_RUN으로 남긴 GUI 화면 캡처·수동 조작·고객 clean install·OS egress·법적 배포권·CI·독립 검수는 이번에도 실행하지 않음.
