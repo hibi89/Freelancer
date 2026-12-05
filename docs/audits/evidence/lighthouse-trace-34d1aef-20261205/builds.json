@@ -1,0 +1,110 @@
+[
+  {
+    "profile": "STANDARD",
+    "seconds": 209.052,
+    "exe_sha256": "2a833f1c5cc0cc267c70973f3ee60ddef46ed79a243e4474f674f9bfedc84951",
+    "bundle": {
+      "sha256": "3a905b8d8b5d9dcf1a6ee751b1e766e89c8cf4eb53daeb3e880dce5382d11c96",
+      "file_count": 6783,
+      "total_bytes": 792035717
+    },
+    "runtime": {
+      "python": "3.13.17",
+      "platform": "Windows",
+      "dependencies": {
+        "playwright": "1.64.0",
+        "pyinstaller": "6.22.3"
+      },
+      "release_approved": false
+    },
+    "notice": {
+      "copied": true,
+      "version": "158.0.8127.107",
+      "sha256": "368cca1106be99d39ecd32a38d8305585d802a475effb66380b91ffc9bcf709b",
+      "notice_filename": "chromium-source.LICENSE",
+      "notice_scope": "CHROMIUM_SOURCE_ONLY",
+      "source_commit": "03768130ff041b65ae5b9ec12e4f1902756ffb44",
+      "source_git_blob": "2249a28657f86c645f8978b75babc1bd52aca318",
+      "distribution_notice_status": "UNASSESSED",
+      "rights_status": "UNASSESSED"
+    },
+    "licenses": {
+      "package_count": 77,
+      "notice_count": 93,
+      "issue_count": 4,
+      "rights_status": "UNASSESSED"
+    }
+  },
+  {
+    "profile": "DELUXE",
+    "seconds": 173.124,
+    "exe_sha256": "d9cbb471f2586c17c1fd25354c252b750cbed34d7f1343dfdc010fe9c93eb94f",
+    "bundle": {
+      "sha256": "1749484d126a3f98d340a93e5c9a6956a65739f91b756312117befe2579c6d78",
+      "file_count": 6783,
+      "total_bytes": 792035715
+    },
+    "runtime": {
+      "python": "3.13.17",
+      "platform": "Windows",
+      "dependencies": {
+        "playwright": "1.64.0",
+        "pyinstaller": "6.22.3"
+      },
+      "release_approved": false
+    },
+    "notice": {
+      "copied": true,
+      "version": "158.0.8127.107",
+      "sha256": "368cca1106be99d39ecd32a38d8305585d802a475effb66380b91ffc9bcf709b",
+      "notice_filename": "chromium-source.LICENSE",
+      "notice_scope": "CHROMIUM_SOURCE_ONLY",
+      "source_commit": "03768130ff041b65ae5b9ec12e4f1902756ffb44",
+      "source_git_blob": "2249a28657f86c645f8978b75babc1bd52aca318",
+      "distribution_notice_status": "UNASSESSED",
+      "rights_status": "UNASSESSED"
+    },
+    "licenses": {
+      "package_count": 77,
+      "notice_count": 93,
+      "issue_count": 4,
+      "rights_status": "UNASSESSED"
+    }
+  },
+  {
+    "profile": "PREMIUM",
+    "seconds": 168.813,
+    "exe_sha256": "fb9d158e4fd3a676d9c174442692f465980c4667c32c84946e6cd5bf75eae2af",
+    "bundle": {
+      "sha256": "fcb393845e2273ceaf2a5b5f3a8dd5d9498097d64a23e8746a8ad6105d08f5db",
+      "file_count": 6783,
+      "total_bytes": 792035713
+    },
+    "runtime": {
+      "python": "3.13.17",
+      "platform": "Windows",
+      "dependencies": {
+        "playwright": "1.64.0",
+        "pyinstaller": "6.22.3"
+      },
+      "release_approved": false
+    },
+    "notice": {
+      "copied": true,
+      "version": "158.0.8127.107",
+      "sha256": "368cca1106be99d39ecd32a38d8305585d802a475effb66380b91ffc9bcf709b",
+      "notice_filename": "chromium-source.LICENSE",
+      "notice_scope": "CHROMIUM_SOURCE_ONLY",
+      "source_commit": "03768130ff041b65ae5b9ec12e4f1902756ffb44",
+      "source_git_blob": "2249a28657f86c645f8978b75babc1bd52aca318",
+      "distribution_notice_status": "UNASSESSED",
+      "rights_status": "UNASSESSED"
+    },
+    "licenses": {
+      "package_count": 77,
+      "notice_count": 93,
+      "issue_count": 4,
+      "rights_status": "UNASSESSED"
+    }
+  }
+]

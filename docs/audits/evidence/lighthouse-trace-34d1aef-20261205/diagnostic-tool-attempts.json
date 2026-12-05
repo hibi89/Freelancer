@@ -1,0 +1,14 @@
+[
+  {
+    "step": "first standalone run",
+    "status": "HARNESS_ERROR",
+    "reason": "Windows WinError 32 while removing a diagnostic profile",
+    "evidence_note": "first case produced no complete output. New isolated runs used distinct scratch profiles"
+  },
+  {
+    "step": "initial seed compare with COOP",
+    "status": "HARNESS_ERROR",
+    "reason": "NameError in local experiment helper replace() import",
+    "evidence_note": "targeted product regression with real COOP and COEP passed separately"
+  }
+]

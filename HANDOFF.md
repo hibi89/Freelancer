@@ -610,3 +610,16 @@
 8. 직렬 전체 Windows 회귀 PASS (319 PASS, 0 FAIL, 0 ERROR, 8 SKIP (327개 실행, 268.342초)). 첫 전체 회귀의 Lighthouse 추적 오류 2건과 검증 로그를 보존했다. 소스 고지 파일 원본 바이트를 유지하려면 Windows 검증 worktree를 `core.autocrlf=false`로 체크아웃한다.
 9. 독립 검수에서 Windows 작업 개체의 중첩 여부, Playwright 내부 API 호환, 취소·오류·강제 종료 경로를 재확인한다. Windows Sandbox 및 상용 바이너리 권리 확인은 남아 있다.
 10. RELEASE HOLD 유지. 회귀 또는 호환 문제 발생 시 검증 SHA와 해당 환경 로그를 대조하고, 이 작업의 세 코드 커밋을 함께 검토해 복구한다.
+
+
+## 2026-12-05 KST — Lighthouse trace 수정 인계
+1. 범위는 SWU-02/06 · R02/R03/R09/R14 · T05이다.
+2. 시작 제품 HEAD 1d24a1546d566e5643fbf84484f5e3260cd94e01, 이전 독립 증거 ddcb770f53029508b2407bade9e70a4501c3a403.
+3. 정확 코드 SHA 34d1aef50c26881c9be1f60caac869bfc0fb8123. 검증 보고서는 [LIGHTHOUSE_TRACE_WINDOWS_34D1AEF_20261205.md](docs/audits/LIGHTHOUSE_TRACE_WINDOWS_34D1AEF_20261205.md)에 있다.
+4. 기준 재현에서 목표 프레임 커밋을 수집했으나 대상 navigationStart가 없어 다섯 감사가 NO_NAVSTART를 반환했다.
+5. 기존 보안 헤더가 있는 로컬 빈 문서로 렌더러를 준비하고 동일 승인 범위 route에서 실제 문서를 한 번 측정한다.
+6. 두 프로필 연속 10/10, 국소 회귀 28 PASS. 취소·실패·시작 오류와 작업 개체 밖 sibling 생존 검사를 통과했다.
+7. 전체 Windows 직렬 329건, 321 PASS / 0 FAIL / 0 ERROR / 8 SKIP. 개발 EXE 3종 빌드·실행과 보고서 재열기 통과. GitHub Actions CI NOT_RUN.
+8. 같은 Chrome/Node/Lighthouse 입력과 승인 범위를 사용했다. 번들 프로세스 잔존 0개. 별도 Windows Sandbox 및 실사용 환경 독립 인수 NOT_RUN.
+9. 바이너리 재배포 권리, 독립 runtime lock, 최종 제품 수용은 미확인 상태다. P1/P2 공식률 UNASSESSED, RELEASE HOLD.
+10. 문제 시 시작 제품 HEAD를 기준으로 위 코드 커밋을 검토한다. 구성별 실측, 빌드 해시와 이전 실패는 감사 폴더에 남겼다.

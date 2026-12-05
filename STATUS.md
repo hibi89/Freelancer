@@ -630,3 +630,10 @@
 - 같은 SHA의 첫 전체 회귀는 빌드와 브라우저 검증이 겹친 상태에서 FAIL (317 PASS, 2 FAIL, 0 ERROR, 8 SKIP (327개 실행, 379.397초)). 실제 보고서 통합 검사와 DELUXE 웹 GUI 검사에서 각각 `LIGHTHOUSE_METRICS_UNAVAILABLE_AUDIT_TRACE`가 발생했다. 추적 오류 원인은 미확정이며 실패 로그를 보존했다. 이 회차에서 브라우저 종료 정리와 5/5 실측은 빌드 EXE에서 별도로 확인했다.
 - 기존 허가된 요청, 프록시, 오프라인·서비스 워커 차단 경계를 유지하고 로컬 UI Chromium의 샌드박스를 활성화했다. 회사·시스템 브라우저를 대상으로 PID 검색이나 종료를 수행하는 코드가 없다. Playwright Windows 드라이버 접점은 사용 버전의 내부 API에 의존하므로 버전 변경 때 다시 검증한다.
 - 확인 범위는 이번 기술 결함 해결이다. 별도 독립 검수 대기, 외부 GitHub Actions CI NOT_RUN, Windows Sandbox 재검증 NOT_RUN, 바이너리 재배포 권리 미확인. **RELEASE HOLD**.
+
+
+## 2026-12-05 KST — Lighthouse NO_NAVSTART Windows 수정
+- 제품 기준 1d24a1546d566e5643fbf84484f5e3260cd94e01. 종전 실패 증거 ddcb770f53029508b2407bade9e70a4501c3a403. 수정 코드 34d1aef50c26881c9be1f60caac869bfc0fb8123 (SWU-02/06 · R02/R03/R09/R14 · T05).
+- 0/5 재현 세 건의 내부 감사 오류 NO_NAVSTART 확인. 추적에서 대상 커밋과 렌더러 교체를 봤고 대상 navigationStart는 없었다. 진단용 빈 문서를 기존 응답 헤더와 함께 승인된 URL에 커밋해 같은 렌더러에서 실제 탐색을 측정한다.
+- DELUXE/PREMIUM 각각 첫 결과 10회 연속 5/5. 소유 프로세스 회수·보고서 재열기 통과. 직렬 전체 회귀 321 PASS / 0 FAIL / 0 ERROR / 8 SKIP. STANDARD/DELUXE/PREMIUM 개발 EXE 빌드·무결성·실행 통과.
+- [검증 보고서](docs/audits/LIGHTHOUSE_TRACE_WINDOWS_34D1AEF_20261205.md) 및 증거. P1 0/10 후보, P2 0/16 공식 수용, 공식률 UNASSESSED. RELEASE HOLD.

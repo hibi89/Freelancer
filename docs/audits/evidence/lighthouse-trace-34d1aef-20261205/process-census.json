@@ -1,0 +1,10 @@
+{
+  "bundle_residual_process_count": 0,
+  "first_parser_wrapper_exit": 1,
+  "first_parser_exit_explanation": "frozen stdout was CP949; results validated using saved bytes without rerunning EXEs",
+  "actual_exe_exit_codes": {
+    "STANDARD": 0,
+    "DELUXE": 0,
+    "PREMIUM": 0
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "source_sha": "34d1aef50c26881c9be1f60caac869bfc0fb8123",
+  "started": "2026-12-05T23:31:30.8800669+09:00",
+  "ended": "2026-12-05T23:37:31.2589494+09:00",
+  "python": "3.11.9",
+  "exit_code": 0,
+  "tests": "329",
+  "seconds": "359.212",
+  "exact_trace_error_mentions": 0,
+  "trailer": [
+    "Ran 329 tests in 359.212s\r"
+  ],
+  "status": "PASS",
+  "pass_count": 321,
+  "fail_count": 0,
+  "error_count": 0,
+  "skip_count": 8,
+  "trace_error_mentions": 0
+}
