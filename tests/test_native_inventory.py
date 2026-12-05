@@ -82,3 +82,13 @@ class NativeInventoryTests(unittest.TestCase):
             self.assertEqual(row['version_status'], 'OBSERVED_PE_RESOURCE')
             self.assertEqual(row['rights_status'], 'UNASSESSED')
             self.assertEqual(row['source_status'], 'UNASSESSED')
+
+    def test_external_browser_check_does_not_confuse_chromium_bidi_library(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.put(root, 'runtime/lighthouse/node_modules/chromium-bidi/lib/index.js')
+            self.put(root, 'runtime/lighthouse/node_modules/chromium-bidi/package.json')
+            n.reject_bundled_browser(root)
+            self.put(root, '_internal/playwright/driver/package/.local-browsers/chromium-1200/chrome-win/chrome.exe')
+            with self.assertRaisesRegex(ValueError, 'INSTALLED_CHROME_BUNDLE_CONTAINS_BROWSER'):
+                n.reject_bundled_browser(root)

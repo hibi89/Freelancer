@@ -7,10 +7,10 @@ import stat
 
 if __package__:
     from .bundle_manifest import _plain, file_digest
-    from .native_inventory import critical_roles, role_for, windows_file_version
+    from .native_inventory import CRITICAL, critical_roles, role_for, windows_file_version
 else:
     from bundle_manifest import _plain, file_digest
-    from native_inventory import critical_roles, role_for, windows_file_version
+    from native_inventory import CRITICAL, critical_roles, role_for, windows_file_version
 
 MAX_LOCK = 64 * 1024
 

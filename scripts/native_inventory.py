@@ -32,7 +32,7 @@ def is_bundled_browser_path(name):
             or path.name in ('chrome.exe', 'chrome.dll', 'chromium.exe', 'chrome-headless-shell.exe',
                              'headless_shell.exe', 'msedge.exe', 'msedge.dll')
             or any(part in ('.local-browsers', 'chrome-win', 'chrome-win64', 'chrome-headless-shell-win64')
-                   or part.startswith(('chromium-', 'chromium_headless_shell-'))
+                   or re.fullmatch(r'(?:chromium|chromium_headless_shell)-\d+', part) is not None
                    for part in path.parts))
 
 
