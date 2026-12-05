@@ -610,3 +610,23 @@
 
 ## 2026-12-05 KST — 주간 품질 중심 상품화 목표 (docs-only)
 - 중앙 정책 SHA 424fffa2c04f9d3a4bd5c091170c6b1b1dedc2c4. 시작 제품 SHA ff9e3d8891eceb876c435320df1e881b2f5b2d7f. 주 1개 기본/최대 2개, 후속 제품 최소 실행물 조기 검증. 현재 Luna 검증 중인 기준 소스·빌드 입력을 그대로 보존하며 코드 재시작 또는 추가 검증 완료를 주장하지 않는다. RELEASE HOLD 유지.
+
+## 2026-12-05 KST — T05 Windows 프로세스 수명 수정과 기술 검증
+
+- SWU-02/06 · R03/R09/R14. 시작 제품 HEAD `b907e83bf46206eaa6aa84d5bbe5b22c57662a67`. 앞선 검증 대상은 `ff9e3d8891eceb876c435320df1e881b2f5b2d7f`이고 두 기준의 소스와 빌드 입력은 동일했다. 이번 빌드 및 실행 소스 SHA는 `6f0997c3839565e7e3e6816aadf8d72118dc4cee`이다. [Luna 재검증 결과](https://github.com/hibi89/Freelancer/blob/9488105afd5a72c2b014956aee8152e93182683e/docs/audits/WINDOWS_VALIDATION_FF9E3D8_20261205.md)
+- Windows 11 Pro x64 build 26300, Python 3.13.17, Playwright 1.64.0, Chrome for Testing 158.0.8127.107, Node 24.23.0, Lighthouse 13.7.0. Chromium 소스 고지 파일은 체크아웃이 원본 줄바꿈과 Git blob을 보존하도록 구성했다. SHA256 `368cca1106be99d39ecd32a38d8305585d802a475effb66380b91ffc9bcf709b`.
+- 기준 코드는 정리 직전 이미 Lighthouse 5개 수치를 반환했다. Playwright 파이프로 종료할 때 Chromium 프로세스가 30초 넘게 남았다. 루프백 CDP 종료 응답을 받은 뒤와 CDP 소켓만 사용한 시험에서도 OS 종료 지연을 재현했다. Chromium 내부의 정확한 대기 지점은 미확정이다.
+- 앱이 세션마다 이름 없는 Windows 작업 개체를 만든다. Playwright 드라이버가 Chromium을 시작하기 전과 Lighthouse Node가 CDP에 연결하기 전에 각 프로세스를 해당 작업에 넣는다. 보호된 검사 요청과 컨텍스트를 먼저 정리한다. 감사용 및 일반 검사 Chromium과 로컬 UI Chromium의 전용 작업을 종료하고 소유 프로세스 0개를 확인한 뒤 전용 임시 폴더를 정리한다. PDF 및 합성 검사의 브라우저는 정상 종료와 작업 개체 회수를 사용한다. 종료나 임시 폴더 정리에 실패하면 오류를 유지한다. [Windows 작업 개체](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects)
+
+| 프로필 | 번들 EXE | Lighthouse | 실행 시간 | EXE SHA256 |
+|---|---|---|---:|---|
+| STANDARD | PASS (exit 0) | 해당 없음 | 6.244초 | `7458a4ce5526e2b42c15fadae2ce6495f18007062e2eecd62961ff65b58e82ac` |
+| DELUXE | PASS (exit 0) | 5/5 PASS | 22.116초 | `a33ccc2f294700a7c97085e089e0154fbf3f250a069aa8d159793678d8253108` |
+| PREMIUM | PASS (exit 0) | 5/5 PASS | 22.509초 | `5e1b2e2d9c8a40bb3bed1433289121af2b86781479823ca0b9b29a8d2ad1fcc7` |
+
+- 동일 SHA의 세 EXE에서 HTML/PDF/JSON 생성, manifest 해시 검증 및 report history 재열기 3/3 PASS. 모든 EXE 종료 후 테스트 번들 경로 잔존 프로세스와 새 전용 임시 폴더가 각각 0개였다. DELUXE 컨텍스트 0.028초, 프로세스 0.041초 / PREMIUM 컨텍스트 0.022초, 프로세스 0.045초.
+- 실제 Windows Chromium의 정상 종료, 로컬 UI 마지막 페이지 닫기, Lighthouse 취소, Chromium 시작 오류, 모의 종료 오류·타임아웃에서 소유 프로세스 회수 확인. 별도 프로세스 생존 확인. 화면 도구의 Chrome 창 소유권 오류로 물리 창 버튼 클릭은 NOT_RUN. 소스 GUI의 실제 headful Chromium 페이지를 Playwright로 닫았고 대기 상태 1.524초, Lighthouse 도중 3.720초에 종료했다. 후자는 CANCELLED이며 보고서 폴더를 생성하지 않았다.
+- 집중 회귀 11 PASS. 직렬로 재실행한 전체 Windows 회귀 PASS (319 PASS, 0 FAIL, 0 ERROR, 8 SKIP (327개 실행, 268.342초)). 두 전체 회귀에서 `AXWI_TEST_FULL_LAB=1`로 기존 웹 UI와 앱 통합 랩 검사도 실행했다.
+- 같은 SHA의 첫 전체 회귀는 빌드와 브라우저 검증이 겹친 상태에서 FAIL (317 PASS, 2 FAIL, 0 ERROR, 8 SKIP (327개 실행, 379.397초)). 실제 보고서 통합 검사와 DELUXE 웹 GUI 검사에서 각각 `LIGHTHOUSE_METRICS_UNAVAILABLE_AUDIT_TRACE`가 발생했다. 추적 오류 원인은 미확정이며 실패 로그를 보존했다. 이 회차에서 브라우저 종료 정리와 5/5 실측은 빌드 EXE에서 별도로 확인했다.
+- 기존 허가된 요청, 프록시, 오프라인·서비스 워커 차단 경계를 유지하고 로컬 UI Chromium의 샌드박스를 활성화했다. 회사·시스템 브라우저를 대상으로 PID 검색이나 종료를 수행하는 코드가 없다. Playwright Windows 드라이버 접점은 사용 버전의 내부 API에 의존하므로 버전 변경 때 다시 검증한다.
+- 확인 범위는 이번 기술 결함 해결이다. 별도 독립 검수 대기, 외부 GitHub Actions CI NOT_RUN, Windows Sandbox 재검증 NOT_RUN, 바이너리 재배포 권리 미확인. **RELEASE HOLD**.

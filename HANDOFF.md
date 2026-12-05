@@ -597,3 +597,16 @@
 
 ## 2026-12-05 KST — 주간 품질 중심 상품화 목표 (docs-only)
 - 중앙 정책 SHA 424fffa2c04f9d3a4bd5c091170c6b1b1dedc2c4. 시작 제품 SHA ff9e3d8891eceb876c435320df1e881b2f5b2d7f. 주 1개 기본/최대 2개, 후속 제품 최소 실행물 조기 검증. 현재 Luna 검증 중인 기준 소스·빌드 입력을 그대로 보존하며 코드 재시작 또는 추가 검증 완료를 주장하지 않는다. RELEASE HOLD 유지.
+
+## 2026-12-05 KST — T05 Windows 기술지원 인계
+
+1. 범위는 SWU-02/06 · R03/R09/R14 · T05의 Chromium, Lighthouse, GUI 프로세스 소유와 종료다.
+2. 제품 시작점은 `b907e83bf46206eaa6aa84d5bbe5b22c57662a67`, 검증한 코드 SHA는 `6f0997c3839565e7e3e6816aadf8d72118dc4cee`다.
+3. 기준 실패는 DELUXE와 PREMIUM 모두 측정값 5개를 반환한 뒤 Chromium 종료에서 30초 이상 대기한 사례였다. [Luna 재검증 결과](https://github.com/hibi89/Freelancer/blob/9488105afd5a72c2b014956aee8152e93182683e/docs/audits/WINDOWS_VALIDATION_FF9E3D8_20261205.md)
+4. 기존 파이프 종료와 루프백 CDP 단독 종료도 OS 수준에서 지연됐다. 감사 컨텍스트를 닫고 Windows 작업 개체가 전용 프로세스를 회수하는 방식으로 수정했다. `browser_lifetime.py`, `windows_job.py`, `performance_runner.py`에 실행 순서가 있다.
+5. 일반 검사에서 승인된 전송과 라우트가 끝난 뒤 정리하며 `DenyProxy`는 브라우저 종료까지 유지한다. 측정용 Puppeteer는 같은 루프백 CDP에 연결하고 측정 뒤 연결을 종료한다.
+6. Windows 런타임 포함 EXE 3종 exit 0. DELUXE 및 PREMIUM 각각 Lighthouse 5/5. HTML/PDF/JSON 검증·재열기 3/3, 잔존 프로세스·임시 폴더 각각 0개. 상세 수치는 STATUS의 이 회차 기록을 참조한다.
+7. 실제 headful 로컬 GUI 페이지 닫기와 Lighthouse 중 닫기에서 정상 종료 및 CANCELLED를 각각 확인했다. 종료 오류·타임아웃 시험에서 전용 작업 회수와 무관한 프로세스 생존을 확인했다.
+8. 직렬 전체 Windows 회귀 PASS (319 PASS, 0 FAIL, 0 ERROR, 8 SKIP (327개 실행, 268.342초)). 첫 전체 회귀의 Lighthouse 추적 오류 2건과 검증 로그를 보존했다. 소스 고지 파일 원본 바이트를 유지하려면 Windows 검증 worktree를 `core.autocrlf=false`로 체크아웃한다.
+9. 독립 검수에서 Windows 작업 개체의 중첩 여부, Playwright 내부 API 호환, 취소·오류·강제 종료 경로를 재확인한다. Windows Sandbox 및 상용 바이너리 권리 확인은 남아 있다.
+10. RELEASE HOLD 유지. 회귀 또는 호환 문제 발생 시 검증 SHA와 해당 환경 로그를 대조하고, 이 작업의 세 코드 커밋을 함께 검토해 복구한다.
